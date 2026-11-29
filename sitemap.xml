@@ -215,6 +215,76 @@
     </image:image>
   </url>
   <url>
+    <loc>https://medestra.me/sector/hospitals/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/hospitals.webp</image:loc>
+      <image:title>Hospitals Digital Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/supplements/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/Supplement%20Companies.webp</image:loc>
+      <image:title>Supplement Companies Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/cosmetics/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/Cosmetics.webp</image:loc>
+      <image:title>Cosmetics &amp; Dermocosmetics Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/obgyn-centers/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/OBGYN%20Centers.webp</image:loc>
+      <image:title>OB/GYN &amp; Fertility Centers Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/clinics/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/Clinics.webp</image:loc>
+      <image:title>Clinics &amp; Polyclinics Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/pharmacies/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/Pharmacies.webp</image:loc>
+      <image:title>Pharmacies &amp; Pharmacy Chains Marketing &amp; MePOS — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://medestra.me/sector/medical-labs/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos%20of%20services/Medical%20Labs.webp</image:loc>
+      <image:title>Medical Labs &amp; Diagnostic Centers Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://medestra.me/blog/how-medestra-builds-superintelligence-systems-for-healthcare/</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
