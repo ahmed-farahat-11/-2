@@ -1,0 +1,29 @@
+# ==============================================================================
+# Medestra® HTTP Security, Anti-Framing & Copyright Headers (Cloudflare Pages)
+# Copyright (c) 2025-2026 Medestra Medical Digital Marketing (https://medestra.me)
+# ==============================================================================
+
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  TDM-Reservation: 1
+  TDM-Policy: https://medestra.me/COPYRIGHT.txt
+  X-Copyright: Copyright (c) 2025-2026 Medestra Medical Digital Marketing. All Rights Reserved.
+
+/photos/*
+  Cross-Origin-Resource-Policy: same-site
+  TDM-Reservation: 1
+  X-Robots-Tag: noarchive
+
+/photos of services/*
+  Cross-Origin-Resource-Policy: same-site
+  TDM-Reservation: 1
+  X-Robots-Tag: noarchive
+
+/assets/*
+  Cross-Origin-Resource-Policy: same-origin
+  TDM-Reservation: 1
+  X-Robots-Tag: noindex, noarchive
