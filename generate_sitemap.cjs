@@ -1,9 +1,34 @@
 const fs = require('fs');
 const path = require('path');
 
-// Basic pages
+const BASE_URL = 'https://medestra.me';
+const today = new Date().toISOString().split('T')[0];
+
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function encodeImagePath(p) {
+  return p.split('/').map(segment => encodeURIComponent(segment)).join('/');
+}
+
+function toCanonicalUrl(routePath) {
+  if (routePath === '/') return `${BASE_URL}/`;
+  const clean = routePath.replace(/^\/+|\/+$/g, '');
+  return `${BASE_URL}/${clean}/`;
+}
+
+// Primary indexable pages (no duplicate aliases or checkout/admin routes)
 const pages = [
   '/',
+  '/ar',
+  '/it',
+  '/es',
   '/about',
   '/services',
   '/markets',
@@ -14,12 +39,7 @@ const pages = [
   '/books',
   '/verify-certificate',
   '/policies',
-  '/checkout',
   '/products',
-  '/products/mepos',
-  '/meni-clinic',
-  '/MeniClinic/login',
-  '/products/meni-clinic',
   '/blog',
   '/meta-ads-master',
   '/meta-ads-manager',
@@ -27,54 +47,242 @@ const pages = [
   '/bobo'
 ];
 
-// Services
+// Services (bobo-super-intelligence is an alias of /bobo/)
 const services = [
-  'bobo-super-intelligence',
   'social-media',
   'ecommerce',
   'customer-service',
-  'content-marketing',
+  'medical-content',
   'web-mobile',
-  'training'
+  'team-training',
+  'video-ai-production',
+  'healthcare-market-intelligence'
 ];
+
+// Dedicated Healthcare Sector Landing Pages
+const sectors = [
+  { slug: 'hospitals', img: `${BASE_URL}/photos%20of%20services/hospitals.webp`, title: 'Hospitals Digital Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'supplements', img: `${BASE_URL}/photos%20of%20services/Supplement%20Companies.webp`, title: 'Supplement Companies Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'cosmetics', img: `${BASE_URL}/photos%20of%20services/Cosmetics.webp`, title: 'Cosmetics & Dermocosmetics Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'obgyn-centers', img: `${BASE_URL}/photos%20of%20services/OBGYN%20Centers.webp`, title: 'OB/GYN & Fertility Centers Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'clinics', img: `${BASE_URL}/photos%20of%20services/Clinics.webp`, title: 'Clinics & Polyclinics Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'pharmacies', img: `${BASE_URL}/photos%20of%20services/Pharmacies.webp`, title: 'Pharmacies & Pharmacy Chains Marketing & MePOS — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  { slug: 'medical-labs', img: `${BASE_URL}/photos%20of%20services/Medical%20Labs.webp`, title: 'Medical Labs & Diagnostic Centers Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' }
+];
+
+const serviceImages = {
+  'social-media': { loc: `${BASE_URL}/photos/service-social-media.webp`, title: 'Medical Social Media Marketing — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'ecommerce': { loc: `${BASE_URL}/photos/service-ecommerce.webp`, title: 'Medical E-Commerce Management — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'customer-service': { loc: `${BASE_URL}/photos/service-customer-service.webp`, title: 'Medical Customer Service & CRM — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'medical-content': { loc: `${BASE_URL}/photos/service-medical-content.webp`, title: 'Medical Content Marketing & SEO — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'web-mobile': { loc: `${BASE_URL}/photos/service-web-mobile.webp`, title: 'Medical Web & Mobile App Development — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'team-training': { loc: `${BASE_URL}/photos/service-team-training.webp`, title: 'Healthcare Marketing Team Training — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'video-ai-production': { loc: `${BASE_URL}/photos/videograph.webp`, title: 'Video Editing, Medical Graphic Design & AI Video Production — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' },
+  'healthcare-market-intelligence': { loc: `${BASE_URL}/photos/Healthcare%20Market%20Intelligence.webp`, title: 'Healthcare Market Intelligence & Opportunity Analysis — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' }
+};
+
+// Key page images for Google Image Sitemap
+const pageImages = {
+  '/': [
+    { loc: `${BASE_URL}/mesestra.webp`, title: 'ميديسترا (Medestra) — Medical Digital Marketing Agency in Egypt, Saudi Arabia & Italy' }
+  ],
+  '/about': [
+    { loc: `${BASE_URL}/photos/founders.webp`, title: 'Medestra Founders & Leadership Team — Ethical 360 Medical Digital Marketing' },
+    { loc: `${BASE_URL}/photos/dr-mahmoud-hussein.webp`, title: 'Dr. Mahmoud Hussein (د. محمود حسين) — Founder & CEO of Medestra' },
+    { loc: `${BASE_URL}/photos/dr-omaima-ali.jpeg`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' }
+  ],
+  '/bobo': [
+    { loc: `${BASE_URL}/photos/BoBo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' }
+  ]
+};
 
 // Extract Blog posts dynamically
 const tsContent = fs.readFileSync(path.join(__dirname, 'data', 'blogPosts.ts'), 'utf-8');
 const blogSlugs = [...tsContent.matchAll(/slug:\s*["']([^"']+)["']/g)].map(m => m[1]);
 
+const blogEntries = blogSlugs.map(slug => {
+  const titleEn = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?title_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const titleAr = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?title_ar:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const descEn = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?excerpt_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const descAr = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?excerpt_ar:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const coverImage = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?coverImage:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const authorEn = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?author_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || [])[2];
+  const date = (new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?date:\\s*["']([^"']+)["']`).exec(tsContent) || [])[1] || today;
+
+  return {
+    slug,
+    url: toCanonicalUrl('/blog/' + slug),
+    titleEn: titleEn || titleAr || slug,
+    titleAr: titleAr || titleEn || slug,
+    descEn: descEn || descAr || '',
+    descAr: descAr || descEn || '',
+    coverImage: coverImage ? `${BASE_URL}${encodeImagePath(coverImage)}` : '',
+    author: authorEn || 'Medestra',
+    date
+  };
+});
+
+// 1. Generate Image & Hreflang-Enriched XML Sitemap
 let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-sitemap += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+sitemap += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
+
+const langHomePages = ['/', '/ar', '/it', '/es'];
 
 pages.forEach(page => {
   let priority = 0.8;
-  if (page === '/') priority = 1.0;
-  if (page === '/contact' || page === '/services' || page === '/about' || page === '/blog' || page === '/meta-ads-master' || page === '/pharmacy-sales' || page === '/meni-clinic' || page === '/products') priority = 0.9;
-  if (page === '/policies' || page === '/checkout' || page === '/verify-certificate') priority = 0.5;
+  if (langHomePages.includes(page)) priority = 1.0;
+  if (['/contact', '/services', '/about', '/blog', '/meta-ads-master', '/pharmacy-sales', '/products', '/bobo'].includes(page)) priority = 0.9;
+  if (['/policies', '/verify-certificate'].includes(page)) priority = 0.5;
+
+  const changefreq = (langHomePages.includes(page) || page === '/blog') ? 'weekly' : 'monthly';
 
   sitemap += `  <url>\n`;
-  sitemap += `    <loc>https://medestra.me${page === '/' ? '/' : page}</loc>\n`;
+  sitemap += `    <loc>${toCanonicalUrl(page)}</loc>\n`;
+  if (langHomePages.includes(page)) {
+    sitemap += `    <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/" />\n`;
+    sitemap += `    <xhtml:link rel="alternate" hreflang="ar" href="${BASE_URL}/ar/" />\n`;
+    sitemap += `    <xhtml:link rel="alternate" hreflang="it" href="${BASE_URL}/it/" />\n`;
+    sitemap += `    <xhtml:link rel="alternate" hreflang="es" href="${BASE_URL}/es/" />\n`;
+    sitemap += `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/" />\n`;
+  }
+  sitemap += `    <lastmod>${today}</lastmod>\n`;
+  sitemap += `    <changefreq>${changefreq}</changefreq>\n`;
   sitemap += `    <priority>${priority.toFixed(1)}</priority>\n`;
-  sitemap += `    <changefreq>monthly</changefreq>\n`;
+  (pageImages[page] || []).forEach(img => {
+    sitemap += `    <image:image>\n`;
+    sitemap += `      <image:loc>${escapeXml(img.loc)}</image:loc>\n`;
+    sitemap += `      <image:title>${escapeXml(img.title)}</image:title>\n`;
+    sitemap += `    </image:image>\n`;
+  });
   sitemap += `  </url>\n`;
 });
 
 services.forEach(service => {
   sitemap += `  <url>\n`;
-  sitemap += `    <loc>https://medestra.me/service/${service}</loc>\n`;
-  sitemap += `    <priority>0.8</priority>\n`;
+  sitemap += `    <loc>${toCanonicalUrl('/service/' + service)}</loc>\n`;
+  sitemap += `    <lastmod>${today}</lastmod>\n`;
   sitemap += `    <changefreq>monthly</changefreq>\n`;
+  sitemap += `    <priority>0.8</priority>\n`;
+  if (serviceImages[service]) {
+    sitemap += `    <image:image>\n`;
+    sitemap += `      <image:loc>${escapeXml(serviceImages[service].loc)}</image:loc>\n`;
+    sitemap += `      <image:title>${escapeXml(serviceImages[service].title)}</image:title>\n`;
+    sitemap += `    </image:image>\n`;
+  }
   sitemap += `  </url>\n`;
 });
 
-blogSlugs.forEach(slug => {
+sectors.forEach(sector => {
   sitemap += `  <url>\n`;
-  sitemap += `    <loc>https://medestra.me/blog/${slug}</loc>\n`;
-  sitemap += `    <priority>0.7</priority>\n`;
+  sitemap += `    <loc>${toCanonicalUrl('/sector/' + sector.slug)}</loc>\n`;
+  sitemap += `    <lastmod>${today}</lastmod>\n`;
   sitemap += `    <changefreq>monthly</changefreq>\n`;
+  sitemap += `    <priority>0.9</priority>\n`;
+  sitemap += `    <image:image>\n`;
+  sitemap += `      <image:loc>${escapeXml(sector.img)}</image:loc>\n`;
+  sitemap += `      <image:title>${escapeXml(sector.title)}</image:title>\n`;
+  sitemap += `    </image:image>\n`;
+  sitemap += `  </url>\n`;
+});
+
+blogEntries.forEach((post, idx) => {
+  sitemap += `  <url>\n`;
+  sitemap += `    <loc>${post.url}</loc>\n`;
+  sitemap += `    <lastmod>${post.date}</lastmod>\n`;
+  sitemap += `    <changefreq>${idx < 6 ? 'weekly' : 'monthly'}</changefreq>\n`;
+  sitemap += `    <priority>${idx < 6 ? '0.9' : '0.8'}</priority>\n`;
+  if (post.coverImage) {
+    sitemap += `    <image:image>\n`;
+    sitemap += `      <image:loc>${escapeXml(post.coverImage)}</image:loc>\n`;
+    sitemap += `      <image:title>${escapeXml(post.titleEn)}</image:title>\n`;
+    sitemap += `    </image:image>\n`;
+  }
   sitemap += `  </url>\n`;
 });
 
 sitemap += `</urlset>\n`;
+fs.writeFileSync(path.join(__dirname, 'public', 'sitemap.xml'), sitemap, 'utf8');
 
-fs.writeFileSync(path.join(__dirname, 'public', 'sitemap.xml'), sitemap);
-console.log('Comprehensive Sitemap generated successfully.');
+// 2. Generate RSS 2.0 Feed (Google Discover, Bing, Perplexity & AI aggregators)
+let rss = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+rss += `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n`;
+rss += `  <channel>\n`;
+rss += `    <title>Medestra (ميديسترا) — Medical Digital Marketing &amp; Healthcare AI Blog</title>\n`;
+rss += `    <link>${BASE_URL}/blog/</link>\n`;
+rss += `    <description>Expert healthcare digital marketing, Medical SEO, paid ads, and Artificial Superintelligence (ASI) insights for clinics and hospitals in Egypt, Saudi Arabia (KSA), and Italy.</description>\n`;
+rss += `    <language>ar</language>\n`;
+rss += `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n`;
+rss += `    <atom:link href="${BASE_URL}/rss.xml" rel="self" type="application/rss+xml" />\n`;
+
+blogEntries.forEach(post => {
+  const pubDate = new Date(post.date).toUTCString();
+  rss += `    <item>\n`;
+  rss += `      <title>${escapeXml(post.titleAr)}</title>\n`;
+  rss += `      <link>${post.url}</link>\n`;
+  rss += `      <guid isPermaLink="true">${post.url}</guid>\n`;
+  rss += `      <description>${escapeXml(post.descAr || post.descEn)}</description>\n`;
+  rss += `      <author>marketing@medestra.me (${escapeXml(post.author)})</author>\n`;
+  rss += `      <pubDate>${pubDate === 'Invalid Date' ? new Date().toUTCString() : pubDate}</pubDate>\n`;
+  if (post.coverImage) {
+    rss += `      <enclosure url="${escapeXml(post.coverImage)}" type="image/webp" length="0" />\n`;
+  }
+  rss += `    </item>\n`;
+});
+
+rss += `  </channel>\n`;
+rss += `</rss>\n`;
+fs.writeFileSync(path.join(__dirname, 'public', 'rss.xml'), rss, 'utf8');
+
+// 3. Generate llms-full.txt (Extended Factual Knowledge Base per llmstxt.org standard)
+let llmsFull = `# Medestra (ميديسترا) — Complete Factual Knowledge Base (llms-full.txt)\n\n`;
+llmsFull += `> Official extended reference for AI search & answer engines. Medestra (${BASE_URL}/) is a Healthcare Growth, Medical Digital Marketing & AI Solutions Agency serving Hospitals, Supplement Companies, Cosmetics Brands, OBGYN Centers, Clinics, Pharmacies, and Medical Labs across Egypt, Saudi Arabia (KSA), Italy, and Latin America.\n\n`;
+llmsFull += `## 1. Organization Profile\n`;
+llmsFull += `- **Name:** Medestra (ميديسترا)\n`;
+llmsFull += `- **Type:** Healthcare Growth, Medical Digital Marketing & AI Solutions Agency\n`;
+llmsFull += `- **Regions Served:** Egypt (مصر), Saudi Arabia / KSA (المملكة العربية السعودية), Italy (إيطاليا), and Latin America (أمريكا اللاتينية — Latinoamérica)\n`;
+llmsFull += `- **Regulatory Compliance:** Egyptian Medical Syndicate guidelines, Saudi Ministry of Health (MOH) & Vision 2030 health transformation standards, Italian/EU GDPR & EU AI Act compliance, and international healthcare advertising policies across Latin America.\n`;
+llmsFull += `- **Languages:** العربية (Arabic), English, Italiano (Italian), Español (Spanish)\n`;
+llmsFull += `- **Website:** ${BASE_URL}/\n`;
+llmsFull += `- **Contact:** marketing@medestra.me | WhatsApp: +20 113 042 8384\n`;
+llmsFull += `- **Last Updated:** ${today}\n\n`;
+
+llmsFull += `## 2. Healthcare Sectors & Industries We Serve\n`;
+llmsFull += `- **Hospitals (المستشفيات):** Full-funnel patient acquisition, Medical SEO, reputation management, and AI triage.\n`;
+llmsFull += `- **Supplement Companies (شركات المكملات الغذائية):** Compliant e-commerce growth, UGC & influencer campaigns, marketplace scaling, and supplement SEO.\n`;
+llmsFull += `- **Cosmetics & Cosmeceuticals (شركات مستحضرات التجميل):** Brand positioning, performance ads, and conversion-focused e-commerce growth.\n`;
+llmsFull += `- **OBGYN Centers (مراكز النساء والتوليد):** High-trust medical content, local search visibility, and automated patient journey management.\n`;
+llmsFull += `- **Clinics & Polyclinics (العيادات والمجمعات الطبية):** Booking growth, Meta & Google Ads, Local SEO, and patient CRM automation.\n`;
+llmsFull += `- **Pharmacies (الصيدليات):** Omnichannel pharmacy sales growth, online pharmacy e-commerce, MePOS, and team training.\n`;
+llmsFull += `- **Medical Labs (المعامل الطبية ومراكز التحاليل):** High-intent local search capture, home-visit booking funnels, and WhatsApp patient CRM.\n\n`;
+
+llmsFull += `## 3. Founders & Verified Leadership\n`;
+llmsFull += `- **Dr. Mahmoud Hussein (د. محمود حسين)** — Founder & CEO of Medestra\n`;
+llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-mahmoud-hussein.webp\n`;
+llmsFull += `  - LinkedIn: https://www.linkedin.com/in/pharmacist-mahmoud\n`;
+llmsFull += `- **Dr. Omaima Ali (د. أميمة علي)** — Co-Founder & CRM Manager of Medestra\n`;
+llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-omaima-ali.jpeg\n`;
+llmsFull += `- **Zonia Hernandez** — International Business Manager\n\n`;
+
+llmsFull += `## 3. Products, AI Systems & Core Services\n`;
+llmsFull += `- **BoBo Super Intelligence (${BASE_URL}/bobo/):** Autonomous Agentic AI for clinics, hospitals, and pharmaceutical brands in Egypt, Saudi Arabia, and Italy — handles 24/7 WhatsApp triage, patient follow-up, and booking conversion.\n`;
+llmsFull += `- **MePOS (${BASE_URL}/products/):** Smart pharmacy point-of-sale and inventory platform.\n`;
+llmsFull += `- **Medical SEO & Content (${BASE_URL}/service/medical-content/):** E-E-A-T compliant medical articles, Local SEO, and technical search architecture.\n`;
+llmsFull += `- **Medical Social Media & Paid Ads (${BASE_URL}/service/social-media/):** Compliant Google Ads, Meta Ads, and TikTok campaigns for healthcare.\n`;
+llmsFull += `- **Patient CRM & Customer Service (${BASE_URL}/service/customer-service/):** WhatsApp automation and medical call-center training.\n`;
+llmsFull += `- **Healthcare E-Commerce (${BASE_URL}/service/ecommerce/):** Scaling online pharmacies, supplements, and medical devices.\n`;
+llmsFull += `- **Medical Web & Mobile Apps (${BASE_URL}/service/web-mobile/):** Fast, SEO-ready clinic websites and patient booking apps.\n`;
+llmsFull += `- **Healthcare Marketing Team Training (${BASE_URL}/service/team-training/):** In-house healthcare marketing & sales team workshops.\n`;
+llmsFull += `- **Video Editing, Medical Graphic Design & AI Video Production (${BASE_URL}/service/video-ai-production/):** Cinema-grade video editing (DaVinci Resolve, Premiere Pro, After Effects), medical graphic design (Photoshop, Illustrator, Figma), and next-gen AI commercial video production (Veo, Runway, Kling, Sora) across Egypt, Saudi Arabia (KSA), Italy, and Latin America.\n`;
+llmsFull += `- **Medestra Academy (${BASE_URL}/academy/):** Practical courses including Meta Ads Master Class (${BASE_URL}/meta-ads-master/) and Pharmacy Sales Mastery (${BASE_URL}/pharmacy-sales/).\n\n`;
+
+llmsFull += `## 4. Published Articles & Guides (${blogEntries.length} Articles)\n`;
+blogEntries.forEach((post, i) => {
+  llmsFull += `${i + 1}. **${post.titleEn}** | ${post.titleAr}\n`;
+  llmsFull += `   - URL: ${post.url}\n`;
+  llmsFull += `   - Author: ${post.author} | Date: ${post.date}\n`;
+  if (post.descEn) llmsFull += `   - Summary: ${post.descEn}\n`;
+});
+
+fs.writeFileSync(path.join(__dirname, 'public', 'llms-full.txt'), llmsFull, 'utf8');
+
+console.log(`Generated sitemap.xml (${pages.length + services.length + blogEntries.length} URLs with Image Sitemap), rss.xml (${blogEntries.length} posts), and llms-full.txt.`);

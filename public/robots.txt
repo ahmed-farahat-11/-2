@@ -1,4 +1,19 @@
+# ==============================================================================
+# Copyright (c) 2025-2026 Medestra Medical Digital Marketing (https://medestra.me)
+# All Rights Reserved | Tax Registration No.: 773-830-537
+# Markets: Egypt, Saudi Arabia (KSA), Italy & Latin America
+# Unauthorized cloning, scraping, or AI code reproduction is strictly prohibited.
+# Legal Notice: https://medestra.me/COPYRIGHT.txt
+# ==============================================================================
+
 User-agent: *
+Allow: /
+
+# Search Engines (SEO Indexing Preserved)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
 Allow: /
 
 User-agent: OAI-SearchBot
@@ -7,10 +22,115 @@ Allow: /
 User-agent: ChatGPT-User
 Allow: /
 
-User-agent: Google-Extended
+User-agent: PerplexityBot
 Allow: /
 
-User-agent: anthropic-ai
+# Allow Meta Domain Verification & Social Link Previews
+User-agent: facebookexternalhit
 Allow: /
+
+User-agent: Facebot
+Allow: /
+
+# Restrict AI Training Crawlers from Source Bundles & Code Assets
+User-agent: GPTBot
+Disallow: /assets/
+
+User-agent: ClaudeBot
+Disallow: /assets/
+
+User-agent: anthropic-ai
+Disallow: /assets/
+
+User-agent: Google-Extended
+Disallow: /assets/
+
+User-agent: Applebot-Extended
+Disallow: /assets/
+
+# Block Website Cloners, Offline Mirrors, Scrapers & AI Scraping Agents
+User-agent: HTTrack
+Disallow: /
+
+User-agent: WebCopier
+Disallow: /
+
+User-agent: SiteSucker
+Disallow: /
+
+User-agent: Teleport
+Disallow: /
+
+User-agent: WebZIP
+Disallow: /
+
+User-agent: Wget
+Disallow: /
+
+User-agent: Scrapy
+Disallow: /
+
+User-agent: BlackWidow
+Disallow: /
+
+User-agent: Offline Explorer
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: img2dataset
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: Omgili
+Disallow: /
+
+User-agent: FirecrawlAgent
+Disallow: /
+
+User-agent: Scrapfly
+Disallow: /
+
+User-agent: ApifyBot
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
 
 Sitemap: https://medestra.me/sitemap.xml

@@ -1,0 +1,41 @@
+# ==============================================================================
+# Medestra® HTTP Security, Anti-Framing & Copyright Headers (Cloudflare Pages)
+# Copyright (c) 2025-2026 Medestra Medical Digital Marketing (https://medestra.me)
+# ==============================================================================
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; upgrade-insecure-requests; base-uri 'self'; form-action 'self' https://script.google.com https://accept.paymob.com
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://accept.paymob.com")
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  TDM-Reservation: 1
+  TDM-Policy: https://medestra.me/COPYRIGHT.txt
+  X-Copyright: Copyright (c) 2025-2026 Medestra Medical Digital Marketing. All Rights Reserved.
+
+/medestra-admin-tools-cert-gen-8x9q/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/photos/*
+  Cross-Origin-Resource-Policy: same-site
+  Cache-Control: public, max-age=31536000, immutable
+  TDM-Reservation: 1
+  X-Robots-Tag: noarchive
+
+/photos of services/*
+  Cross-Origin-Resource-Policy: same-site
+  Cache-Control: public, max-age=31536000, immutable
+  TDM-Reservation: 1
+  X-Robots-Tag: noarchive
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: public, max-age=31536000, immutable
+  TDM-Reservation: 1
+  X-Robots-Tag: noindex, noarchive

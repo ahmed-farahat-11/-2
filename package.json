@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node generate_sitemap.cjs && vite build && pnpm --dir MeniClinic build && node generate_static_routes.cjs",
+    "build": "node generate_sitemap.cjs && vite build && node generate_static_routes.cjs",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist -t"
   },
   "dependencies": {
     "@google/genai": "^1.34.0",
@@ -32,6 +32,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "autoprefixer": "^10.5.4",
     "gh-pages": "^6.3.0",
+    "javascript-obfuscator": "^5.11.0",
     "postcss": "^8.5.26",
     "sharp": "^0.35.3",
     "svgo": "^4.0.2",

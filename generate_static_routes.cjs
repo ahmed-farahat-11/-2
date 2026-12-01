@@ -11,63 +11,207 @@ if (!fs.existsSync(indexHtmlPath)) {
 
 let indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf-8');
 
-// Fix for Microsoft Clarity Live View & Session Replay:
-// 1. Strip `crossorigin` from stylesheet tags so Clarity's replay proxy never fails CORS
-// 2. Copy hashed main CSS to a permanent `/assets/index.css` so Clarity replays work across deploys
+// Fix for Microsoft Clarity Live View & Session Replay + Zero Duplicate CSS Download:
+// 1. Copy hashed main CSS to a permanent `/assets/index.css` so Clarity replays work across deploys
+// 2. Replace the hashed stylesheet tag with a SINGLE cache-busted `/assets/index.css?v=<hash>` (without crossorigin)
+//    so browsers only download ONE stylesheet instead of downloading 175KB twice!
 const assetsDir = path.join(distDir, 'assets');
+let cssHashVersion = Date.now().toString(36);
 if (fs.existsSync(assetsDir)) {
   const cssFiles = fs.readdirSync(assetsDir).filter(f => /^index-[^.]+\.css$/.test(f));
   if (cssFiles.length > 0) {
+    const hashMatch = /^index-([^.]+)\.css$/.exec(cssFiles[0]);
+    if (hashMatch) cssHashVersion = hashMatch[1];
     const mainCssPath = path.join(assetsDir, cssFiles[0]);
     fs.copyFileSync(mainCssPath, path.join(assetsDir, 'index.css'));
   }
 }
 indexHtmlContent = indexHtmlContent.replace(
-  /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/[^"]+\.css)"\s*\/?>/gi,
-  '<link rel="stylesheet" href="$1" />\n  <link rel="stylesheet" href="/assets/index.css" />'
+  /<link\s+rel="stylesheet"\s+crossorigin\s+href="\/assets\/index-[^"]+\.css"\s*\/?>/gi,
+  `<link rel="stylesheet" href="/assets/index.css?v=${cssHashVersion}" />`
 );
 fs.writeFileSync(indexHtmlPath, indexHtmlContent);
 
 const BASE_URL = 'https://medestra.me';
 
-// Basic pages
-const pages = [
-  'about',
-  'services',
-  'markets',
-  'contact',
-  'faq',
-  'academy',
-  'courses',
-  'books',
-  'verify-certificate',
-  'policies',
-  'checkout',
-  'products',
-  'products/mepos',
-  'meni-clinic',
-  'products/meni-clinic',
-  'blog',
-  'meta-ads-master',
-  'meta-ads-manager',
-  'pharmacy-sales',
-  'bobo',
-  'medestra-admin-tools-cert-gen-8x9q',
-  'dr-salah-qari'
-];
+// Page-specific SEO metadata (prevents duplicate titles/descriptions & wrong canonicals in GSC)
+const pageMeta = {
+  'en': {
+    title: 'Medestra | #1 Medical Digital Marketing & Healthcare AI Agency in Egypt, Saudi Arabia & Italy',
+    description: 'Medestra — Leading physician-led medical digital marketing & healthcare AI agency in Egypt, Saudi Arabia (KSA), and Italy. Medical SEO, Google Ads, Meta Ads, content marketing, and BoBo Super Intelligence for hospitals, clinics, pharmacies, and medical brands.',
+    image: '/mesestra.webp',
+    canonicalOverride: 'https://medestra.me/',
+    lang: 'en',
+    dir: 'ltr',
+    isLanguageHome: true
+  },
+  'ar': {
+    title: 'ميديسترا (Medestra) | أفضل شركة تسويق طبي إلكتروني وحلول الذكاء الاصطناعي في مصر والسعودية وإيطاليا',
+    description: 'ميديسترا (Medestra) وكالة نمو قطاع الرعاية الصحية والتسويق الطبي الرقمي وحلول الذكاء الاصطناعي للمستشفيات، شركات المكملات الغذائية، مستحضرات التجميل، مراكز النساء والتوليد، العيادات، الصيدليات، والمعامل الطبية في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    image: '/mesestra.webp',
+    lang: 'ar',
+    dir: 'rtl',
+    isLanguageHome: true
+  },
+  'it': {
+    title: 'Medestra | Agenzia #1 di Marketing Medico Digitale e AI Sanitaria in Italia, Egitto e Arabia Saudita',
+    description: 'Medestra è l’agenzia leader di marketing medico digitale e intelligenza artificiale sanitaria (BoBo AI) guidata da medici per cliniche, ospedali, farmacie e brand medicali in Italia, Egitto e Arabia Saudita (KSA). SEO medico, Google Ads, Meta Ads e contenuti clinici conformi al GDPR.',
+    image: '/mesestra.webp',
+    lang: 'it',
+    dir: 'ltr',
+    isLanguageHome: true
+  },
+  'es': {
+    title: 'Medestra | Agencia #1 de Marketing Médico Digital e IA en Salud en Egipto, Arabia Saudita, Italia y Latinoamérica',
+    description: 'Medestra es la agencia líder de marketing digital médico y soluciones de inteligencia artificial sanitaria (BoBo AI) dirigida por médicos para clínicas, hospitales, farmacias y marcas de salud en Egipto, Arabia Saudita (KSA), Italia y América Latina.',
+    image: '/mesestra.webp',
+    lang: 'es',
+    dir: 'ltr',
+    isLanguageHome: true
+  },
+  'about': {
+    title: 'About Medestra | عن ميديسترا 2025 - د. محمود حسين وفريق التسويق الطبي الأخلاقي 360°',
+    description: 'تعرّف على قصة تأسيس ميديسترا عام 2025 على يد د. محمود حسين (دكتور صيدلي وخبير تسويق طبي) لبناء مفهوم التسويق الطبي الإلكتروني الأخلاقي 360° وأكاديمية ميديسترا في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    image: '/photos/founders.webp'
+  },
+  'services': {
+    title: 'Medical Marketing Services | خدمات ميديسترا للتسويق الطبي والذكاء الاصطناعي',
+    description: 'خدمات التسويق الطبي المتكاملة من ميديسترا في مصر والسعودية وإيطاليا: SEO طبي، إعلانات جوجل وميتا، صناعة المحتوى، أتمتة خدمة المرضى، ومنظومات الذكاء الفائق.'
+  },
+  'markets': {
+    title: 'Target Markets: Egypt, Saudi Arabia & Italy | الأسواق المستهدفة - ميديسترا',
+    description: 'تقدم ميديسترا حلول التسويق الطبي والتحول الرقمي للعيادات والمستشفيات في مصر، المملكة العربية السعودية، وإيطاليا وفق المعايير المحلية لكل سوق.'
+  },
+  'contact': {
+    title: 'Contact Medestra | تواصل مع ميديسترا للتسويق الطبي',
+    description: 'تواصل مع فريق خبراء ميديسترا لحجز استشارة تسويقية مجانية لعيادتك أو مستشفاك في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    image: '/photos/contact-hero.webp'
+  },
+  'faq': {
+    title: 'FAQ | الأسئلة الشائعة حول التسويق الطبي - ميديسترا',
+    description: 'إجابات وافية حول خدمات التسويق الطبي للعيادات والمستشفيات، إعلانات جوجل وميتا، وتحسين محركات البحث في مصر والسعودية وإيطاليا.'
+  },
+  'academy': {
+    title: 'Medestra Academy | أكاديمية ميديسترا للتسويق الطبي وإدارة العيادات',
+    description: 'دورات تدريبية متخصصة وكتب عملية في التسويق الطبي الرقمي، إعلانات ميتا، ومبيعات الصيدليات للأطباء والصيادلة في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    image: '/photos/courses.webp'
+  },
+  'courses': {
+    title: 'Medical Marketing Courses | دورات التسويق الطبي - أكاديمية ميديسترا',
+    description: 'اكتشف دورات أكاديمية ميديسترا الاحترافية في التسويق الطبي وإعلانات العيادات ومبيعات الصيدليات في مصر والسعودية وإيطاليا.',
+    image: '/photos/courses.webp'
+  },
+  'books': {
+    title: 'Medical Marketing Books | كتب ميديسترا في التسويق الطبي',
+    description: 'مؤلفات وإصدارات ميديسترا المتخصصة في بناء العلامات التجارية الطبية وتسويق العيادات والصيدليات.',
+    image: '/photos/courses.webp'
+  },
+  'verify-certificate': {
+    title: 'Verify Certificate | التحقق من شهادات أكاديمية ميديسترا',
+    description: 'تحقق من صحة وموثوقية الشهادات الصادرة عن أكاديمية ميديسترا للتسويق الطبي عبر الرقم التسلسلي للشهادة.'
+  },
+  'policies': {
+    title: 'Privacy Policy & Terms | السياسات والشروط - ميديسترا',
+    description: 'سياسة الخصوصية وشروط الاستخدام الخاصة بموقع وخدمات ميديسترا للتسويق الطبي.'
+  },
+  'checkout': {
+    title: 'Checkout | إتمام الطلب - ميديسترا',
+    description: 'إتمام شراء الدورات التدريبية والمنتجات الرقمية من ميديسترا بأمان.',
+    noindex: true
+  },
+  'products': {
+    title: 'Healthcare Tech Products | منتجات ميديسترا التقنية للعيادات والصيدليات',
+    description: 'اكتشف منتجات ميديسترا الذكية لإدارة العيادات والصيدليات وأنظمة الذكاء الفائق في مصر والسعودية وإيطاليا.'
+  },
+  'products/mepos': {
+    title: 'MePOS | نظام نقاط البيع وإدارة الصيدليات الذكي من ميديسترا',
+    description: 'نظام MePOS المتكامل لإدارة الصيدليات والمخزون والمبيعات في مصر والسعودية وإيطاليا.',
+    canonicalOverride: 'https://medestra.me/products/'
+  },
+  'blog': {
+    title: 'Medestra Medical Marketing Blog | مدونة ميديسترا للتسويق الطبي والذكاء الاصطناعي',
+    description: 'مقالات وأدلة متخصصة في التسويق الطبي، السيو للعيادات، الذكاء الفائق في الرعاية الصحية، واستراتيجيات نمو المنشآت الطبية في مصر والسعودية وإيطاليا.'
+  },
+  'meta-ads-master': {
+    title: 'Meta Ads Master Class for Healthcare | كورس إعلانات ميتا للقطاع الطبي - ميديسترا',
+    description: 'تعلم احتراف إعلانات فيسبوك وإنستجرام للعيادات والمستشفيات والمنتجات الطبية دون حظر وبأعلى عائد على الاستثمار.'
+  },
+  'meta-ads-manager': {
+    title: 'Meta Ads Manager Simulator | محاكي مدير إعلانات ميتا الطبي - ميديسترا',
+    description: 'أداة تفاعلية لتعلم وإدارة حملات إعلانات ميتا المخصصة للقطاع الطبي.'
+  },
+  'pharmacy-sales': {
+    title: 'Pharmacy Sales Mastery Course | كورس مبيعات الصيدليات - ميديسترا',
+    description: 'دورة تدريبية شاملة لمضاعفة مبيعات الصيدليات وبناء ولاء العملاء في مصر والسعودية.'
+  },
+  'bobo': {
+    title: 'BoBo Super Intelligence | بوبو للذكاء الفائق - وكيل الذكاء الاصطناعي الطبي من ميديسترا',
+    description: 'تعرف على BoBo أول منظومة ذكاء فائق (Super Intelligence) مستقلة لخدمة العيادات والمستشفيات والشركات الطبية في مصر والسعودية وإيطاليا.',
+    image: '/photos/BoBo.webp'
+  },
+  'medestra-admin-tools-cert-gen-8x9q': {
+    title: 'Medestra Admin Tools',
+    description: 'Internal certificate management tool.',
+    noindex: true
+  },
+  'dr-salah-qari': {
+    title: 'Dr. Salah Qari Presentation | Medestra',
+    description: 'Private presentation by Medestra.',
+    noindex: true
+  }
+};
 
-// Services
-const services = [
-  'bobo-super-intelligence',
-  'social-media',
-  'ecommerce',
-  'customer-service',
-  'content-marketing',
-  'web-mobile',
-  'training'
-];
+const serviceMeta = {
+  'bobo-super-intelligence': {
+    title: 'BoBo Super Intelligence Service | خدمة منظومات الذكاء الفائق الطبي - ميديسترا',
+    description: 'منظومة BoBo للذكاء الفائق المستقل لخدمة العيادات والمستشفيات والشركات الطبية في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-bobo.webp',
+    canonicalOverride: 'https://medestra.me/bobo/'
+  },
+  'social-media': {
+    title: 'Medical Social Media Management | إدارة السوشيال ميديا الطبية - ميديسترا',
+    description: 'إدارة احترافية لحسابات التواصل الاجتماعي للعيادات والأطباء والمستشفيات في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-social-media.webp'
+  },
+  'ecommerce': {
+    title: 'Healthcare E-Commerce Marketing | تسويق المتاجر الطبية والمكملات - ميديسترا',
+    description: 'حلول تسويق متكاملة للمتاجر الإلكترونية الطبية والصيدليات الأونلاين ومكملات التغذية في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-ecommerce.webp'
+  },
+  'customer-service': {
+    title: 'Medical Customer Service & CRM | خدمة عملاء العيادات والاحتفاظ بالمرضى - ميديسترا',
+    description: 'أتمتة خدمة المرضى عبر واتساب وتدريب فرق الكول سنتر لرفع معدل حجوزات العيادات والمراكز الطبية في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-customer-service.webp'
+  },
+  'medical-content': {
+    title: 'Medical Content Marketing & SEO | صناعة المحتوى الطبي والسيو - ميديسترا',
+    description: 'كتابة وإنتاج محتوى طبي موثوق متوافق مع معايير E-E-A-T لتحسين ظهور العيادات والمستشفيات في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-medical-content.webp'
+  },
+  'web-mobile': {
+    title: 'Medical Web & Mobile App Development | تصميم مواقع وتطبيقات طبية - ميديسترا',
+    description: 'تصميم وتطوير مواقع إلكترونية وتطبيقات حجز طبية سريعة ومتوافقة مع معايير السيو في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-web-mobile.webp'
+  },
+  'team-training': {
+    title: 'Healthcare Marketing Team Training | تدريب فرق التسويق والمبيعات الطبية - ميديسترا',
+    description: 'برامج تدريبية متخصصة لتأهيل فرق التسويق والمبيعات وخدمة العملاء في المؤسسات الصحية في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/service-team-training.webp'
+  },
+  'video-ai-production': {
+    title: 'Video Editing, Medical Design & AI Video Production | مونتاج الفيديو والتصميم وإنتاج فيديوهات الـ AI - ميديسترا',
+    description: 'استوديو ميديسترا لتحرير ومونتاج الفيديوهات الاحترافي (DaVinci Resolve و Premiere Pro) وتصميم الصور الطبية وإنتاج فيديوهات الذكاء الاصطناعي (AI Video Production) للعيادات والمستشفيات وشركات المكملات في مصر والسعودية وإيطاليا وأمريكا اللاتينية.',
+    image: '/photos/videograph.webp'
+  },
+  'healthcare-market-intelligence': {
+    title: 'Healthcare Market Intelligence | تحليل الأسواق والفرص في القطاع الطبي - ميديسترا',
+    description: 'خدمة Healthcare Market Intelligence من ميديسترا لتحليل الأسواق والفرص في القطاع الطبي: حجم السوق، اتجاهات السوق، تحليل المنافسين والأسعار، تحليل طلب المرضى وأكثر الخدمات طلباً، دراسة دخول الأسواق الجديدة والتوسع الجغرافي في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    image: '/photos/Healthcare Market Intelligence.webp'
+  }
+};
 
-
+const pages = Object.keys(pageMeta);
+const services = Object.keys(serviceMeta);
 
 /**
  * Encodes a file path for use in a URL (encodes spaces and special chars, keeps slashes).
@@ -77,103 +221,285 @@ function encodeImagePath(p) {
 }
 
 /**
- * Injects custom OG meta tags into the HTML <head> for social sharing previews.
- * Removes any existing og: / twitter: tags first so LinkedIn reads ours.
+ * Updates canonical, hreflang, og:url, twitter:url, title, description (and optional OG/robots tags).
  */
-function injectOgTags(html, { title, description, image, url, author, date }) {
-  const encodedImage = `${BASE_URL}${encodeImagePath(image)}`;
+function buildPageHtml(html, { title, description, image, url, author, date, type = 'website', noindex = false, breadcrumbs = [], bodyHtml = '', extraSchemas = [], keywords = [], category = '', lang = 'en', dir = 'ltr', isLanguageHome = false }) {
   const safeTitle = title.replace(/"/g, '&quot;');
   const safeDesc = description.replace(/"/g, '&quot;');
 
-  // Strip ALL existing og: and twitter: meta tags to avoid duplicates
-  let cleanHtml = html
-    .replace(/<meta\s+property="og:[^"]*"[^\/]*\/>/gi, '')
-    .replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, '')
-    .replace(/<meta\s+name="twitter:[^"]*"[^\/]*\/>/gi, '')
-    .replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, '');
+  let cleanHtml = html.replace(/<html\s+lang="[^"]*"\s+dir="[^"]*">/i, `<html lang="${lang}" dir="${dir}">`);
 
-  // Replace the generic <title> with the article title
+  // If noindex, replace existing robots meta instead of adding a duplicate
+  if (noindex) {
+    cleanHtml = cleanHtml.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow" />'
+    );
+  }
+
+  // Replace canonical URL so subpages always point canonical to their own URL
+  cleanHtml = cleanHtml.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${url}" />`);
+
+  // Keep reciprocal hreflang tags ONLY on multilingual homepages (/, /en/, /ar/, /it/, /es/);
+  // strip homepage hreflang links from single-URL inner pages to prevent GSC hreflang conflicts
+  if (!isLanguageHome) {
+    cleanHtml = cleanHtml
+      .replace(/\s*<!--\s*hreflang[^>]*-->/gi, '')
+      .replace(/\s*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>/gi, '');
+  }
+
+  // Strip ALL existing og: and twitter: meta tags (both name= and property=) to avoid duplicates
+  cleanHtml = cleanHtml
+    .replace(/<meta\s+(?:property|name)="og:[^"]*"[^>]*>/gi, '')
+    .replace(/<meta\s+(?:property|name)="twitter:[^"]*"[^>]*>/gi, '');
+
+  // Replace <title>
   cleanHtml = cleanHtml.replace(
     /<title>[^<]*<\/title>/i,
-    `<title>${safeTitle} | Medestra Blog</title>`
+    `<title>${safeTitle}</title>`
   );
 
-  // Also update generic meta description
+  // Replace meta description
   cleanHtml = cleanHtml.replace(
-    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${safeDesc}" />`
   );
 
-  let ogTags = `
-    <!-- Article OG Tags -->
+  // Replace meta keywords per route/article when provided
+  if (Array.isArray(keywords) && keywords.length > 0) {
+    const safeKeywords = keywords.join(', ').replace(/"/g, '&quot;');
+    cleanHtml = cleanHtml.replace(
+      /<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/?>/i,
+      `<meta name="keywords" content="${safeKeywords}" />`
+    );
+  }
+
+  const imageUrl = image ? `${BASE_URL}${encodeImagePath(image)}` : `${BASE_URL}/mesestra.webp`;
+
+  let headTags = `
+    <!-- Route SEO & OG Tags -->
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
-    <meta property="og:image" content="${encodedImage}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image" content="${imageUrl}" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:type" content="article" />
+    <meta property="og:type" content="${type}" />
     <meta property="og:site_name" content="Medestra" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="${url}" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
-    <meta name="twitter:image" content="${encodedImage}" />`;
+    <meta name="twitter:image" content="${imageUrl}" />`;
+
+  if (type === 'article') {
+    headTags += `
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/webp" />`;
+    const isMahmoud = /mahmoud|محمود/i.test(author || '');
+    const isSonia = /sonia|hern[aá]ndez/i.test(author || '');
+    const plainBodyWords = (bodyHtml || '').replace(/<[^>]+>/g, ' ').trim();
+    const wordCount = plainBodyWords ? plainBodyWords.split(/\s+/).length : 0;
+    const kwList = Array.isArray(keywords) ? keywords : [];
+    const blogPostingSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      headline: title.replace(/\s*\|\s*Medestra Blog$/, ''),
+      description,
+      image: imageUrl,
+      url,
+      ...(category ? { articleSection: category } : {}),
+      ...(kwList.length > 0 ? { keywords: kwList.join(', ') } : {}),
+      ...(wordCount > 0 ? { wordCount } : {}),
+      isAccessibleForFree: true,
+      about: [
+        { '@type': 'Thing', name: 'Medical Digital Marketing' },
+        { '@type': 'Country', name: 'Egypt' },
+        { '@type': 'Country', name: 'Saudi Arabia' },
+        { '@type': 'Country', name: 'Italy' },
+        { '@type': 'Place', name: 'Latin America' }
+      ],
+      author: {
+        '@type': 'Person',
+        name: author || 'Medestra',
+        ...(isMahmoud ? {
+          url: 'https://www.linkedin.com/in/pharmacist-mahmoud',
+          image: `${BASE_URL}/photos/dr-mahmoud-hussein.webp`
+        } : isSonia ? {
+          url: 'https://www.linkedin.com/in/sonia-marcela-hernandez-26972369/',
+          sameAs: 'https://www.linkedin.com/in/sonia-marcela-hernandez-26972369/',
+          jobTitle: 'International Business Manager at Medestra',
+          image: `${BASE_URL}/photos/zoni%20utu.webp`
+        } : {})
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Medestra',
+        url: `${BASE_URL}/`,
+        logo: { '@type': 'ImageObject', url: `${BASE_URL}/mesestra.webp` }
+      },
+      datePublished: date,
+      dateModified: date
+    };
+    if (category) {
+      headTags += `\n    <meta property="article:section" content="${category.replace(/"/g, '&quot;')}" />`;
+    }
+    kwList.slice(0, 10).forEach(kw => {
+      headTags += `\n    <meta property="article:tag" content="${String(kw).replace(/"/g, '&quot;')}" />`;
+    });
+    headTags += `\n    <script type="application/ld+json">${JSON.stringify(blogPostingSchema)}</script>`;
+  }
+
+  if (Array.isArray(extraSchemas) && extraSchemas.length > 0 && !noindex) {
+    extraSchemas.forEach(schema => {
+      headTags += `\n    <script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+    });
+  }
+
+  if (breadcrumbs.length > 0 && !noindex) {
+    const breadcrumbSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: b.name,
+        item: b.item
+      }))
+    };
+    headTags += `\n    <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>`;
+  }
 
   if (author) {
-    ogTags += `\n    <meta name="author" content="${author}" />\n    <meta property="article:author" content="${author}" />`;
+    headTags += `\n    <meta name="author" content="${author}" />\n    <meta property="article:author" content="${author}" />`;
   }
   if (date) {
-    ogTags += `\n    <meta property="article:published_time" content="${date}" />`;
+    headTags += `\n    <meta property="article:published_time" content="${date}" />`;
   }
 
-  // Inject immediately after <head> so they appear first
-  return cleanHtml.replace('<head>', `<head>${ogTags}`);
+  // Replace <noscript id="seo-fallback">...</noscript> with route-specific heading, body & nav (zero visual flash when JS is enabled!)
+  const navHtml = `<header><nav aria-label="Site Navigation"><a href="/">ميديسترا (Medestra)</a> | <a href="/about/">من نحن</a> | <a href="/services/">خدماتنا</a> | <a href="/bobo/">BoBo Super Intelligence</a> | <a href="/products/">MePOS</a> | <a href="/blog/">المدونة</a> | <a href="/academy/">الأكاديمية</a> | <a href="/faq/">الأسئلة الشائعة</a> | <a href="/contact/">تواصل معنا</a></nav></header>`;
+  cleanHtml = cleanHtml.replace(
+    /<noscript id="seo-fallback">[\s\S]*?<\/noscript>/i,
+    `<noscript id="seo-fallback">\n    ${navHtml}\n    <main>\n      <article>\n        <h1>${safeTitle}</h1>\n        <p>${safeDesc}</p>\n        ${bodyHtml}\n      </article>\n    </main>\n  </noscript>`
+  );
+
+  // Inject route SEO tags AFTER <meta name="viewport"> so <meta charset="utf-8" /> stays in the first 1024 bytes!
+  if (/<meta\s+name="viewport"[^>]*>/i.test(cleanHtml)) {
+    return cleanHtml.replace(/(<meta\s+name="viewport"[^>]*>)/i, `$1${headTags}`);
+  }
+  return cleanHtml.replace('<head>', `<head>${headTags}`);
 }
+
+const tsContent = fs.readFileSync(path.join(__dirname, 'data', 'blogPosts.ts'), 'utf-8');
+const blogPosts = [];
+const slugs = [...tsContent.matchAll(/slug:\s*["']([^"']+)["']/g)].map(m => m[1]);
+
+slugs.forEach(slug => {
+  const blockStart = tsContent.indexOf(`slug: "${slug}"`) !== -1
+    ? tsContent.indexOf(`slug: "${slug}"`)
+    : tsContent.indexOf(`slug: '${slug}'`);
+  const nextSlugIdx = tsContent.indexOf('slug:', blockStart + 10);
+  const block = nextSlugIdx !== -1 ? tsContent.slice(blockStart, nextSlugIdx) : tsContent.slice(blockStart);
+
+  const titleMatch = /title_ar:\s*(["'])(.*?)\1/.exec(block) || /title_en:\s*(["'])(.*?)\1/.exec(block);
+  const descMatch = /excerpt_ar:\s*(["'])(.*?)\1/.exec(block) || /excerpt_en:\s*(["'])(.*?)\1/.exec(block);
+  const bodyArMatch = /content_ar:\s*`([\s\S]*?)`/.exec(block);
+  const bodyEsMatch = /content_es:\s*`([\s\S]*?)`/.exec(block);
+  const imageMatch = /coverImage:\s*(["'])(.*?)\1/.exec(block);
+  const authorMatch = /author_en:\s*(["'])(.*?)\1/.exec(block) || /author_ar:\s*(["'])(.*?)\1/.exec(block);
+  const dateMatch = /date:\s*(["'])(.*?)\1/.exec(block);
+  const catMatch = /category_en:\s*(["'])(.*?)\1/.exec(block) || /category_ar:\s*(["'])(.*?)\1/.exec(block);
+  const kwBlockMatch = /keywords:\s*\[([\s\S]*?)\]/.exec(block);
+  const keywords = kwBlockMatch
+    ? [...kwBlockMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1])
+    : [];
+
+  let fullBodyHtml = bodyArMatch ? bodyArMatch[1].trim() : '';
+  if (bodyEsMatch) {
+    fullBodyHtml += `\n<section lang="es">${bodyEsMatch[1].trim()}</section>`;
+  }
+
+  blogPosts.push({
+    slug,
+    title: titleMatch ? titleMatch[2] : slug,
+    description: descMatch ? descMatch[2] : '',
+    bodyHtml: fullBodyHtml,
+    image: imageMatch ? imageMatch[2] : '/photos/default-og.webp',
+    author: authorMatch ? authorMatch[2] : 'Medestra',
+    date: dateMatch ? dateMatch[2] : new Date().toISOString().split('T')[0],
+    category: catMatch ? catMatch[2] : 'Medical Digital Marketing',
+    keywords
+  });
+});
+
+const blogListHtml = `<h2>أحدث مقالات ميديسترا الطبية — Latest Articles</h2><ul>` +
+  blogPosts.map(p => `<li><a href="/blog/${p.slug}/">${p.title}</a> — ${p.description}</li>`).join('') +
+  `</ul>`;
+
+const foundersHtml = `
+  <section>
+    <h2>مؤسسو ميديسترا — Medestra Founders &amp; Leadership</h2>
+    <figure>
+      <img src="https://medestra.me/photos/dr-mahmoud-hussein.webp" alt="Dr. Mahmoud Hussein - د. محمود حسين مؤسس ومدير تنفيذي ميديسترا" width="300" height="300" />
+      <figcaption><strong>Dr. Mahmoud Hussein (د. محمود حسين)</strong> — Founder &amp; CEO of Medestra (مؤسس والمدير التنفيذي لشركة ميديسترا)</figcaption>
+    </figure>
+    <figure>
+      <img src="https://medestra.me/photos/dr-omaima-ali.jpeg" alt="Dr. Omaima Ali - د. أميمة علي شريك مؤسس ومدير علاقات العملاء ميديسترا" width="300" height="300" />
+      <figcaption><strong>Dr. Omaima Ali (د. أميمة علي)</strong> — Co-Founder &amp; CRM Manager of Medestra (شريك مؤسس ومدير قسم علاقات العملاء في ميديسترا)</figcaption>
+    </figure>
+  </section>`;
 
 // Create folders and index.html for basic pages
 pages.forEach(page => {
-  if (page === 'meniclinic' || page === 'MeniClinic') {
-    // Preserve the standalone MeniClinic app build in dist/MeniClinic
-    return;
-  }
   const dirPath = path.join(distDir, page);
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
-  if (page === 'meni-clinic' || page === 'products/meni-clinic') {
-    const meniHtml = injectOgTags(indexHtmlContent, {
-      title: 'Meni Clinic CRM | نظام إدارة العيادات والمراكز الطبية Poly Clinics',
-      description: 'نظام Meni Clinic من ميديسترا: أقوى سيستم CRM لإدارة العيادات والمراكز الطبية (Poly Clinics فقط) في مصر والسعودية وإيطاليا. إدارة الحجوزات، التاريخ المرضي، التقارير المالية، محاكاة حية لصالة الانتظار والدخول للطبيب، وتقارير إحصائية شاملة.',
-      image: '/photos/Meni Clinic.webp',
-      url: `${BASE_URL}/${page}`
+  const meta = pageMeta[page];
+  const pageUrl = meta.canonicalOverride || `${BASE_URL}/${page}/`;
+  const extraSchemas = [];
+  if (page === 'bobo') {
+    extraSchemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'BoBo Super Intelligence',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, WhatsApp',
+      url: `${BASE_URL}/bobo/`,
+      image: `${BASE_URL}/photos/BoBo.webp`,
+      description: meta.description,
+      provider: { '@type': 'Organization', name: 'Medestra', url: `${BASE_URL}/` },
+      areaServed: ['Egypt', 'Saudi Arabia', 'Italy', 'Latin America']
     });
-    fs.writeFileSync(path.join(dirPath, 'index.html'), meniHtml);
-  } else {
-    fs.writeFileSync(path.join(dirPath, 'index.html'), indexHtmlContent);
+  } else if (page === 'meta-ads-master' || page === 'pharmacy-sales') {
+    extraSchemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Course',
+      name: meta.title.split('|')[0].trim(),
+      description: meta.description,
+      url: pageUrl,
+      provider: { '@type': 'Organization', name: 'Medestra Academy', sameAs: `${BASE_URL}/academy/` }
+    });
   }
+  const pageHtml = buildPageHtml(indexHtmlContent, {
+    title: meta.title,
+    description: meta.description,
+    image: meta.image,
+    url: pageUrl,
+    noindex: !!meta.noindex,
+    lang: meta.lang || 'en',
+    dir: meta.dir || 'ltr',
+    isLanguageHome: !!meta.isLanguageHome,
+    bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : '',
+    extraSchemas,
+    breadcrumbs: [
+      { name: 'Home', item: `${BASE_URL}/` },
+      { name: meta.title.split('|')[0].trim(), item: pageUrl }
+    ]
+  });
+  fs.writeFileSync(path.join(dirPath, 'index.html'), pageHtml);
 });
-
-// Ensure standalone MeniClinic routes (/MeniClinic/login and lowercase fallback /meniclinic/login) are generated
-const meniAppDir = path.join(distDir, 'MeniClinic');
-const meniAppIndex = path.join(meniAppDir, 'index.html');
-if (fs.existsSync(meniAppIndex)) {
-  const meniAppHtml = fs.readFileSync(meniAppIndex, 'utf-8');
-  const meniLoginDir = path.join(meniAppDir, 'login');
-  if (!fs.existsSync(meniLoginDir)) {
-    fs.mkdirSync(meniLoginDir, { recursive: true });
-  }
-  fs.writeFileSync(path.join(meniLoginDir, 'index.html'), meniAppHtml);
-
-  // Also create lowercase /meniclinic and /meniclinic/login redirect/copies for case-insensitive access on Linux hosts
-  const lowerMeniDir = path.join(distDir, 'meniclinic');
-  const lowerLoginDir = path.join(lowerMeniDir, 'login');
-  if (!fs.existsSync(lowerLoginDir)) {
-    fs.mkdirSync(lowerLoginDir, { recursive: true });
-  }
-  fs.writeFileSync(path.join(lowerMeniDir, 'index.html'), meniAppHtml);
-  fs.writeFileSync(path.join(lowerLoginDir, 'index.html'), meniAppHtml);
-}
 
 // Create folders and index.html for services
 services.forEach(service => {
@@ -181,50 +507,142 @@ services.forEach(service => {
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
-  fs.writeFileSync(path.join(dirPath, 'index.html'), indexHtmlContent);
-});
-
-const tsContent = fs.readFileSync(path.join(__dirname, 'data', 'blogPosts.ts'), 'utf-8');
-
-const blogPosts = [];
-const slugs = [...tsContent.matchAll(/slug:\s*["']([^"']+)["']/g)].map(m => m[1]);
-
-slugs.forEach(slug => {
-  const titleMatch = new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?title_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?title_ar:\\s*(["'])(.*?)\\1`).exec(tsContent);
-  const descMatch = new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?excerpt_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?excerpt_ar:\\s*(["'])(.*?)\\1`).exec(tsContent);
-  const imageMatch = new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?coverImage:\\s*(["'])(.*?)\\1`).exec(tsContent);
-  const authorMatch = new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?author_en:\\s*(["'])(.*?)\\1`).exec(tsContent) || new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?author_ar:\\s*(["'])(.*?)\\1`).exec(tsContent);
-  const dateMatch = new RegExp(`slug:\\s*["']${slug}["'][\\s\\S]*?date:\\s*(["'])(.*?)\\1`).exec(tsContent);
-  
-  blogPosts.push({
-    slug,
-    title: titleMatch ? titleMatch[2] : slug,
-    description: descMatch ? descMatch[2] : '',
-    image: imageMatch ? imageMatch[2] : '/photos/default-og.webp',
-    author: authorMatch ? authorMatch[2] : 'Medestra',
-    date: dateMatch ? dateMatch[2] : new Date().toISOString()
+  const meta = serviceMeta[service];
+  const serviceUrl = meta.canonicalOverride || `${BASE_URL}/service/${service}/`;
+  const serviceHtml = buildPageHtml(indexHtmlContent, {
+    title: meta.title,
+    description: meta.description,
+    image: meta.image,
+    url: serviceUrl,
+    extraSchemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: meta.title.split('|')[0].trim(),
+      description: meta.description,
+      url: serviceUrl,
+      provider: { '@type': 'Organization', name: 'Medestra', url: `${BASE_URL}/` },
+      areaServed: [
+        { '@type': 'Country', name: 'Egypt' },
+        { '@type': 'Country', name: 'Saudi Arabia' },
+        { '@type': 'Country', name: 'Italy' },
+        { '@type': 'Place', name: 'Latin America' }
+      ]
+    }],
+    breadcrumbs: [
+      { name: 'Home', item: `${BASE_URL}/` },
+      { name: 'Services', item: `${BASE_URL}/services/` },
+      { name: meta.title.split('|')[0].trim(), item: serviceUrl }
+    ]
   });
+  fs.writeFileSync(path.join(dirPath, 'index.html'), serviceHtml);
 });
 
-// Create folders and index.html for blog posts with injected OG tags
+// Create folders and index.html for dedicated healthcare sector landing pages
+const sectorMeta = [
+  {
+    slug: 'hospitals',
+    title: 'التسويق الطبي للمستشفيات والمراكز الطبية | Hospitals Marketing — Medestra',
+    description: 'حلول التسويق الطبي الرقمي والذكاء الفائق للمستشفيات والمجمعات الطبية في مصر والسعودية وإيطاليا وأمريكا اللاتينية: سيو طبي للأقسام، إعلانات جوجل وميتا، وبوابات حجز المرضى.',
+    image: '/photos%20of%20services/hospitals.webp'
+  },
+  {
+    slug: 'supplements',
+    title: 'تسويق شركات المكملات الغذائية والفيتامينات | Supplement Marketing — Medestra',
+    description: 'وكالة متخصصة في تسويق شركات المكملات الغذائية والفيتامينات في مصر والسعودية وإيطاليا: إعلانات بدون حظر، متاجر إلكترونية، فيديوهات UGC، وأتمتة إعادة الشراء.',
+    image: '/photos%20of%20services/Supplement%20Companies.webp'
+  },
+  {
+    slug: 'cosmetics',
+    title: 'تسويق شركات مستحضرات التجميل والعناية بالبشرة | Cosmetics Marketing — Medestra',
+    description: 'حلول التسويق الرقمي والإنتاج السينمائي بالذكاء الاصطناعي ومتاجر التجارة الإلكترونية لشركات مستحضرات التجميل والـ Dermocosmetics في مصر والسعودية وإيطاليا.',
+    image: '/photos%20of%20services/Cosmetics.webp'
+  },
+  {
+    slug: 'obgyn-centers',
+    title: 'تسويق مراكز النساء والتوليد والحقن المجهري | OBGYN Centers Marketing — Medestra',
+    description: 'خدمات التسويق الطبي الأخلاقي وأتمتة خدمة المرضى لمراكز النساء والتوليد والخصوبة في مصر والسعودية وإيطاليا لزيادة حجوزات متابعة الحمل.',
+    image: '/photos%20of%20services/OBGYN%20Centers.webp'
+  },
+  {
+    slug: 'clinics',
+    title: 'تسويق العيادات والمراكز الطبية | Clinics Digital Marketing — Medestra',
+    description: 'حلول التسويق الطبي للعيادات والمراكز التخصصية في مصر والسعودية وإيطاليا: سيو خرائط جوجل، إعلانات جلب المرضى، وأتمتة متابعة الحجوزات.',
+    image: '/photos%20of%20services/Clinics.webp'
+  },
+  {
+    slug: 'pharmacies',
+    title: 'تسويق الصيدليات ونظام MePOS لإدارة الصيدليات | Pharmacy Marketing — Medestra',
+    description: 'حلول شاملة للصيدليات وسلاسل الصيدليات في مصر والسعودية وإيطاليا: نظام MePOS، المتجر الإلكتروني، تدريب مبيعات الصيادلة، والإعلانات المحلية.',
+    image: '/photos%20of%20services/Pharmacies.webp'
+  },
+  {
+    slug: 'medical-labs',
+    title: 'تسويق المعامل الطبية ومراكز الأشعة | Medical Labs Marketing — Medestra',
+    description: 'حلول التسويق الطبي الرقمي وبوابات حجز السحب المنزلي والسيو الطبي للمعامل ومراكز التحاليل والأشعة في مصر والسعودية وإيطاليا.',
+    image: '/photos%20of%20services/Medical%20Labs.webp'
+  }
+];
+
+sectorMeta.forEach(sector => {
+  const dirPath = path.join(distDir, 'sector', sector.slug);
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+  const sectorUrl = `${BASE_URL}/sector/${sector.slug}/`;
+  const sectorHtml = buildPageHtml(indexHtmlContent, {
+    title: sector.title,
+    description: sector.description,
+    image: sector.image,
+    url: sectorUrl,
+    extraSchemas: [{
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: sector.title.split('|')[0].trim(),
+      description: sector.description,
+      url: sectorUrl,
+      provider: { '@type': 'Organization', name: 'Medestra', url: `${BASE_URL}/` },
+      areaServed: [
+        { '@type': 'Country', name: 'Egypt' },
+        { '@type': 'Country', name: 'Saudi Arabia' },
+        { '@type': 'Country', name: 'Italy' },
+        { '@type': 'Place', name: 'Latin America' }
+      ]
+    }],
+    breadcrumbs: [
+      { name: 'Home', item: `${BASE_URL}/` },
+      { name: 'Industries We Serve', item: `${BASE_URL}/#beneficiaries` },
+      { name: sector.title.split('|')[0].trim(), item: sectorUrl }
+    ]
+  });
+  fs.writeFileSync(path.join(dirPath, 'index.html'), sectorHtml);
+});
+
+// Create folders and index.html for blog posts with self-referencing canonicals, full SSG body & OG tags
 blogPosts.forEach(post => {
   const dirPath = path.join(distDir, 'blog', post.slug);
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
 
-  const customHtml = injectOgTags(indexHtmlContent, {
-    title: post.title,
+  const postUrl = `${BASE_URL}/blog/${post.slug}/`;
+  const customHtml = buildPageHtml(indexHtmlContent, {
+    title: `${post.title} | Medestra Blog`,
     description: post.description,
     image: post.image,
-    url: `${BASE_URL}/blog/${post.slug}`,
+    url: postUrl,
     author: post.author,
     date: post.date,
+    type: 'article',
+    category: post.category,
+    keywords: post.keywords,
+    bodyHtml: post.bodyHtml,
+    breadcrumbs: [
+      { name: 'Home', item: `${BASE_URL}/` },
+      { name: 'Blog', item: `${BASE_URL}/blog/` },
+      { name: post.title, item: postUrl }
+    ]
   });
   fs.writeFileSync(path.join(dirPath, 'index.html'), customHtml);
 });
 
-// Create a 404.html just in case for unknown routes
-// 404.html overwritten disabled to preserve SPA redirect
-
-console.log('Comprehensive static routes generated successfully for GitHub Pages SEO.');
+console.log(`Comprehensive static routes generated successfully (${pages.length} pages, ${services.length} services, ${blogPosts.length} blog posts).`);

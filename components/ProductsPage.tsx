@@ -1,37 +1,56 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { Link as RouterLink } from 'react-router-dom';
 import {
-  MonitorSmartphone, ShoppingCart, Users, Calculator,
-  BarChart3, LayoutDashboard, Building2, Warehouse,
-  Clock, ScanBarcode, ShieldCheck, CheckCircle2,
-  Stethoscope, Store, Cross, Truck, Link,
-  Settings, UserCheck, Sparkles
+  MonitorSmartphone,
+  ShoppingCart,
+  Users,
+  Calculator,
+  BarChart3,
+  LayoutDashboard,
+  Building2,
+  Warehouse,
+  Clock,
+  ScanBarcode,
+  ShieldCheck,
+  Stethoscope,
+  Store,
+  Cross,
+  Truck,
+  Link2,
+  Settings,
+  UserCheck,
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  ArrowDown,
+  MessageCircle,
+  Download,
+  PhoneCall,
 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
 import { useLanguage } from '../LanguageContext';
 
-const fadeUpVariant = {
-  hidden: { opacity: 0, y: 28 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }
-};
+const CALM_ACCENTS = ['#3B97DD', '#E06D63', '#6DB35B', '#DFA93D', '#4F72A8', '#469E9B'];
+const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const content = {
   ar: {
     hero: {
-      title: 'نظام',
-      brand: 'MEPOS',
-      desc: 'نظام ERP وPOS متكامل تم تطويره بواسطة <strong>Medestra</strong> لإدارة الصيدليات الفردية وسلاسل الصيدليات. يجمع بين إدارة المبيعات، المخزون، الموارد البشرية، المحاسبة، وإدارة العملاء في منصة واحدة.'
+      eyebrow: 'MEDESTRA · نظام ERP و POS متكامل للصيدليات',
+      title: 'MEPOS SYSTEM',
+      desc: 'نظام ERP و POS متكامل طورته ميديسترا لإدارة الصيدليات الفردية وسلاسل الصيدليات والمستودعات الدوائية في مصر والسعودية وإيطاليا وأمريكا اللاتينية — يجمع بين نقطة البيع السريعة، المخزون، الموارد البشرية، الحسابات، وإدارة العملاء في منصة واحدة.',
     },
     vision: {
-      title: 'رؤية النظام',
-      desc: 'أن يكون MEPOS أفضل نظام لإدارة الصيدليات في الشرق الأوسط وأفريقيا، ويقدم تجربة سهلة وسريعة وآمنة تساعد أصحاب الصيدليات على زيادة الأرباح وتقليل الأخطاء وتحسين إدارة جميع العمليات.'
+      title: 'رؤية نظام MEPOS',
+      desc: 'أن يكون MEPOS أفضل نظام لإدارة الصيدليات وسلاسل الصيدليات في الشرق الأوسط وأفريقيا وأوروبا؛ يقدم تجربة سهلة، سريعة، وآمنة تساعد أصحاب الصيدليات على مضاعفة الأرباح وتقليل الفاقد والأخطاء البشرية.',
     },
     targets: {
       title: 'الفئات المستهدفة',
+      subtitle: 'مصمم ليتوسع معك من صيدلية واحدة وحتى أكبر سلاسل الصيدليات وشركات التوزيع الدوائي.',
       items: [
         { name: 'الصيدليات الفردية', icon: Store },
         { name: 'سلاسل الصيدليات', icon: Building2 },
@@ -40,96 +59,167 @@ const content = {
         { name: 'المخازن الطبية', icon: Warehouse },
         { name: 'العيادات الطبية', icon: Stethoscope },
         { name: 'المراكز الطبية', icon: Cross },
-      ]
+      ],
     },
     modules: {
       title: 'الوحدات الرئيسية للنظام',
+      subtitle: 'كل عمليات الصيدلية والمخزون والحسابات والموارد البشرية في منصة واحدة مترابطة لحظياً.',
       items: [
         {
           title: 'نقطة البيع (POS)',
           icon: MonitorSmartphone,
-          features: ['• بيع سريع وشاشة Touch Screen', '• Barcode Scanner و QR Code', '• البحث السريع (علمي وتجاري)', '• طرق دفع متعددة (Cash, Visa, محافظ إلكترونية)', '• Split Payment و Hold/Resume Invoice', '• المرتجعات والاستبدال', '• الخصومات وكوبونات الولاء']
+          features: [
+            'بيع سريع وشاشة Touch Screen',
+            'Barcode Scanner و QR Code',
+            'البحث السريع بالاسم العلمي والتجاري',
+            'طرق دفع متعددة (Cash, Visa, محافظ إلكترونية)',
+            'Split Payment و Hold / Resume Invoice',
+            'المرتجعات والاستبدال ونقاط الولاء',
+          ],
         },
         {
           title: 'إدارة المخزون',
           icon: Warehouse,
-          features: ['• الأصناف والتصنيفات والشركات', '• الحد الأدنى وإعادة الطلب', '• متابعة تواريخ الصلاحية والباتش', '• جرد كامل وجزئي', '• تحويلات بين الفروع والمخازن', '• تسويات المخزون (تالف وهالك)', '• المنتجات المجانية والبديلة']
+          features: [
+            'الأصناف والتصنيفات والشركات المنتجة',
+            'الحد الأدنى وتنبيهات إعادة الطلب التلقائية',
+            'متابعة تواريخ الصلاحية ورقم التشغيلة (Batch)',
+            'جرد كامل وجزئي دقيق وسريع',
+            'تحويلات لحظية بين الفروع والمخازن',
+            'تسويات التالف والهالك والمنتجات البديلة',
+          ],
         },
         {
-          title: 'المشتريات',
+          title: 'المشتريات والموردين',
           icon: ShoppingCart,
-          features: ['• طلبات وعروض وأوامر شراء', '• استلام الأصناف ومرتجعات الموردين', '• إدارة وتقييم الموردين', '• متابعة ديون الموردين']
+          features: [
+            'طلبات وعروض وأوامر شراء متكاملة',
+            'استلام الأصناف ومرتجعات الموردين',
+            'إدارة وتقييم أداء الموردين والشركات',
+            'متابعة حسابات وديون الموردين لحظياً',
+          ],
         },
         {
           title: 'المبيعات و CRM',
           icon: BarChart3,
-          features: ['• فواتير بيع وعروض أسعار', '• متابعة العملاء وحدود الائتمان', '• رسائل SMS و WhatsApp Integration', '• نقاط الولاء وتذكير بالأدوية', '• متابعة الأمراض المزمنة']
+          features: [
+            'فواتير بيع وعروض أسعار وتعاقدات',
+            'متابعة العملاء وحدود الائتمان',
+            'تكامل SMS و WhatsApp Business',
+            'نقاط الولاء وتذكير المرضى بمواعيد الأدوية',
+            'ملفات متابعة الأمراض المزمنة',
+          ],
         },
         {
-          title: 'الموارد البشرية',
+          title: 'الموارد البشرية (HR)',
           icon: Users,
-          features: ['• الموظفين والعقود والشفتات', '• الحضور والانصراف (بصمة)', '• الإجازات والمرتبات', '• المكافآت والجزاءات', '• تقييم الأداء والترقيات']
+          features: [
+            'ملفات الموظفين والعقود والورديات (Shifts)',
+            'ربط أجهزة الحضور والانصراف بالبصمة',
+            'إدارة الإجازات والرواتب والعمولات',
+            'المكافآت والجزاءات وتقييم الأداء',
+          ],
         },
         {
           title: 'الحسابات العامة',
           icon: Calculator,
-          features: ['• دليل الحسابات والقيود اليومية', '• العملاء، الموردين، الخزائن، البنوك', '• المصروفات والإيرادات والضرائب', '• الأرباح والخسائر', '• الميزانية العمومية والتدفقات النقدية']
-        }
-      ]
+          features: [
+            'دليل الحسابات والقيود اليومية التلقائية',
+            'إدارة العملاء، الموردين، الخزائن، والبنوك',
+            'المصروفات، الإيرادات، والضرائب الإلكترونية',
+            'قائمة الأرباح والخسائر والميزانية العمومية',
+          ],
+        },
+      ],
     },
     features: {
-      title: 'مميزات نظام متقدمة',
+      title: 'مميزات تقنية وتشغيلية متقدمة',
       items: [
-        { title: 'لوحة تحكم (Dashboard)', desc: 'أكثر من 300 تقرير، متابعة المبيعات، الأرباح، المنتجات الراكدة وقرب الانتهاء لحظياً.', icon: LayoutDashboard },
-        { title: 'تعدد الفروع والمخازن', desc: 'إدارة عدد غير محدود من الفروع والمخازن مع تقارير مخصصة لكل فرع ونقل سهل للمنتجات.', icon: Building2 },
-        { title: 'أولوية البيع FEFO', desc: 'نظام ذكي لمتابعة انتهاء الصلاحية والتنبيهات، وضمان بيع الأقدم أولاً.', icon: Clock },
-        { title: 'نظام باركود متكامل', desc: 'إنشاء وطباعة وقراءة الباركود و QR Code لسهولة إدارة الأصناف.', icon: ScanBarcode },
-      ]
+        {
+          title: 'لوحة تحكم (+300 تقرير)',
+          desc: 'أكثر من 300 تقرير تفصيلي لمتابعة المبيعات، الأرباح، الأصناف الراكدة، وقرب انتهاء الصلاحية لحظياً.',
+          icon: LayoutDashboard,
+        },
+        {
+          title: 'تعدد الفروع والمخازن',
+          desc: 'إدارة عدد غير محدود من الفروع والمخازن بتقارير مستقلة ومجمعة ونقل مخزني بضغطة زر.',
+          icon: Building2,
+        },
+        {
+          title: 'أولوية البيع (FEFO)',
+          desc: 'نظام ذكي يتابع تواريخ الصلاحية ويضمن صرف الأقدم أولاً لتقليل الهالك إلى الصفر.',
+          icon: Clock,
+        },
+        {
+          title: 'باركود و QR متكامل',
+          desc: 'إنشاء وطباعة وقراءة ملصقات الباركود و QR Code لسرعة الجرد والبيع بلا أخطاء.',
+          icon: ScanBarcode,
+        },
+      ],
     },
     security: {
-      title: 'الأمان والحماية',
-      features: ['تشفير كامل للبيانات', 'سجل العمليات (Audit Log)', 'المصادقة الثنائية (2FA)', 'تتبع الأجهزة والـ IP Restrictions', 'نسخ احتياطي تلقائي (Cloud & Local)']
+      title: 'الأمان وحماية البيانات',
+      features: [
+        'تشفير كامل للبيانات وحركة الاتصال',
+        'سجل كامل للعمليات (Audit Log) لكل مستخدم',
+        'المصادقة الثنائية (2FA) لتأمين الدخول',
+        'تتبع الأجهزة وتقييد الدخول بالـ IP',
+        'نسخ احتياطي تلقائي (Cloud & Local)',
+      ],
     },
     permissions: {
-      title: 'صلاحيات دقيقة',
+      title: 'صلاحيات دقيقة حسب الدور',
       items: [
         { title: 'Super Admin', desc: 'تحكم كامل في جميع الفروع، الإعدادات، المستخدمين، التقارير والنسخ الاحتياطية.' },
         { title: 'مدير الفرع', desc: 'إدارة الفرع، المبيعات، المخزون، الموظفين واعتماد الجرد الخاص بالفرع.' },
         { title: 'الصيدلي', desc: 'البيع، المرتجعات، صرف الروشتات، البحث عن البدائل والاطلاع على المخزون.' },
-        { title: 'مساعد الصيدلي', desc: 'البيع، البحث عن المنتجات، طباعة الفواتير (بدون صلاحيات حذف أو تعديل).' }
-      ]
+        { title: 'مساعد الصيدلي', desc: 'البيع، البحث عن المنتجات، طباعة الفواتير بدون صلاحيات حذف أو تعديل.' },
+      ],
     },
     tech: {
       title: 'تقنيات حديثة وتكامل متقدم',
       tags: ['Web Based', 'Cloud Ready', 'Offline Mode', 'Dark & Light Mode', 'REST API', 'Multi Language (Ar/En)'],
       saas: {
-        title: 'نظام التراخيص (SaaS)',
-        desc: 'إدارة مركزية للتراخيص تسمح لشركة <strong>Medestra</strong> بالتحكم في العملاء والاشتراكات بكفاءة:',
-        features: ['تحديد عدد الفروع والمستخدمين', 'تحديد مواعيد الاشتراك والتجديد التلقائي', 'إدارة الإصدارات (Version Control) والتحديثات التلقائية', 'ترقية وتخفيض الباقات بسهولة']
+        title: 'نظام التراخيص السحابي (SaaS)',
+        desc: 'إدارة مركزية مرنة للتراخيص تسمح بالتوسع السريع والتحكم الكامل في الفروع والمستخدمين:',
+        features: [
+          'تحديد عدد الفروع والمستخدمين بمرونة تامة',
+          'إدارة مواعيد الاشتراك والتجديد التلقائي',
+          'تحديثات تلقائية وإدارة إصدارات (Version Control)',
+          'ترقية الباقات فورياً مع توسع سلسلة صيدلياتك',
+        ],
       },
       integrations: {
-        title: 'التكاملات الخارجية',
-        features: ['بوابات الدفع الإلكتروني.', 'WhatsApp Business API و SMS Gateway.', 'أجهزة الباركود، الطابعات، وقارئات QR.', 'أجهزة البصمة والموازين.', 'أنظمة المحاسبة الخارجية عبر API.', 'دعم الفواتير الإلكترونية (E-invoicing).']
-      }
+        title: 'التكاملات والأجهزة المدعومة',
+        features: [
+          'بوابات الدفع الإلكتروني والمحافظ الرقمية',
+          'WhatsApp Business API و SMS Gateway',
+          'أجهزة الباركود، طابعات الفواتير، وقارئات QR',
+          'أجهزة البصمة والموازين الإلكترونية',
+          'أنظمة المحاسبة الخارجية عبر REST API',
+          'دعم كامل للفواتير الإلكترونية (E-invoicing)',
+        ],
+      },
     },
     cta: {
-      title: 'أهداف MEPOS',
-      desc: 'نحن لا نقدم مجرد برنامج كاشير، بل منصة متكاملة تهدف إلى تقليل الأخطاء البشرية، تسريع خدمة العملاء، تقليل الفاقد، وزيادة الأرباح مع توفير نظام قابل للتوسع مع نمو نشاطك التجاري.',
-      button: 'تواصل معنا الآن للبدء'
-    }
+      title: 'جاهز لنقل صيدليتك إلى مستوى الإدارة الذكية؟',
+      desc: 'نحن لا نقدم مجرد برنامج كاشير، بل منصة متكاملة لتقليل الأخطاء والفاقد وتسريع خدمة المرضى ومضاعفة أرباحك بنظام قابل للتوسع مع نمو أعمالك.',
+      button: 'تواصل معنا للبدء الآن',
+    },
   },
   en: {
     hero: {
-      title: 'System',
-      brand: 'MEPOS',
-      desc: 'An integrated ERP and POS system developed by <strong>Medestra</strong> for managing individual pharmacies and pharmacy chains. It combines sales, inventory, HR, accounting, and customer management in a single platform.'
+      eyebrow: 'MEDESTRA · INTEGRATED PHARMACY ERP & POS',
+      title: 'MEPOS SYSTEM',
+      desc: 'An integrated ERP & POS platform engineered by Medestra for solo pharmacies, pharmacy chains, and drug warehouses across Egypt, Saudi Arabia (KSA), Italy, and Latin America — unifying rapid POS, FEFO inventory, HR, accounting, and patient CRM.',
     },
     vision: {
-      title: 'System Vision',
-      desc: 'To be the best pharmacy management system in the Middle East and Africa, offering a simple, fast, and secure experience that helps pharmacy owners increase profits, reduce errors, and improve all operations management.'
+      title: 'The Vision Behind MEPOS',
+      desc: 'To be the premier pharmacy operating system across MENA, Europe, and Latin America — delivering a fast, secure, and effortless experience that boosts pharmacy profitability, eliminates expiry waste, and streamlines multi-branch operations.',
     },
     targets: {
-      title: 'Target Audience',
+      title: 'Built For Every Pharmacy Model',
+      subtitle: 'Architected to scale seamlessly from a single pharmacy to nationwide chains and distributors.',
       items: [
         { name: 'Individual Pharmacies', icon: Store },
         { name: 'Pharmacy Chains', icon: Building2 },
@@ -138,94 +228,200 @@ const content = {
         { name: 'Medical Stores', icon: Warehouse },
         { name: 'Medical Clinics', icon: Stethoscope },
         { name: 'Medical Centers', icon: Cross },
-      ]
+      ],
     },
     modules: {
-      title: 'Main System Modules',
+      title: 'Core System Modules',
+      subtitle: 'Every sales counter, warehouse shelf, HR shift, and accounting ledger synced in real time.',
       items: [
         {
           title: 'Point of Sale (POS)',
           icon: MonitorSmartphone,
-          features: ['• Fast selling and Touch Screen', '• Barcode Scanner and QR Code', '• Quick Search (Scientific & Commercial)', '• Multiple payment methods (Cash, Visa, E-wallets)', '• Split Payment & Hold/Resume Invoice', '• Returns and Exchanges', '• Discounts and Loyalty Coupons']
+          features: [
+            'High-speed Touch Screen checkout',
+            'Barcode Scanner & QR Code support',
+            'Instant Scientific & Commercial drug search',
+            'Multi-payment (Cash, Visa, E-wallets)',
+            'Split Payment & Hold / Resume Invoice',
+            'Returns, exchanges & loyalty coupons',
+          ],
         },
         {
           title: 'Inventory Management',
           icon: Warehouse,
-          features: ['• Items, Categories, and Companies', '• Minimum limit and Reorder level', '• Expiry dates and Batch tracking', '• Full and partial inventory checks', '• Transfers between branches/stores', '• Inventory adjustments (damaged & expired)', '• Free and alternative products']
+          features: [
+            'Items, categories & pharmaceutical manufacturers',
+            'Minimum stock & automated reorder alerts',
+            'Expiry date & Batch number tracking',
+            'Full and partial cycle inventory checks',
+            'Real-time inter-branch stock transfers',
+            'Damaged/expired adjustments & alternatives',
+          ],
         },
         {
-          title: 'Purchasing',
+          title: 'Purchasing & Suppliers',
           icon: ShoppingCart,
-          features: ['• Requests, Offers, and Purchase Orders', '• Receiving items and supplier returns', '• Supplier management and evaluation', '• Tracking supplier debts']
+          features: [
+            'Requests, supplier quotes & purchase orders',
+            'Goods receiving & supplier return workflows',
+            'Supplier performance evaluation & catalogs',
+            'Real-time supplier payables & balance tracking',
+          ],
         },
         {
-          title: 'Sales & CRM',
+          title: 'Sales & Patient CRM',
           icon: BarChart3,
-          features: ['• Sales invoices and Quotations', '• Customer tracking and Credit limits', '• SMS and WhatsApp Integration', '• Loyalty points and Medication reminders', '• Chronic diseases tracking']
+          features: [
+            'Sales invoices, quotations & corporate billing',
+            'Patient credit limits & account statements',
+            'Native SMS & WhatsApp Business integration',
+            'Loyalty points & automated refill reminders',
+            'Chronic disease medication profiles',
+          ],
         },
         {
           title: 'Human Resources (HR)',
           icon: Users,
-          features: ['• Employees, Contracts, and Shifts', '• Attendance and Departure (Fingerprint)', '• Leaves and Salaries', '• Rewards and Penalties', '• Performance evaluation and Promotions']
+          features: [
+            'Employee files, contracts & shift rosters',
+            'Biometric fingerprint attendance sync',
+            'Leaves, payroll & pharmacist commissions',
+            'Bonuses, deductions & KPI evaluations',
+          ],
         },
         {
           title: 'General Accounting',
           icon: Calculator,
-          features: ['• Chart of accounts and Journal entries', '• Customers, Suppliers, Safes, Banks', '• Expenses, Revenues, and Taxes', '• Profit and Loss', '• Balance Sheet and Cash Flows']
-        }
-      ]
+          features: [
+            'Full chart of accounts & automated journals',
+            'Customers, suppliers, cash drawers & banks',
+            'Expenses, revenues & e-invoicing tax compliance',
+            'Profit & Loss, Balance Sheet & Cash Flow',
+          ],
+        },
+      ],
     },
     features: {
-      title: 'Advanced System Features',
+      title: 'Advanced Operational Capabilities',
       items: [
-        { title: 'Dashboard', desc: 'Over 300 reports, real-time tracking of sales, profits, stagnant products, and near-expiry items.', icon: LayoutDashboard },
-        { title: 'Multi-Branch & Stores', desc: 'Manage unlimited branches and stores with customized reports and easy product transfers.', icon: Building2 },
-        { title: 'FEFO Selling Priority', desc: 'Smart system to track expiry dates and alerts, ensuring the oldest items are sold first.', icon: Clock },
-        { title: 'Integrated Barcode System', desc: 'Create, print, and read Barcodes and QR Codes for easy item management.', icon: ScanBarcode },
-      ]
+        {
+          title: 'Dashboard (300+ Reports)',
+          desc: 'Over 300 real-time reports tracking sales, net profit, slow-moving stock, and near-expiry items.',
+          icon: LayoutDashboard,
+        },
+        {
+          title: 'Multi-Branch & Stores',
+          desc: 'Manage unlimited pharmacy branches and central warehouses with per-branch reporting and transfers.',
+          icon: Building2,
+        },
+        {
+          title: 'FEFO Expiry Priority',
+          desc: 'Smart First-Expired-First-Out engine with automated expiry alerts to drive waste toward zero.',
+          icon: Clock,
+        },
+        {
+          title: 'Integrated Barcode & QR',
+          desc: 'Generate, print, and scan Barcodes & QR labels for error-free dispensing and stocktaking.',
+          icon: ScanBarcode,
+        },
+      ],
     },
     security: {
-      title: 'Security and Protection',
-      features: ['End-to-End Data Encryption', 'Audit Log', 'Two-Factor Authentication (2FA)', 'Device Tracking and IP Restrictions', 'Automatic Backup (Cloud & Local)']
+      title: 'Enterprise Security & Protection',
+      features: [
+        'End-to-End Data Encryption',
+        'Complete User Audit Log',
+        'Two-Factor Authentication (2FA)',
+        'Device Tracking & IP Restrictions',
+        'Automated Backup (Cloud & Local)',
+      ],
     },
     permissions: {
-      title: 'Precise Permissions',
+      title: 'Granular Role Permissions',
       items: [
-        { title: 'Super Admin', desc: 'Full control over all branches, settings, users, reports, and backups.' },
-        { title: 'Branch Manager', desc: 'Manage the branch, sales, inventory, employees, and approve branch inventory checks.' },
-        { title: 'Pharmacist', desc: 'Sales, returns, dispensing prescriptions, searching for alternatives, and viewing inventory.' },
-        { title: 'Pharmacist Assistant', desc: 'Sales, searching for products, printing invoices (without delete or edit permissions).' }
-      ]
+        { title: 'Super Admin', desc: 'Full control over all branches, system settings, users, financial reports, and backups.' },
+        { title: 'Branch Manager', desc: 'Manage branch sales, stock, shifts, employees, and approve inventory counts.' },
+        { title: 'Pharmacist', desc: 'Dispensing, sales, returns, drug alternatives lookup, and live inventory visibility.' },
+        { title: 'Pharmacist Assistant', desc: 'Checkout, product lookup, and invoice printing without delete or edit privileges.' },
+      ],
     },
     tech: {
-      title: 'Modern Tech & Advanced Integration',
+      title: 'Modern Architecture & Integrations',
       tags: ['Web Based', 'Cloud Ready', 'Offline Mode', 'Dark & Light Mode', 'REST API', 'Multi Language (Ar/En)'],
       saas: {
-        title: 'Licensing System (SaaS)',
-        desc: 'Centralized licensing management allowing <strong>Medestra</strong> to control clients and subscriptions efficiently:',
-        features: ['Set number of branches and users', 'Set subscription and auto-renewal dates', 'Version Control and automatic updates', 'Easy package upgrades and downgrades']
+        title: 'Cloud Licensing (SaaS)',
+        desc: 'Flexible centralized licensing designed to scale seamlessly as your pharmacy network expands:',
+        features: [
+          'Configure branch and user quotas effortlessly',
+          'Automated subscription lifecycle & renewals',
+          'Seamless version control & cloud updates',
+          'Instant plan upgrades as new branches open',
+        ],
       },
       integrations: {
-        title: 'External Integrations',
-        features: ['Electronic Payment Gateways.', 'WhatsApp Business API & SMS Gateway.', 'Barcode Devices, Printers, and QR readers.', 'Fingerprint Devices and Scales.', 'External Accounting Systems via API.', 'E-invoicing Support.']
-      }
+        title: 'Hardware & External Integrations',
+        features: [
+          'Electronic Payment Gateways & digital wallets',
+          'WhatsApp Business API & SMS Gateway',
+          'Barcode scanners, thermal printers & QR readers',
+          'Biometric fingerprint devices & digital scales',
+          'External accounting platforms via REST API',
+          'Full Government E-Invoicing compliance',
+        ],
+      },
     },
     cta: {
-      title: 'MEPOS Goals',
-      desc: 'We offer more than just a cashier program; we provide an integrated platform aimed at reducing human errors, speeding up customer service, minimizing waste, and increasing profits with a scalable system that grows with your business.',
-      button: 'Contact Us Now to Start'
-    }
-  }
+      title: 'Ready to Modernize Your Pharmacy Operations?',
+      desc: 'More than a cashier tool — MEPOS is a complete operating platform engineered to eliminate manual errors, speed up patient service, minimize expiry loss, and multiply pharmacy profitability.',
+      button: 'Contact Us to Get Started',
+    },
+  },
 };
 
 const ProductsPage: React.FC = () => {
   const langCtx = useLanguage() as any;
   const language = langCtx?.language || 'en';
   const isArabic = language === 'ar';
+  const isRtl = isArabic;
   const t = isArabic ? content.ar : content.en;
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const whatsappMsg = encodeURIComponent(
+    isArabic
+      ? 'مرحباً ميديسترا، أود طلب عرض توضيحي (Demo) وتفاصيل الاشتراك لنظام MePOS لإدارة الصيدليات!'
+      : 'Hello Medestra, I would like to request a live demo and pricing for the MePOS Pharmacy ERP & POS system!'
+  );
+  const waLink = `https://wa.me/201130428384?text=${whatsappMsg}`;
+  const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+
+  const jsonLdSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'MePOS — Integrated Pharmacy ERP & POS System by Medestra',
+    applicationCategory: 'BusinessApplication, MedicalApplication',
+    operatingSystem: 'Web, Cloud, Windows, macOS, Offline Mode',
+    image: 'https://medestra.me/photos/mepos-hero.webp',
+    url: 'https://medestra.me/products/',
+    author: {
+      '@type': 'Organization',
+      name: 'Medestra Medical Digital Marketing',
+      url: 'https://medestra.me/',
+    },
+    areaServed: [
+      { '@type': 'Country', name: 'Egypt' },
+      { '@type': 'Country', name: 'Saudi Arabia' },
+      { '@type': 'Country', name: 'Italy' },
+      { '@type': 'Place', name: 'Latin America' },
+    ],
+    description:
+      'MePOS by Medestra is an integrated Pharmacy ERP & POS platform for solo pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.',
+  };
+
   return (
-    <div className="min-h-screen bg-transparent flex flex-col font-sans" dir={isArabic ? "rtl" : "ltr"}>
+    <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans text-slate-900" dir={isArabic ? 'rtl' : 'ltr'}>
       <Helmet>
         <title>
           {isArabic
@@ -236,151 +432,313 @@ const ProductsPage: React.FC = () => {
           name="description"
           content={
             isArabic
-              ? 'نظام MePOS من ميديسترا: أقوى سيستم ERP و POS متكامل لإدارة الصيدليات وسلاسل الصيدليات في مصر والسعودية وإيطاليا. نقطة بيع سريعة، إدارة مخزون، حسابات، وموارد بشرية.'
-              : 'MePOS by Medestra: Integrated ERP and POS system for individual pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), and Italy.'
+              ? 'نظام MePOS من ميديسترا: أقوى سيستم ERP و POS متكامل لإدارة الصيدليات وسلاسل الصيدليات في مصر والسعودية وإيطاليا وأمريكا اللاتينية. نقطة بيع سريعة، إدارة مخزون FEFO، حسابات، وموارد بشرية.'
+              : 'MePOS by Medestra: Integrated ERP and POS system for individual pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.'
           }
         />
-        <link rel="canonical" href="https://medestra.me/products" />
+        <link rel="canonical" href="https://medestra.me/products/" />
+        <meta property="og:title" content="MePOS System | Integrated Pharmacy ERP & POS by Medestra" />
+        <meta property="og:image" content="https://medestra.me/photos/mepos-hero.webp" />
+        <meta property="og:url" content="https://medestra.me/products/" />
+        <script type="application/ld+json">{JSON.stringify(jsonLdSchema)}</script>
       </Helmet>
 
       <Navbar />
 
-      {/* Top Product Switcher Pill Bar (MePOS / Meni Clinic) */}
-      <div className="pt-20 md:pt-24 px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="max-w-md mx-auto flex items-center justify-center p-1.5 rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-xs">
-          <RouterLink
-            to="/products"
-            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00AEEF] text-white shadow-xs transition-all"
-          >
-            {isArabic ? 'نظام الصيدليات MePOS' : 'MePOS (Pharmacies)'}
-          </RouterLink>
-          <RouterLink
-            to="/meni-clinic"
-            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 transition-all"
-          >
-            {isArabic ? 'نظام العيادات Meni Clinic' : 'Meni Clinic (CRM)'}
-          </RouterLink>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <section className="pt-8 pb-14 md:pt-12 md:pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="max-w-5xl mx-auto text-center">
-          <motion.div
-            initial={{ scale: 0.88, opacity: 0 }}
+      {/* =====================================================================
+          1. FULL-SCREEN 100svh CINEMATIC HERO (EXACT HOME DNA)
+      ===================================================================== */}
+      <section
+        id="hero"
+        className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden bg-[#0a0f18]"
+      >
+        {/* Full-Bleed MEPOS Photograph */}
+        <div className="absolute inset-0 z-0 pointer-events-none select-none">
+          <motion.img
+            src="/photos/mepos-hero.webp"
+            alt="MePOS — Integrated Pharmacy ERP & POS System by Medestra"
+            width={1600}
+            height={900}
+            loading="eager"
+            fetchPriority="high"
+            initial={{ scale: 1.06, opacity: 0.85 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center justify-center p-6 sm:p-8 rounded-[2.5rem] argon-glass mb-8"
-          >
-            <img
-              src="/mepos-logo.webp"
-              alt="MEPOS Logo"
-              className="h-24 sm:h-32 md:h-40 object-contain drop-shadow-xl"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/mesestra.webp';
-              }}
-            />
-          </motion.div>
+            transition={{ duration: 1.1, ease: CINEMATIC_EASE }}
+            className="w-full h-full object-cover object-center"
+          />
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 mb-6 flex items-center justify-center gap-3 tracking-tight"
-          >
-            {isArabic ? (
-              <>{t.hero.title} <span className="text-gradient-medestra">{t.hero.brand}</span></>
-            ) : (
-              <><span className="text-gradient-medestra">{t.hero.brand}</span> {t.hero.title}</>
-            )}
-          </motion.h1>
+          {/* Top Scrim for Seamless Transparent Navbar */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(6,10,18,0.62) 0%, rgba(6,10,18,0.18) 20%, rgba(6,10,18,0) 40%)',
+            }}
+          />
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-base sm:text-lg md:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium"
-            dangerouslySetInnerHTML={{ __html: t.hero.desc }}
+          {/* Directional Scrim Behind White Typography */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: isRtl
+                ? 'linear-gradient(270deg, rgba(6,10,18,0.82) 0%, rgba(6,10,18,0.54) 42%, rgba(6,10,18,0.16) 72%, rgba(6,10,18,0.06) 100%)'
+                : 'linear-gradient(90deg, rgba(6,10,18,0.82) 0%, rgba(6,10,18,0.54) 42%, rgba(6,10,18,0.16) 72%, rgba(6,10,18,0.06) 100%)',
+            }}
+          />
+
+          {/* Bottom Vignette */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(0deg, rgba(6,10,18,0.78) 0%, rgba(6,10,18,0.22) 26%, rgba(6,10,18,0) 50%)',
+            }}
           />
         </div>
-      </section>
 
-      {/* Vision Section */}
-      <section className="py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="argon-glass p-7 sm:p-10 rounded-3xl md:rounded-[2.5rem] relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#00AEEF] via-[#FFD037] to-[#8DC63F]" />
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-4">{t.vision.title}</h2>
-            <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-medium">
-              {t.vision.desc}
-            </p>
+        {/* Top Header Clearance */}
+        <div className="h-24 sm:h-28 shrink-0" />
+
+        {/* Main Editorial Hero Content */}
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
+          <div className="max-w-2xl text-start">
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
+              className={`w-9 h-[2.5px] bg-white rounded-full mb-4 ${isRtl ? 'origin-right' : 'origin-left'}`}
+            />
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.06, ease: CINEMATIC_EASE }}
+              className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85"
+            >
+              {t.hero.eyebrow}
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.14, ease: CINEMATIC_EASE }}
+              className={`mt-3 text-4xl sm:text-6xl lg:text-[4.4rem] xl:text-[5rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
+                isArabic ? 'leading-[1.15] tracking-normal' : 'leading-[0.98] tracking-[-0.03em]'
+              }`}
+            >
+              {t.hero.title}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.24, ease: CINEMATIC_EASE }}
+              className="mt-5 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
+            >
+              {t.hero.desc}
+            </motion.p>
+
+            {/* Editorial CTA Row */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.34, ease: CINEMATIC_EASE }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+              >
+                <MessageCircle className="w-4 h-4 text-[#00AEEF]" />
+                <span>{isArabic ? 'احجز تجربة حية الآن' : 'Book a Live Demo'}</span>
+              </a>
+
+              <a
+                href="/MePOS - Egypt.pdf"
+                download="MePOS - Egypt.pdf"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+              >
+                <Download className="w-4 h-4" />
+                <span>{isArabic ? 'ملف مصر (PDF)' : 'Egypt PDF'}</span>
+              </a>
+
+              <a
+                href="/MePOS - KSA.pdf"
+                download="MePOS - KSA.pdf"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+              >
+                <Download className="w-4 h-4" />
+                <span>{isArabic ? 'ملف السعودية (PDF)' : 'KSA PDF'}</span>
+              </a>
+
+              <a
+                href="#mepos-modules"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('mepos-modules')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.18] text-white border border-white/30 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer"
+              >
+                <span>{isArabic ? 'الوحدات' : 'Modules'}</span>
+                <ArrowDown size={14} />
+              </a>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* Bottom Telemetry Bar (3 Core KPIs + Frosted Product Switcher) */}
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 pb-24 md:pb-10 pt-4">
+          <div className="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+            <div className="grid grid-cols-3 gap-6 sm:gap-10 max-w-lg">
+              <div>
+                <div className="text-lg sm:text-2xl font-black text-white leading-tight">300+</div>
+                <div className="text-[10.5px] sm:text-xs text-white/65 font-medium mt-0.5">
+                  {isArabic ? 'تقرير لحظي' : 'Live Reports'}
+                </div>
+              </div>
+              <div>
+                <div className="text-lg sm:text-2xl font-black text-white leading-tight">FEFO</div>
+                <div className="text-[10.5px] sm:text-xs text-white/65 font-medium mt-0.5">
+                  {isArabic ? 'إدارة الصلاحية' : 'Expiry Control'}
+                </div>
+              </div>
+              <div>
+                <div className="text-lg sm:text-2xl font-black text-white leading-tight">Cloud</div>
+                <div className="text-[10.5px] sm:text-xs text-white/65 font-medium mt-0.5">
+                  {isArabic ? 'أونلاين وأوفلاين' : '& Offline Mode'}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Target Audience */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-black text-center text-slate-900 mb-12">{t.targets.title}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
+      {/* =====================================================================
+          2. VISION & SYSTEM OVERVIEW (UNIFIED HOME EDITORIAL IDENTITY)
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto">
+          <div className="bg-white rounded-[30px] p-6 sm:p-10 md:p-12 border border-slate-200/60 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.07),0_4px_14px_-2px_rgba(15,23,42,0.03)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-4">
+                {t.vision.title}
+              </h2>
+              <p className="text-sm sm:text-base md:text-[17px] text-slate-600 leading-[1.85]">
+                {t.vision.desc}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 rounded-[24px] bg-[#F5F6F7]">
+              <img
+                src="/mepos-logo.webp"
+                alt="MEPOS Official Logo"
+                loading="lazy"
+                className="h-20 sm:h-24 w-auto object-contain"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/mesestra.webp';
+                }}
+              />
+              <div className="h-px w-full bg-slate-200/80 my-4" />
+              <p className="text-xs font-semibold text-slate-500 text-center">
+                {isArabic
+                  ? 'نظام ERP & POS معتمد للصيدليات وسلاسل الصيدليات'
+                  : 'Enterprise Pharmacy ERP & POS by Medestra'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3. TARGET SECTORS GRID
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70 bg-white/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-9 max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+              {t.targets.title}
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base">{t.targets.subtitle}</p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3.5">
             {t.targets.items.map((item, idx) => {
               const IconComponent = item.icon;
               return (
-                <motion.div
+                <div
                   key={idx}
-                  variants={fadeUpVariant}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  className="argon-glass-interactive p-5 sm:p-6 rounded-2xl text-center flex flex-col items-center gap-3.5 group hover:-translate-y-1.5"
+                  className="p-4 sm:p-5 rounded-[22px] bg-white border border-slate-200/65 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:border-[#00AEEF]/40 flex flex-col items-center justify-center text-center gap-3 transition-all"
                 >
-                  <div className="w-13 h-13 bg-[#00AEEF]/10 border border-[#00AEEF]/20 text-[#00AEEF] rounded-2xl flex items-center justify-center group-hover:bg-[#00AEEF] group-hover:text-white transition-all duration-300">
-                    <IconComponent size={24} />
+                  <div
+                    className="w-10 h-10 rounded-[14px] bg-[#F5F6F7] flex items-center justify-center"
+                    style={{ color: CALM_ACCENTS[idx % CALM_ACCENTS.length] }}
+                  >
+                    <IconComponent size={20} />
                   </div>
-                  <h3 className="font-extrabold text-slate-800 text-sm sm:text-base">{item.name}</h3>
-                </motion.div>
+                  <h3 className="font-bold text-slate-800 text-xs leading-snug">{item.name}</h3>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Main Modules */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-black text-center text-slate-900 mb-12 sm:mb-16">{t.modules.title}</h2>
+      {/* =====================================================================
+          4. MAIN 6 MODULES (APPLE-CARD ELEVATED LANGUAGE)
+      ===================================================================== */}
+      <section id="mepos-modules" className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-10 max-w-3xl">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2.5">
+              {t.modules.title}
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">{t.modules.subtitle}</p>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {t.modules.items.map((mod, idx) => {
               const IconComponent = mod.icon;
-              const badgeStyles = [
-                'text-[#00AEEF] bg-[#00AEEF]/10 border-[#00AEEF]/20',
-                'text-[#8DC63F] bg-[#8DC63F]/10 border-[#8DC63F]/20',
-                'text-amber-500 bg-amber-500/10 border-amber-500/20',
-                'text-[#EF4136] bg-[#EF4136]/10 border-[#EF4136]/20',
-                'text-purple-600 bg-purple-600/10 border-purple-600/20',
-                'text-blue-600 bg-blue-600/10 border-blue-600/20'
-              ];
-              const badgeStyle = badgeStyles[idx % badgeStyles.length];
-
+              const accent = CALM_ACCENTS[idx % CALM_ACCENTS.length];
               return (
                 <motion.div
                   key={idx}
-                  variants={fadeUpVariant}
-                  initial="hidden"
-                  whileInView="visible"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="argon-glass-interactive rounded-3xl p-6 sm:p-8 hover:-translate-y-2"
+                  transition={{ duration: 0.45, delay: idx * 0.04, ease: CINEMATIC_EASE }}
+                  className="bg-white rounded-[26px] p-6 border border-slate-200/60 shadow-[0_18px_42px_-14px_rgba(15,23,42,0.06),0_4px_12px_-2px_rgba(15,23,42,0.03)] hover:-translate-y-1 hover:shadow-[0_24px_52px_-14px_rgba(15,23,42,0.11)] transition-all duration-300 flex flex-col justify-between group"
                 >
-                  <div className="flex items-center gap-3.5 mb-5">
-                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${badgeStyle}`}>
-                      <IconComponent size={24} />
+                  <div>
+                    <div className="flex items-center justify-between mb-5">
+                      <div
+                        className="w-12 h-12 rounded-[16px] bg-[#F5F6F7] flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                        style={{ color: accent }}
+                      >
+                        <IconComponent size={22} />
+                      </div>
+                      <span className="font-mono text-xs font-bold text-slate-300">
+                        0{idx + 1}
+                      </span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-slate-900">{mod.title}</h3>
+
+                    <h3 className="text-base sm:text-lg font-bold text-[#171717] mb-4 leading-snug group-hover:text-[#0284c7] transition-colors">
+                      {mod.title}
+                    </h3>
                   </div>
-                  <ul className="space-y-2.5 text-slate-600 text-sm sm:text-base font-medium">
+
+                  <ul className="space-y-2 pt-4 border-t border-[#EFEFF1]">
                     {mod.features.map((feature, fIdx) => (
-                      <li key={fIdx}>{feature}</li>
+                      <li key={fIdx} className="flex items-start gap-2.5 text-xs font-medium text-slate-600 leading-snug">
+                        <span
+                          className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-white"
+                          style={{ backgroundColor: accent }}
+                        >
+                          <Check size={10} strokeWidth={3} />
+                        </span>
+                        <span>{feature}</span>
+                      </li>
                     ))}
                   </ul>
                 </motion.div>
@@ -390,21 +748,31 @@ const ProductsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Feature Highlights - Dark Obsidian Bento */}
-      <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto argon-glass-dark rounded-[2.5rem] md:rounded-[3rem] p-8 sm:p-12 md:p-16 text-white relative overflow-hidden">
-          <h2 className="text-2xl sm:text-4xl font-black text-center mb-12">{t.features.title}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+      {/* =====================================================================
+          5. ADVANCED CAPABILITIES GRID
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70 bg-white/60">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-9">
+            {t.features.title}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {t.features.items.map((feat, idx) => {
               const IconComponent = feat.icon;
-              const colors = ['text-[#FFD037]', 'text-[#00AEEF]', 'text-[#EF4136]', 'text-[#8DC63F]'];
+              const accent = CALM_ACCENTS[idx % CALM_ACCENTS.length];
               return (
-                <div key={idx} className="flex flex-col items-center text-center bg-white/[0.06] border border-white/10 rounded-3xl p-6 sm:p-7">
-                  <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mb-4">
-                    <IconComponent size={30} className={`${colors[idx % colors.length]}`} />
+                <div
+                  key={idx}
+                  className="bg-white rounded-[24px] p-6 border border-slate-200/65 shadow-[0_14px_34px_-14px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 transition-all"
+                >
+                  <div
+                    className="w-11 h-11 rounded-[14px] bg-[#F5F6F7] flex items-center justify-center mb-4"
+                    style={{ color: accent }}
+                  >
+                    <IconComponent size={22} />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black mb-2">{feat.title}</h3>
-                  <p className="text-slate-300 text-sm leading-relaxed">{feat.desc}</p>
+                  <h3 className="text-base font-bold text-[#171717] mb-2">{feat.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{feat.desc}</p>
                 </div>
               );
             })}
@@ -412,72 +780,126 @@ const ProductsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Permissions and Security */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 sm:gap-12">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-8 flex items-center gap-3">
-              <ShieldCheck className="text-[#00AEEF] w-8 h-8" /> {t.security.title}
-            </h2>
-            <ul className="space-y-3.5">
+      {/* =====================================================================
+          6. SECURITY & ROLE PERMISSIONS
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Security Card */}
+          <div className="bg-white rounded-[28px] p-7 sm:p-8 border border-slate-200/65 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.06)]">
+            <div className="flex items-center gap-3 pb-5 mb-5 border-b border-[#EFEFF1]">
+              <div className="w-11 h-11 rounded-[14px] bg-[#EFF7FD] text-[#1C71BF] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">{t.security.title}</h2>
+            </div>
+            <ul className="space-y-3">
               {t.security.features.map((item, i) => (
-                <li key={i} className="flex items-center gap-3.5 argon-glass-interactive p-4 rounded-2xl">
-                  <CheckCircle2 className="text-emerald-500 shrink-0 w-5 h-5" />
-                  <span className="font-bold text-slate-800 text-sm sm:text-base">{item}</span>
+                <li
+                  key={i}
+                  className="flex items-center gap-3 p-3.5 rounded-[16px] bg-[#F5F6F7] text-sm font-semibold text-slate-800"
+                >
+                  <span className="w-5 h-5 rounded-full bg-[#6DB35B] text-white flex items-center justify-center shrink-0">
+                    <Check size={11} strokeWidth={3} />
+                  </span>
+                  <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-8 flex items-center gap-3">
-              <UserCheck className="text-[#00AEEF] w-8 h-8" /> {t.permissions.title}
-            </h2>
-            <div className="space-y-3.5">
-              {t.permissions.items.map((perm, i) => {
-                const borderColors = ['border-[#EF4136]', 'border-[#00AEEF]', 'border-[#8DC63F]', 'border-slate-400'];
-                const borderDir = isArabic ? 'border-r-4' : 'border-l-4';
-                return (
-                  <div key={i} className={`argon-glass-interactive p-5 rounded-2xl ${borderDir} ${borderColors[i % borderColors.length]}`}>
-                    <h4 className="font-black text-slate-900 mb-1 text-base sm:text-lg">{perm.title}</h4>
-                    <p className="text-xs sm:text-sm text-slate-600 font-medium">{perm.desc}</p>
+
+          {/* Permissions Card */}
+          <div className="bg-white rounded-[28px] p-7 sm:p-8 border border-slate-200/65 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.06)]">
+            <div className="flex items-center gap-3 pb-5 mb-5 border-b border-[#EFEFF1]">
+              <div className="w-11 h-11 rounded-[14px] bg-[#EFF7FD] text-[#1C71BF] flex items-center justify-center shrink-0">
+                <UserCheck className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">{t.permissions.title}</h2>
+            </div>
+            <div className="space-y-3">
+              {t.permissions.items.map((perm, i) => (
+                <div
+                  key={i}
+                  className="p-4 rounded-[18px] bg-[#F5F6F7] flex items-start gap-3.5"
+                >
+                  <span
+                    className="w-7 h-7 rounded-[10px] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ backgroundColor: CALM_ACCENTS[i % CALM_ACCENTS.length] }}
+                  >
+                    0{i + 1}
+                  </span>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm sm:text-base mb-0.5">
+                      {perm.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{perm.desc}</p>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Licensing & Tech */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mb-8">{t.tech.title}</h2>
-
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {t.tech.tags.map((tech, i) => (
-              <span key={i} className="argon-glass text-[#0284c7] px-5 py-2 rounded-full font-extrabold text-xs sm:text-sm border border-[#00AEEF]/20">
-                {tech}
-              </span>
-            ))}
+      {/* =====================================================================
+          7. TECH STACK, SAAS LICENSING & EXTERNAL INTEGRATIONS
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70 bg-white/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              {t.tech.title}
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {t.tech.tags.map((tech, i) => (
+                <span
+                  key={i}
+                  className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-slate-700 font-bold text-xs shadow-2xs"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <div className={`grid md:grid-cols-2 gap-6 sm:gap-8 ${isArabic ? 'text-right' : 'text-left'}`}>
-            <div className="argon-glass-interactive p-7 sm:p-9 rounded-3xl relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#00AEEF]" />
-              <h3 className="text-xl sm:text-2xl font-black text-[#00AEEF] mb-4 flex items-center gap-2.5"><Settings /> {t.tech.saas.title}</h3>
-              <p className="text-slate-700 mb-4 leading-relaxed font-medium" dangerouslySetInnerHTML={{ __html: t.tech.saas.desc }} />
-              <ul className="list-disc list-inside space-y-2 text-slate-600 text-sm sm:text-base font-medium">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-[28px] p-7 sm:p-8 border border-slate-200/65 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.06)]">
+              <div className="flex items-center gap-3 pb-4 mb-4 border-b border-[#EFEFF1]">
+                <div className="w-10 h-10 rounded-[13px] bg-[#F5F6F7] text-[#3B97DD] flex items-center justify-center">
+                  <Settings size={20} />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#171717]">{t.tech.saas.title}</h3>
+              </div>
+              <p className="text-sm text-slate-600 mb-4 leading-relaxed">{t.tech.saas.desc}</p>
+              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-700">
                 {t.tech.saas.features.map((feat, i) => (
-                  <li key={i}>{feat}</li>
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="w-4 h-4 rounded-full bg-[#3B97DD] text-white flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                    <span>{feat}</span>
+                  </li>
                 ))}
               </ul>
             </div>
-            <div className="argon-glass-interactive p-7 sm:p-9 rounded-3xl relative overflow-hidden">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#8DC63F]" />
-              <h3 className="text-xl sm:text-2xl font-black text-[#659624] mb-4 flex items-center gap-2.5"><Link /> {t.tech.integrations.title}</h3>
-              <ul className="list-disc list-inside space-y-2.5 text-slate-600 text-sm sm:text-base font-medium">
+
+            <div className="bg-white rounded-[28px] p-7 sm:p-8 border border-slate-200/65 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.06)]">
+              <div className="flex items-center gap-3 pb-4 mb-4 border-b border-[#EFEFF1]">
+                <div className="w-10 h-10 rounded-[13px] bg-[#F5F6F7] text-[#6DB35B] flex items-center justify-center">
+                  <Link2 size={20} />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#171717]">
+                  {t.tech.integrations.title}
+                </h3>
+              </div>
+              <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-slate-700">
                 {t.tech.integrations.features.map((feat, i) => (
-                  <li key={i}>{feat}</li>
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="w-4 h-4 rounded-full bg-[#6DB35B] text-white flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                    <span>{feat}</span>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -485,16 +907,52 @@ const ProductsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Goals */}
-      <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-5xl mx-auto rounded-[2.5rem] md:rounded-[3rem] bg-gradient-to-r from-[#00AEEF] via-[#0284c7] to-[#0369a1] text-white p-8 sm:p-14 text-center shadow-[0_25px_70px_-15px_rgba(0,174,239,0.45)]">
-          <h2 className="text-2xl sm:text-4xl font-black mb-5">{t.cta.title}</h2>
-          <p className="text-base sm:text-xl text-sky-100 mb-8 leading-relaxed max-w-3xl mx-auto font-medium">
-            {t.cta.desc}
-          </p>
-          <a href="/contact" className="inline-block bg-white text-[#00AEEF] font-black text-base sm:text-lg px-8 sm:px-10 py-4 rounded-full shadow-lg hover:scale-105 transition-transform">
-            {t.cta.button}
-          </a>
+      {/* =====================================================================
+          8. CINEMATIC PHOTO-BACKED FINAL CTA BANNER
+      ===================================================================== */}
+      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="relative rounded-[32px] overflow-hidden bg-[#0a0f18] p-8 sm:p-12 md:p-14 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.22)]">
+            <img
+              src="/photos/mepos-hero.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover opacity-40"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(6,10,18,0.92) 0%, rgba(6,10,18,0.72) 55%, rgba(6,10,18,0.86) 100%)',
+              }}
+            />
+
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
+              <div className="max-w-xl text-start">
+                <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
+                <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight tracking-tight">
+                  {t.cta.title}
+                </h2>
+                <p className="text-sm sm:text-base text-white/75 mt-3 leading-relaxed">
+                  {t.cta.desc}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-100 text-slate-950 font-bold text-sm px-7 py-4 rounded-full shadow-xl hover:-translate-y-0.5 active:scale-[0.98] transition-all"
+                >
+                  <PhoneCall className="w-4 h-4 text-[#00AEEF]" />
+                  <span>{t.cta.button}</span>
+                  <ArrowIcon className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

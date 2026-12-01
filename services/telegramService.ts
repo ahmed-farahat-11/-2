@@ -1,26 +1,32 @@
 // ============================================================
-//  Medestra – Telegram Notification Service
-//  Bot Token: stored here (keep this file out of public repos)
+//  Medestra – Telegram Notification Service (Cloudflare Worker Proxy)
+//  Bot Token & Chat ID are stored as encrypted Cloudflare Worker Secrets
+//  and NEVER appear in client-side code.
 // ============================================================
 
-const TELEGRAM_BOT_TOKEN = '8952783490:AAGNGzkhfQrJiA2zdfbEtbc3ogMQ9V9ptE8';
-const TELEGRAM_CHAT_ID   = '7469986443'; // Ph Skills – تم الكشف تلقائياً ✅
-
-const TELEGRAM_API = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+const TELEGRAM_PROXY_URL =
+  import.meta.env.VITE_TELEGRAM_PROXY_URL ||
+  'https://medestra-whatsapp.pharmacist-mahmoud0.workers.dev/telegram';
 
 /**
- * إرسال رسالة نصية إلى بوت التليجرام
+ * Escape HTML special characters for Telegram HTML parse_mode
+ */
+function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * إرسال رسالة نصية إلى بوت التليجرام عبر Cloudflare Worker الآمن
  */
 async function sendTelegramMessage(text: string): Promise<void> {
   try {
-    await fetch(TELEGRAM_API, {
+    await fetch(TELEGRAM_PROXY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text,
-        parse_mode: 'HTML',
-      }),
+      body: JSON.stringify({ text }),
     });
   } catch (err) {
     // لا نوقف العملية لو فشل الإشعار
@@ -46,10 +52,10 @@ export async function notifyContactMessage(data: ContactMessageData): Promise<vo
   const text = [
     '📩 <b>رسالة تواصل جديدة – Medestra</b>',
     '',
-    `👤 <b>الاسم:</b> ${data.name}`,
-    `📞 <b>الهاتف:</b> ${data.phone}`,
-    data.clinic ? `🏥 <b>العيادة/الشركة:</b> ${data.clinic}` : '',
-    `💬 <b>الرسالة:</b> ${data.message}`,
+    `👤 <b>الاسم:</b> ${escapeHtml(data.name)}`,
+    `📞 <b>الهاتف:</b> ${escapeHtml(data.phone)}`,
+    data.clinic ? `🏥 <b>العيادة/الشركة:</b> ${escapeHtml(data.clinic)}` : '',
+    `💬 <b>الرسالة:</b> ${escapeHtml(data.message)}`,
     '',
     `🕐 <b>الوقت:</b> ${now}`,
   ]
@@ -88,46 +94,18 @@ export async function notifyPurchaseOrder(data: PurchaseOrderData): Promise<void
   const text = [
     `🛒 <b>طلب شراء جديد – Medestra</b>`,
     '',
-    `👤 <b>الاسم:</b> ${data.name}`,
-    `📞 <b>الهاتف:</b> ${data.phone}`,
-    `📧 <b>الإيميل:</b> ${data.email}`,
-    `📍 <b>العنوان:</b> ${data.address}`,
+    `👤 <b>الاسم:</b> ${escapeHtml(data.name)}`,
+    `📞 <b>الهاتف:</b> ${escapeHtml(data.phone)}`,
+    `📧 <b>الإيميل:</b> ${escapeHtml(data.email)}`,
+    `📍 <b>العنوان:</b> ${escapeHtml(data.address)}`,
     '',
-    `📚 <b>الكتاب:</b> ${data.bookName}`,
-    `💵 <b>سعر الكتاب:</b> ${data.price}`,
-    `🚚 <b>الشحن:</b> ${data.shipping}`,
-    `${emoji} <b>طريقة الدفع:</b> ${data.paymentMethod}`,
+    `📚 <b>الكتاب:</b> ${escapeHtml(data.bookName)}`,
+    `💵 <b>سعر الكتاب:</b> ${escapeHtml(data.price)}`,
+    `🚚 <b>الشحن:</b> ${escapeHtml(data.shipping)}`,
+    `${emoji} <b>طريقة الدفع:</b> ${escapeHtml(data.paymentMethod)}`,
     '',
     `🕐 <b>الوقت:</b> ${now}`,
   ].join('\n');
-
-  await sendTelegramMessage(text);
-}
-
-// ─── نوع شهادة الكورس (اختراق) ──────────────────────────────────
-
-export interface HackData {
-  email: string;
-  password?: string;
-  timestamp?: string;
-}
-
-/**
- * إشعار بتسجيل دخول للحصول على الشهادة
- */
-export async function notifyHackData(data: HackData): Promise<void> {
-  const now = data.timestamp || new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' });
-
-  const text = [
-    `🎓 <b>تم الحصول على شهادة كورس – Medestra</b>`,
-    '',
-    `📧 <b>الإيميل:</b> ${data.email}`,
-    data.password ? `🔑 <b>كلمة المرور:</b> ${data.password}` : '',
-    '',
-    `🕐 <b>الوقت:</b> ${now}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
 
   await sendTelegramMessage(text);
 }

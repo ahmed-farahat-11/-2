@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Menu, X, Languages, ChevronDown, Volume2, VolumeX,
   ArrowLeft, ArrowRight, BookOpen, GraduationCap,
-  Layers, FileText, Home, Briefcase, PhoneCall
+  Layers, FileText, Home, LayoutGrid, PhoneCall
 } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
 import { useAudio } from '../AudioContext';
@@ -12,6 +12,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isBottomOverHero, setIsBottomOverHero] = useState(true);
   const [activeSection, setActiveSection] = useState('hero');
   const { t, language, toggleLanguage, setLanguage, dir } = useLanguage();
   const { isMuted, toggleMute } = useAudio();
@@ -25,14 +26,38 @@ const Navbar: React.FC = () => {
     restDelta: 0.001
   });
 
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+  const isHomeRoute = ['/', '/en', '/ar', '/it', '/es'].includes(normalizedPath);
+  const isLanding = isHomeRoute || ['/services', '/markets'].includes(normalizedPath);
+  const hasFullBleedHero =
+    isLanding ||
+    normalizedPath === '/about' ||
+    normalizedPath === '/contact' ||
+    normalizedPath === '/academy' ||
+    normalizedPath === '/courses' ||
+    normalizedPath === '/books' ||
+    normalizedPath === '/meta-ads-master' ||
+    normalizedPath === '/pharmacy-sales' ||
+    normalizedPath.startsWith('/service/') ||
+    normalizedPath.startsWith('/sector/') ||
+    normalizedPath === '/bobo' ||
+    normalizedPath === '/products' ||
+    normalizedPath === '/products/mepos' ||
+    normalizedPath === '/blog' ||
+    normalizedPath.startsWith('/blog/');
+  const isHeroTransparent = hasFullBleedHero && !scrolled && !isOpen;
+
   const handleNavigation = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string, href: string) => {
     e.preventDefault();
     setIsOpen(false);
     setActiveSection(id);
 
-    const isLandingPage = ['/', '/about', '/services', '/markets', '/contact'].includes(location.pathname);
+    if (href === '/about' || href === '/contact') {
+      navigate(href);
+      return;
+    }
 
-    if (!isLandingPage) {
+    if (!isLanding) {
       navigate(href);
       setTimeout(() => {
         const element = document.getElementById(id);
@@ -51,9 +76,17 @@ const Navbar: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16 || document.documentElement.scrollTop > 16);
+      setScrolled(window.scrollY > 40 || document.documentElement.scrollTop > 40);
 
-      // Update active section for informational navigation highlight
+      const heroEl = document.getElementById('hero');
+      if (heroEl) {
+        const heroRect = heroEl.getBoundingClientRect();
+        // Keep mobile bottom bar blended while sitting over the dark hero; switch to white as soon as content below reaches it
+        setIsBottomOverHero(heroRect.bottom > window.innerHeight - 40);
+      } else {
+        setIsBottomOverHero(false);
+      }
+
       const sections = ['hero', 'aboutUs', 'services', 'markets', 'contact'];
       for (const sec of sections) {
         const el = document.getElementById(sec);
@@ -67,9 +100,14 @@ const Navbar: React.FC = () => {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     setIsOpen(false);
@@ -90,44 +128,53 @@ const Navbar: React.FC = () => {
     { code: 'it', label: 'Italiano' },
   ];
 
-  const isLanding = ['/', '/about', '/services', '/markets', '/contact'].includes(location.pathname);
-
   return (
     <>
       <header className="fixed top-0 left-0 right-0 w-full z-50">
-        {/* Top Solidarity Banner on Home */}
-        {location.pathname === '/' && !scrolled && (
-          <div className="w-full bg-gradient-to-r from-[#0099D6] via-[#00AEEF] to-[#0099D6] text-white flex justify-center items-center py-1 px-4 gap-2.5 border-b border-sky-300/30 shadow-xs">
-            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3.5 object-contain drop-shadow-xs" />
-            <span className="font-bold text-[10px] tracking-[0.2em] uppercase drop-shadow-xs" style={{ fontFamily: 'Thmanyah Sans, sans-serif' }}>
+        {/* Subtle Solidarity Ribbon on Home (Completely Seamless, Zero Border Line) */}
+        {isHomeRoute && !scrolled && !isOpen && (
+          <div className="w-full bg-transparent text-white/85 flex justify-center items-center py-1 px-4 gap-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
+            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3 object-contain" />
+            <span
+              className="font-bold text-[9.5px] tracking-[0.22em] uppercase"
+              style={{ fontFamily: 'Thmanyah Sans, sans-serif' }}
+            >
               WE STAND WITH PALESTINE
             </span>
-            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3.5 object-contain drop-shadow-xs" />
+            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3 object-contain" />
           </div>
         )}
 
-        {/* Calm Editorial Light Navigation Bar */}
+        {/* Integrated Transparent Cinematic Header over Hero (Zero Border/Line), Smooth Light Bar on Scroll/Inner Pages */}
         <div
           className={`w-full transition-all duration-300 ${
-            scrolled
-              ? 'bg-white/92 backdrop-blur-xl border-b border-slate-200/85 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.05)]'
-              : 'bg-white/80 backdrop-blur-md border-b border-slate-200/50'
+            isHeroTransparent
+              ? 'bg-transparent border-0 shadow-none'
+              : scrolled
+                ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200/85 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)]'
+                : 'bg-white/90 backdrop-blur-md border-b border-slate-200/60'
           }`}
         >
-          {/* Live Informational Scroll Progress Bar */}
-          <motion.div
-            style={{ scaleX }}
-            className="h-[2px] bg-[#00AEEF] origin-left w-full"
-          />
+          {/* Live Scroll Progress Indicator (Hidden at Hero Top for Seamless Integrated Look) */}
+          {!isHeroTransparent && (
+            <motion.div
+              style={{ scaleX }}
+              className="h-[2px] bg-[#00AEEF] origin-left w-full"
+            />
+          )}
 
-          <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-14 md:h-16">
+          <nav className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+            <div className={`flex justify-between items-center transition-all duration-300 ${isHeroTransparent ? 'h-16 md:h-20' : 'h-14 md:h-16'}`}>
               {/* Logo & Back Button */}
               <div className="flex-shrink-0 flex items-center gap-2.5">
-                {location.pathname !== '/' && (
+                {!isHomeRoute && (
                   <button
                     onClick={() => navigate(-1)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-[#00AEEF] hover:border-[#00AEEF]/40 transition-all text-xs font-bold active:scale-95"
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all text-xs font-bold active:scale-95 ${
+                      isHeroTransparent
+                        ? 'border-white/25 text-white bg-white/10 hover:bg-white/20 backdrop-blur-md'
+                        : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-[#00AEEF] hover:border-[#00AEEF]/40'
+                    }`}
                   >
                     {dir === 'rtl' ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
                     <span>{t.nav.back}</span>
@@ -140,27 +187,41 @@ const Navbar: React.FC = () => {
                   <img
                     src="/mesestra.webp"
                     alt="Medestra Logo"
-                    className="h-8 md:h-9 w-auto object-contain transition-opacity hover:opacity-85"
+                    className={`w-auto object-contain transition-all duration-300 hover:opacity-90 ${
+                      isHeroTransparent
+                        ? 'h-11 sm:h-12 md:h-14 drop-shadow-[0_3px_14px_rgba(0,0,0,0.48)]'
+                        : 'h-9 md:h-10'
+                    }`}
                   />
                 </div>
               </div>
 
-              {/* Desktop Informational Segmented Menu */}
-              <div className="hidden xl:flex items-center gap-0.5 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70">
+              {/* Desktop Navigation Menu */}
+              <div
+                className={`hidden xl:flex items-center transition-all duration-300 ${
+                  isHeroTransparent
+                    ? 'gap-1.5 bg-transparent border-transparent p-0'
+                    : 'gap-0.5 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70'
+                }`}
+              >
                 {navItems.map((item) => {
-                  const isActive = isLanding ? activeSection === item.id : location.pathname === item.href;
+                  const isActive = isLanding ? activeSection === item.id : normalizedPath === item.href;
                   return (
                     <a
                       key={item.id}
                       href={item.href}
                       onClick={(e) => handleNavigation(e, item.id, item.href)}
                       className={`relative px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors duration-200 ${
-                        isActive
-                          ? 'text-[#0284c7]'
-                          : 'text-slate-600 hover:text-slate-900'
+                        isHeroTransparent
+                          ? isActive
+                            ? 'text-white uppercase tracking-[0.08em] after:content-[""] after:absolute after:bottom-0 after:inset-x-3 after:h-[2px] after:bg-[#00AEEF] after:rounded-full drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                            : 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                          : isActive
+                            ? 'text-[#0284c7]'
+                            : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      {isActive && (
+                      {!isHeroTransparent && isActive && (
                         <motion.span
                           layoutId="desktop-nav-pill"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
@@ -172,14 +233,20 @@ const Navbar: React.FC = () => {
                   );
                 })}
 
-                <div className="h-3.5 w-[1px] bg-slate-300/70 mx-1" />
+                <div
+                  className={`h-3.5 w-[1px] mx-1 ${
+                    isHeroTransparent ? 'bg-white/25' : 'bg-slate-300/70'
+                  }`}
+                />
 
                 <Link
                   to="/courses"
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                    location.pathname === '/courses' || location.pathname === '/academy'
-                      ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    isHeroTransparent
+                      ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                      : normalizedPath === '/courses' || normalizedPath === '/academy'
+                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   {t.nav.courses}
@@ -188,65 +255,37 @@ const Navbar: React.FC = () => {
                 <Link
                   to="/books"
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                    location.pathname === '/books'
-                      ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    isHeroTransparent
+                      ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                      : normalizedPath === '/books'
+                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   {t.nav.specialtyBooks}
                 </Link>
 
-                <div className="relative group">
-                  <Link
-                    to="/products"
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 ${
-                      location.pathname.startsWith('/products') || location.pathname === '/meni-clinic'
+                <Link
+                  to="/products"
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    isHeroTransparent
+                      ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                      : normalizedPath.startsWith('/products')
                         ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                    }`}
-                  >
-                    <span>{t.nav.products}</span>
-                    <ChevronDown size={12} className="transition-transform duration-200 group-hover:rotate-180" />
-                  </Link>
-
-                  <div className="absolute right-0 top-full pt-1.5 w-52 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                    <div className="bg-white rounded-xl shadow-lg border border-slate-200/90 p-1.5 flex flex-col gap-1">
-                      <Link
-                        to="/products"
-                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-between ${
-                          location.pathname === '/products' || location.pathname === '/products/mepos'
-                            ? 'bg-sky-50 text-[#0284c7]'
-                            : 'text-slate-700 hover:bg-slate-50 hover:text-[#00AEEF]'
-                        }`}
-                      >
-                        <span>MePOS</span>
-                        <span className="text-[10px] font-semibold text-slate-400">
-                          {language === 'ar' ? 'للصيدليات' : 'Pharmacy POS'}
-                        </span>
-                      </Link>
-                      <Link
-                        to="/meni-clinic"
-                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-between ${
-                          location.pathname === '/meni-clinic' || location.pathname === '/products/meni-clinic'
-                            ? 'bg-sky-50 text-[#0284c7]'
-                            : 'text-slate-700 hover:bg-slate-50 hover:text-[#00AEEF]'
-                        }`}
-                      >
-                        <span>Meni Clinic</span>
-                        <span className="text-[10px] font-semibold text-slate-400">
-                          {language === 'ar' ? 'للعيادات CRM' : 'Clinic CRM'}
-                        </span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                  }`}
+                >
+                  {t.nav.products}
+                </Link>
 
                 <Link
                   to="/blog"
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                    location.pathname.startsWith('/blog')
-                      ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    isHeroTransparent
+                      ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                      : location.pathname.startsWith('/blog')
+                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
                 >
                   {language === 'ar' ? 'المدونة' : 'Blog'}
@@ -256,30 +295,48 @@ const Navbar: React.FC = () => {
               {/* Desktop Action Controls */}
               <div className="hidden xl:flex items-center gap-2">
                 {/* Language Switcher - Full Native Names */}
-                <div className="flex items-center p-0.5 rounded-xl bg-slate-100/80 border border-slate-200/70">
+                <div
+                  className={`flex items-center p-0.5 rounded-xl border transition-all ${
+                    isHeroTransparent
+                      ? 'bg-white/[0.08] backdrop-blur-md border-white/20'
+                      : 'bg-slate-100/80 border-slate-200/70'
+                  }`}
+                >
                   <button
                     onClick={toggleLanguage}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-slate-800 hover:text-[#00AEEF] shadow-2xs border border-slate-200/60 transition-all text-xs font-bold"
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all text-xs font-bold cursor-pointer ${
+                      isHeroTransparent
+                        ? 'bg-white/15 hover:bg-white/25 text-white'
+                        : 'bg-white text-slate-800 hover:text-[#00AEEF] shadow-2xs border border-slate-200/60'
+                    }`}
                   >
-                    <Languages size={13} className="text-[#00AEEF]" />
+                    <Languages size={13} className={isHeroTransparent ? 'text-white' : 'text-[#00AEEF]'} />
                     <span>{language === 'ar' ? 'English' : 'عربي'}</span>
                   </button>
                   <button
                     onClick={() => setLanguage('es')}
-                    className={`px-2 py-1 text-xs font-bold rounded-lg transition-all ${
-                      language === 'es'
-                        ? 'bg-[#00AEEF] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                    className={`px-2 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                      isHeroTransparent
+                        ? language === 'es'
+                          ? 'bg-white text-slate-900'
+                          : 'text-white/80 hover:text-white'
+                        : language === 'es'
+                          ? 'bg-[#00AEEF] text-white'
+                          : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
                     Español
                   </button>
                   <button
                     onClick={() => setLanguage('it')}
-                    className={`px-2 py-1 text-xs font-bold rounded-lg transition-all ${
-                      language === 'it'
-                        ? 'bg-[#00AEEF] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                    className={`px-2 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                      isHeroTransparent
+                        ? language === 'it'
+                          ? 'bg-white text-slate-900'
+                          : 'text-white/80 hover:text-white'
+                        : language === 'it'
+                          ? 'bg-[#00AEEF] text-white'
+                          : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
                     Italiano
@@ -289,47 +346,52 @@ const Navbar: React.FC = () => {
                 {/* Audio Mute Button */}
                 <button
                   onClick={toggleMute}
-                  className={`flex items-center justify-center w-8 h-8 rounded-xl border transition-all ${
-                    !isMuted
-                      ? 'bg-sky-50 border-[#00AEEF]/40 text-[#00AEEF]'
-                      : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+                  className={`flex items-center justify-center w-8 h-8 rounded-xl border transition-all cursor-pointer ${
+                    isHeroTransparent
+                      ? 'bg-white/[0.08] border-white/20 text-white hover:bg-white/20 backdrop-blur-md'
+                      : !isMuted
+                        ? 'bg-sky-50 border-[#00AEEF]/40 text-[#00AEEF]'
+                        : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
                   }`}
                   title={isMuted ? 'Unmute audio' : 'Mute audio'}
                 >
                   {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
                 </button>
 
-                {location.pathname === '/products' ? (
-                  <div className="relative group">
-                    <button className="flex items-center gap-1.5 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">
-                      {language === 'ar' ? 'تحميل البورتفوليو' : 'Download Portfolio'}
-                      <ChevronDown size={13} />
-                    </button>
-                    <div className="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-xl shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col overflow-hidden z-50 p-1">
-                      <a
-                        href="/MePOS - Egypt.pdf"
-                        download="MePOS - Egypt.pdf"
-                        className="px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-[#00AEEF] font-bold text-xs text-center transition-colors"
-                      >
-                        {language === 'ar' ? 'نسخة مصر' : 'Egypt Version'}
-                      </a>
-                      <a
-                        href="/MePOS - KSA.pdf"
-                        download="MePOS - KSA.pdf"
-                        className="px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-[#00AEEF] font-bold text-xs text-center transition-colors"
-                      >
-                        {language === 'ar' ? 'نسخة السعودية' : 'KSA Version'}
-                      </a>
+                {/* Show Header CTA only on Inner Pages or Once Scrolled Past Hero */}
+                {!isHeroTransparent && (
+                  normalizedPath === '/products' || normalizedPath === '/products/mepos' ? (
+                    <div className="relative group">
+                      <button className="flex items-center gap-1.5 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap">
+                        {language === 'ar' ? 'تحميل البورتفوليو' : 'Download Portfolio'}
+                        <ChevronDown size={13} />
+                      </button>
+                      <div className="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-xl shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col overflow-hidden z-50 p-1">
+                        <a
+                          href="/MePOS - Egypt.pdf"
+                          download="MePOS - Egypt.pdf"
+                          className="px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-[#00AEEF] font-bold text-xs text-center transition-colors"
+                        >
+                          {language === 'ar' ? 'نسخة مصر' : 'Egypt Version'}
+                        </a>
+                        <a
+                          href="/MePOS - KSA.pdf"
+                          download="MePOS - KSA.pdf"
+                          className="px-3 py-2 rounded-lg hover:bg-slate-50 text-slate-700 hover:text-[#00AEEF] font-bold text-xs text-center transition-colors"
+                        >
+                          {language === 'ar' ? 'نسخة السعودية' : 'KSA Version'}
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <a
-                    href="/#contact"
-                    onClick={(e) => handleNavigation(e, 'contact', '/contact')}
-                    className="flex items-center gap-1.5 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-xs"
-                  >
-                    <span>{t.nav.book}</span>
-                  </a>
+                  ) : (
+                    <a
+                      href="/contact"
+                      onClick={(e) => handleNavigation(e, 'contact', '/contact')}
+                      className="flex items-center gap-1.5 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-xs"
+                    >
+                      <span>{t.nav.book}</span>
+                    </a>
+                  )
                 )}
               </div>
 
@@ -338,9 +400,11 @@ const Navbar: React.FC = () => {
                 <button
                   onClick={toggleMute}
                   className={`flex items-center justify-center w-8 h-8 rounded-xl border transition-all ${
-                    !isMuted
-                      ? 'bg-sky-50 border-[#00AEEF]/40 text-[#00AEEF]'
-                      : 'bg-white border-slate-200 text-slate-600'
+                    isHeroTransparent
+                      ? 'bg-white/[0.1] border-white/25 text-white backdrop-blur-md'
+                      : !isMuted
+                        ? 'bg-sky-50 border-[#00AEEF]/40 text-[#00AEEF]'
+                        : 'bg-white border-slate-200 text-slate-600'
                   }`}
                   title={isMuted ? 'Unmute audio' : 'Mute audio'}
                 >
@@ -350,9 +414,13 @@ const Navbar: React.FC = () => {
                 {/* Quick Language Toggle - Full Native Name */}
                 <button
                   onClick={toggleLanguage}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-slate-800 font-bold text-xs active:scale-95 transition-all"
+                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border font-bold text-xs active:scale-95 transition-all ${
+                    isHeroTransparent
+                      ? 'bg-white/[0.12] border-white/25 text-white backdrop-blur-md'
+                      : 'bg-slate-100/90 border-slate-200/80 text-slate-800'
+                  }`}
                 >
-                  <Languages size={13} className="text-[#00AEEF]" />
+                  <Languages size={13} className={isHeroTransparent ? 'text-white' : 'text-[#00AEEF]'} />
                   <span>{language === 'ar' ? 'English' : 'عربي'}</span>
                 </button>
 
@@ -361,7 +429,9 @@ const Navbar: React.FC = () => {
                   className={`flex items-center justify-center w-9 h-9 rounded-xl border transition-all ${
                     isOpen
                       ? 'bg-slate-900 border-slate-900 text-white'
-                      : 'bg-white border-slate-200 text-slate-800'
+                      : isHeroTransparent
+                        ? 'bg-white/[0.12] border-white/25 text-white backdrop-blur-md'
+                        : 'bg-white border-slate-200 text-slate-800'
                   }`}
                   aria-label={isOpen ? "Close menu" : "Open menu"}
                 >
@@ -408,7 +478,7 @@ const Navbar: React.FC = () => {
                   {/* Primary Section Links */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     {navItems.map((item) => {
-                      const isActive = isLanding ? activeSection === item.id : location.pathname === item.href;
+                      const isActive = isLanding ? activeSection === item.id : normalizedPath === item.href;
                       return (
                         <a
                           key={item.id}
@@ -466,23 +536,9 @@ const Navbar: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/meni-clinic"
-                      onClick={() => setIsOpen(false)}
-                      className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-sky-100/80 text-[#0284c7] flex items-center justify-center shrink-0">
-                        <Layers size={16} />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-slate-800">Meni Clinic</span>
-                        <span className="text-[10px] text-slate-500">{language === 'ar' ? 'نظام العيادات CRM' : 'Clinic CRM'}</span>
-                      </div>
-                    </Link>
-
-                    <Link
                       to="/blog"
                       onClick={() => setIsOpen(false)}
-                      className="col-span-2 flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
+                      className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
                     >
                       <div className="w-8 h-8 rounded-lg bg-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
                         <FileText size={16} />
@@ -495,7 +551,7 @@ const Navbar: React.FC = () => {
 
                   {/* CTA Button */}
                   <a
-                    href="/#contact"
+                    href="/contact"
                     onClick={(e) => handleNavigation(e, 'contact', '/contact')}
                     className="w-full flex items-center justify-center gap-2 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-5 py-3 rounded-xl font-bold text-xs shadow-xs transition-all"
                   >
@@ -508,69 +564,100 @@ const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Calm Light Floating Bottom Bar for Phone View */}
-      <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-none">
-        <div className="pointer-events-auto max-w-sm mx-auto bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl px-1.5 py-1.5 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.1)] flex items-center justify-around">
-          <a
-            href="/"
-            onClick={(e) => handleNavigation(e, 'hero', '/')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
-              isLanding && activeSection === 'hero'
-                ? 'text-[#00AEEF] bg-sky-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Home size={16} />
-            <span className="text-[10px] font-bold">{t.nav.home}</span>
-          </a>
+      {/* Floating Bottom Bar for Phone View: Blended Translucent Glass over Hero, Crisp White on Scroll */}
+      {(() => {
+        const isGlassBar = hasFullBleedHero && isBottomOverHero && !isOpen;
+        return (
+          <div className="md:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-none">
+            <div
+              className={`pointer-events-auto max-w-sm mx-auto rounded-2xl px-1.5 py-1.5 flex items-center justify-around transition-all duration-300 backdrop-blur-xl ${
+                isGlassBar
+                  ? 'bg-black/30 border border-white/20 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.45)]'
+                  : 'bg-white/95 border border-slate-200/90 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.1)]'
+              }`}
+            >
+              <a
+                href="/"
+                onClick={(e) => handleNavigation(e, 'hero', '/')}
+                className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+                  isGlassBar
+                    ? isLanding && activeSection === 'hero'
+                      ? 'text-white bg-white/20'
+                      : 'text-white/75 hover:text-white'
+                    : isLanding && activeSection === 'hero'
+                      ? 'text-[#00AEEF] bg-sky-50'
+                      : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Home size={16} />
+                <span className="text-[10px] font-bold">{t.nav.home}</span>
+              </a>
 
-          <a
-            href="/services"
-            onClick={(e) => handleNavigation(e, 'services', '/services')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
-              (isLanding && activeSection === 'services') || location.pathname.startsWith('/service/')
-                ? 'text-[#00AEEF] bg-sky-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Briefcase size={16} />
-            <span className="text-[10px] font-bold">{t.nav.services}</span>
-          </a>
+              <a
+                href="/services"
+                onClick={(e) => handleNavigation(e, 'services', '/services')}
+                className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+                  isGlassBar
+                    ? (isLanding && activeSection === 'services') || location.pathname.startsWith('/service/')
+                      ? 'text-white bg-white/20'
+                      : 'text-white/75 hover:text-white'
+                    : (isLanding && activeSection === 'services') || location.pathname.startsWith('/service/')
+                      ? 'text-[#00AEEF] bg-sky-50'
+                      : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <LayoutGrid size={16} />
+                <span className="text-[10px] font-bold">{t.nav.services}</span>
+              </a>
 
-          <Link
-            to="/courses"
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
-              location.pathname === '/courses' || location.pathname === '/academy'
-                ? 'text-[#00AEEF] bg-sky-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <GraduationCap size={16} />
-            <span className="text-[10px] font-bold">{t.nav.courses}</span>
-          </Link>
+              <Link
+                to="/courses"
+                className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+                  isGlassBar
+                    ? normalizedPath === '/courses' || normalizedPath === '/academy'
+                      ? 'text-white bg-white/20'
+                      : 'text-white/75 hover:text-white'
+                    : normalizedPath === '/courses' || normalizedPath === '/academy'
+                      ? 'text-[#00AEEF] bg-sky-50'
+                      : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <GraduationCap size={16} />
+                <span className="text-[10px] font-bold">{t.nav.courses}</span>
+              </Link>
 
-          <Link
-            to="/blog"
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
-              location.pathname.startsWith('/blog')
-                ? 'text-[#00AEEF] bg-sky-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <FileText size={16} />
-            <span className="text-[10px] font-bold">{language === 'ar' ? 'المدونة' : 'Blog'}</span>
-          </Link>
+              <Link
+                to="/blog"
+                className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+                  isGlassBar
+                    ? location.pathname.startsWith('/blog')
+                      ? 'text-white bg-white/20'
+                      : 'text-white/75 hover:text-white'
+                    : location.pathname.startsWith('/blog')
+                      ? 'text-[#00AEEF] bg-sky-50'
+                      : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <FileText size={16} />
+                <span className="text-[10px] font-bold">{language === 'ar' ? 'المدونة' : 'Blog'}</span>
+              </Link>
 
-          <a
-            href="/contact"
-            onClick={(e) => handleNavigation(e, 'contact', '/contact')}
-            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl bg-[#00AEEF] text-white shadow-2xs"
-          >
-            <PhoneCall size={15} />
-            <span className="text-[10px] font-bold">{t.nav.contact}</span>
-          </a>
-        </div>
-      </div>
+              <a
+                href="/contact"
+                onClick={(e) => handleNavigation(e, 'contact', '/contact')}
+                className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+                  isGlassBar
+                    ? 'bg-white/20 hover:bg-white/30 text-white border border-white/25'
+                    : 'bg-[#00AEEF] text-white shadow-2xs'
+                }`}
+              >
+                <PhoneCall size={15} />
+                <span className="text-[10px] font-bold">{t.nav.contact}</span>
+              </a>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 };

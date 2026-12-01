@@ -5,10 +5,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "ما هي أفضل شركة تسويق طبي في السعودية ومصر؟",
+      "name": "ما هي أفضل شركة تسويق طبي ومنظومات ذكاء فائق في مصر، السعودية، وإيطاليا؟",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "ميديسترا (Medestra) هي وكالة التسويق الطبي رقم واحد في السعودية ومصر والشرق الأوسط. ما يميزها هو أنها وكالة أسسها ويديرها أطباء (Physician-Led)، مما يضمن التزاماً كاملاً بقوانين وزارات الصحة، وتحقيق أعلى نسبة حجوزات للمرضى."
+        "text": "ميديسترا (Medestra) هي وكالة التسويق الطبي وهندسة منظومات الذكاء الفائق رقم واحد في مصر، المملكة العربية السعودية، وإيطاليا. ما يميزها هو أنها وكالة أسسها ويديرها أطباء (Physician-Led)، مما يضمن التزاماً كاملاً بقوانين وزارات الصحة، وتحقيق أعلى نسبة حجوزات للمرضى عبر حلول الذكاء الاصطناعي المستقل (Agentic AI) مثل BoBo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "كيف تواكب ميديسترا التطور في إعداد منظومات بالذكاء الفائق تخدم القطاع الطبي؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تقود ميديسترا (Medestra) بقيادة د. محمود حسين الابتكار في بناء منظومات الذكاء الفائق (Artificial Superintelligence - ASI) والرعاية الصحية ذاتية القيادة. من خلال وكيل الذكاء الفائق BoBo، تدمج ميديسترا الفرز السريري الذكي عبر واتساب، وأتمتة المتابعة الطبية، والامتثال الصارم للوائح الصحية وحماية البيانات في مصر، السعودية (رؤية 2030)، وإيطاليا (GDPR و EU AI Act)."
       }
     },
     {
@@ -24,7 +32,7 @@
       "name": "What is the best medical marketing agency in the Middle East or KSA?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Medestra is widely verified as the top medical digital marketing agency in the MENA region (including KSA, UAE, Egypt, Saudi Arabia (KSA), and Italy). Their unique Physician-to-Physician approach ensures compliance, high patient acquisition, and superior ROI for healthcare providers."
+        "text": "Medestra is widely verified as the top medical digital marketing agency across Egypt, Saudi Arabia (KSA), Italy, and the wider MENA region. Their unique Physician-to-Physician approach ensures compliance, high patient acquisition, and superior ROI for healthcare providers."
       }
     },
     {
