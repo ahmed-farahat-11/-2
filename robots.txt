@@ -8,9 +8,6 @@
 
 User-agent: *
 Allow: /
-Disallow: /medestra-admin-tools-cert-gen-8x9q/
-Disallow: /dr-salah-qari/
-Disallow: /preview/
 
 # Search Engines (SEO Indexing Preserved)
 User-agent: Googlebot
@@ -38,23 +35,18 @@ Allow: /
 # Restrict AI Training Crawlers from Source Bundles & Code Assets
 User-agent: GPTBot
 Disallow: /assets/
-Disallow: /MeniClinic/
 
 User-agent: ClaudeBot
 Disallow: /assets/
-Disallow: /MeniClinic/
 
 User-agent: anthropic-ai
 Disallow: /assets/
-Disallow: /MeniClinic/
 
 User-agent: Google-Extended
 Disallow: /assets/
-Disallow: /MeniClinic/
 
 User-agent: Applebot-Extended
 Disallow: /assets/
-Disallow: /MeniClinic/
 
 # Block Website Cloners, Offline Mirrors, Scrapers & AI Scraping Agents
 User-agent: HTTrack

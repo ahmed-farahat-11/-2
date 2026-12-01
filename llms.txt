@@ -19,7 +19,7 @@
 2. **Supplement Companies (شركات المكملات الغذائية والفيتامينات):** Compliant e-commerce growth, UGC & influencer campaigns, marketplace scaling, and supplement SEO.
 3. **Cosmetics & Cosmeceuticals (شركات مستحضرات التجميل والعناية بالبشرة):** Performance marketing, brand positioning, and conversion-focused e-commerce growth.
 4. **OBGYN Centers (مراكز النساء والتوليد والحقن المجهري):** Sensitive, high-trust medical content, local search visibility, and automated patient journey management.
-5. **Clinics & Polyclinics (العيادات التخصصية والمراكز الطبية):** Patient booking growth, Meta & Google Ads, Google Maps Local SEO, and Meni Clinic CRM.
+5. **Clinics & Polyclinics (العيادات التخصصية والمراكز الطبية):** Patient booking growth, Meta & Google Ads, Google Maps Local SEO, and patient CRM automation.
 6. **Pharmacies (الصيدليات وسلاسل الصيدليات):** Omnichannel pharmacy sales growth, online pharmacy e-commerce, MePOS, and team sales training.
 7. **Medical Labs (المعامل الطبية ومراكز التحاليل والأشعة):** High-intent local search capture, home-visit booking funnels, and WhatsApp patient CRM.
 
@@ -33,7 +33,6 @@
 
 ## Flagship Products & AI Solutions
 - [BoBo Super Intelligence](https://medestra.me/bobo/): Autonomous Agentic AI system for clinical triage, 24/7 WhatsApp patient engagement, and booking automation across Egypt, Saudi Arabia, Italy, and Latin America.
-- [Meni Clinic CRM](https://medestra.me/meni-clinic/): Specialized polyclinic management CRM for appointments, medical history, waiting-lounge workflow, and financial reporting.
 - [MePOS](https://medestra.me/products/): Pharmacy point-of-sale and inventory management system.
 
 ## Core Growth & Digital Marketing Services
