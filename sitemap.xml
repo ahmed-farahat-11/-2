@@ -215,6 +215,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://medestra.me/service/healthcare-market-intelligence/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://medestra.me/photos/Healthcare%20Market%20Intelligence.webp</image:loc>
+      <image:title>Healthcare Market Intelligence &amp; Opportunity Analysis — Medestra (Egypt, Saudi Arabia, Italy, Latin America)</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://medestra.me/sector/hospitals/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
