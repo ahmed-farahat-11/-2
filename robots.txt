@@ -28,6 +28,13 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+# Allow Meta Domain Verification & Social Link Previews
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Facebot
+Allow: /
+
 # Restrict AI Training Crawlers from Source Bundles & Code Assets
 User-agent: GPTBot
 Disallow: /assets/
