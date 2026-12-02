@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const sharp = require('sharp');
 
 const distDir = path.join(__dirname, 'dist');
 const indexHtmlPath = path.join(distDir, 'index.html');
@@ -76,7 +78,8 @@ const pageMeta = {
   },
   'services': {
     title: 'Medical Marketing Services | خدمات ميديسترا للتسويق الطبي والذكاء الاصطناعي',
-    description: 'خدمات التسويق الطبي المتكاملة من ميديسترا في مصر والسعودية وإيطاليا: SEO طبي، إعلانات جوجل وميتا، صناعة المحتوى، أتمتة خدمة المرضى، ومنظومات الذكاء الفائق.'
+    description: 'خدمات التسويق الطبي المتكاملة من ميديسترا في مصر والسعودية وإيطاليا: SEO طبي، إعلانات جوجل وميتا، صناعة المحتوى، أتمتة خدمة المرضى، ومنظومات الذكاء الفائق.',
+    image: '/photos/service-bobo.webp'
   },
   'markets': {
     title: 'Target Markets: Egypt, Saudi Arabia & Italy | الأسواق المستهدفة - ميديسترا',
@@ -120,34 +123,40 @@ const pageMeta = {
     noindex: true
   },
   'products': {
-    title: 'Healthcare Tech Products | منتجات ميديسترا التقنية للعيادات والصيدليات',
-    description: 'اكتشف منتجات ميديسترا الذكية لإدارة العيادات والصيدليات وأنظمة الذكاء الفائق في مصر والسعودية وإيطاليا.'
+    title: 'MePOS System | Integrated Pharmacy ERP & POS Software — Medestra',
+    description: 'MePOS by Medestra — Integrated Pharmacy ERP & POS system for individual pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America. Fast POS, FEFO expiry control, inventory, accounting, and HR.',
+    image: '/photos/mepos-hero.webp'
   },
   'products/mepos': {
-    title: 'MePOS | نظام نقاط البيع وإدارة الصيدليات الذكي من ميديسترا',
-    description: 'نظام MePOS المتكامل لإدارة الصيدليات والمخزون والمبيعات في مصر والسعودية وإيطاليا.',
+    title: 'MePOS System | Integrated Pharmacy ERP & POS Software — Medestra',
+    description: 'MePOS by Medestra — Integrated Pharmacy ERP & POS system for individual pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America. Fast POS, FEFO expiry control, inventory, accounting, and HR.',
+    image: '/photos/mepos-hero.webp',
     canonicalOverride: 'https://medestra.me/products/'
   },
   'blog': {
     title: 'Medestra Medical Marketing Blog | مدونة ميديسترا للتسويق الطبي والذكاء الاصطناعي',
-    description: 'مقالات وأدلة متخصصة في التسويق الطبي، السيو للعيادات، الذكاء الفائق في الرعاية الصحية، واستراتيجيات نمو المنشآت الطبية في مصر والسعودية وإيطاليا.'
+    description: 'مقالات وأدلة متخصصة في التسويق الطبي، السيو للعيادات، الذكاء الفائق في الرعاية الصحية، واستراتيجيات نمو المنشآت الطبية في مصر والسعودية وإيطاليا.',
+    image: '/photos/service-medical-content.webp'
   },
   'meta-ads-master': {
     title: 'Meta Ads Master Class for Healthcare | كورس إعلانات ميتا للقطاع الطبي - ميديسترا',
-    description: 'تعلم احتراف إعلانات فيسبوك وإنستجرام للعيادات والمستشفيات والمنتجات الطبية دون حظر وبأعلى عائد على الاستثمار.'
+    description: 'تعلم احتراف إعلانات فيسبوك وإنستجرام للعيادات والمستشفيات والمنتجات الطبية دون حظر وبأعلى عائد على الاستثمار.',
+    image: '/photos/courses.webp'
   },
   'meta-ads-manager': {
     title: 'Meta Ads Manager Simulator | محاكي مدير إعلانات ميتا الطبي - ميديسترا',
-    description: 'أداة تفاعلية لتعلم وإدارة حملات إعلانات ميتا المخصصة للقطاع الطبي.'
+    description: 'أداة تفاعلية لتعلم وإدارة حملات إعلانات ميتا المخصصة للقطاع الطبي.',
+    image: '/photos/courses.webp'
   },
   'pharmacy-sales': {
     title: 'Pharmacy Sales Mastery Course | كورس مبيعات الصيدليات - ميديسترا',
-    description: 'دورة تدريبية شاملة لمضاعفة مبيعات الصيدليات وبناء ولاء العملاء في مصر والسعودية.'
+    description: 'دورة تدريبية شاملة لمضاعفة مبيعات الصيدليات وبناء ولاء العملاء في مصر والسعودية وإيطاليا.',
+    image: '/photos/pharmacy.webp'
   },
   'bobo': {
     title: 'BoBo Super Intelligence | بوبو للذكاء الفائق - وكيل الذكاء الاصطناعي الطبي من ميديسترا',
     description: 'تعرف على BoBo أول منظومة ذكاء فائق (Super Intelligence) مستقلة لخدمة العيادات والمستشفيات والشركات الطبية في مصر والسعودية وإيطاليا.',
-    image: '/photos/BoBo.webp'
+    image: '/photos/service-bobo.webp'
   },
   'medestra-admin-tools-cert-gen-8x9q': {
     title: 'Medestra Admin Tools',
@@ -220,6 +229,58 @@ function encodeImagePath(p) {
   return p.split('/').map(segment => encodeURIComponent(segment)).join('/');
 }
 
+// Pre-generated 1200x630 JPEG Open Graph social card map (100% compatible with LinkedIn, WhatsApp, Facebook, X)
+const ogImageMap = new Map();
+
+async function ensureOgJpeg(relImagePath) {
+  if (!relImagePath) return null;
+  let decoded = relImagePath;
+  try { decoded = decodeURIComponent(relImagePath); } catch {}
+  if (decoded === '/mesestra.webp') return null;
+  if (ogImageMap.has(decoded)) return ogImageMap.get(decoded);
+
+  const srcPath = path.join(distDir, decoded.replace(/^\/+/, ''));
+  if (!fs.existsSync(srcPath)) return null;
+
+  const ogDir = path.join(distDir, 'og');
+  if (!fs.existsSync(ogDir)) fs.mkdirSync(ogDir, { recursive: true });
+
+  const baseName = path.basename(decoded, path.extname(decoded))
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'card';
+  const shortHash = crypto.createHash('md5').update(decoded).digest('hex').slice(0, 6);
+  const outName = `${baseName}-${shortHash}.jpg`;
+  const outPath = path.join(ogDir, outName);
+
+  try {
+    await sharp(srcPath)
+      .resize(1200, 630, { fit: 'cover', position: 'attention' })
+      .jpeg({ quality: 84, mozjpeg: true })
+      .toFile(outPath);
+    const outUrl = `${BASE_URL}/og/${outName}`;
+    ogImageMap.set(decoded, outUrl);
+    return outUrl;
+  } catch (err) {
+    console.warn(`[og-gen] Failed for ${decoded}:`, err.message);
+    return null;
+  }
+}
+
+function resolveOgImage(image) {
+  if (!image) {
+    return { url: `${BASE_URL}/mesestra.webp`, type: 'image/webp', isJpeg: false };
+  }
+  let decoded = image;
+  try { decoded = decodeURIComponent(image); } catch {}
+  const generated = ogImageMap.get(decoded);
+  if (generated) {
+    return { url: generated, type: 'image/jpeg', isJpeg: true };
+  }
+  return { url: `${BASE_URL}${encodeImagePath(decoded)}`, type: 'image/webp', isJpeg: false };
+}
+
 /**
  * Updates canonical, hreflang, og:url, twitter:url, title, description (and optional OG/robots tags).
  */
@@ -274,13 +335,19 @@ function buildPageHtml(html, { title, description, image, url, author, date, typ
     );
   }
 
-  const imageUrl = image ? `${BASE_URL}${encodeImagePath(image)}` : `${BASE_URL}/mesestra.webp`;
+  const ogImg = resolveOgImage(image);
+  const imageUrl = ogImg.url;
 
   let headTags = `
     <!-- Route SEO & OG Tags -->
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:image" content="${imageUrl}" />
+    <meta property="og:image:secure_url" content="${imageUrl}" />
+    <meta property="og:image:type" content="${ogImg.type}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${safeTitle}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:site_name" content="Medestra" />
@@ -288,13 +355,10 @@ function buildPageHtml(html, { title, description, image, url, author, date, typ
     <meta name="twitter:url" content="${url}" />
     <meta name="twitter:title" content="${safeTitle}" />
     <meta name="twitter:description" content="${safeDesc}" />
-    <meta name="twitter:image" content="${imageUrl}" />`;
+    <meta name="twitter:image" content="${imageUrl}" />
+    <meta name="twitter:image:alt" content="${safeTitle}" />`;
 
   if (type === 'article') {
-    headTags += `
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/webp" />`;
     const isMahmoud = /mahmoud|محمود/i.test(author || '');
     const isSonia = /sonia|hern[aá]ndez/i.test(author || '');
     const plainBodyWords = (bodyHtml || '').replace(/<[^>]+>/g, ' ').trim();
@@ -450,6 +514,61 @@ const foundersHtml = `
     </figure>
   </section>`;
 
+// Create folders and index.html for dedicated healthcare sector landing pages (declared early for OG generation)
+const sectorMeta = [
+  {
+    slug: 'hospitals',
+    title: 'التسويق الطبي للمستشفيات والمراكز الطبية | Hospitals Marketing — Medestra',
+    description: 'حلول التسويق الطبي الرقمي والذكاء الفائق للمستشفيات والمجمعات الطبية في مصر والسعودية وإيطاليا وأمريكا اللاتينية: سيو طبي للأقسام، إعلانات جوجل وميتا، وبوابات حجز المرضى.',
+    image: '/photos%20of%20services/hospitals.webp'
+  },
+  {
+    slug: 'supplements',
+    title: 'تسويق شركات المكملات الغذائية والفيتامينات | Supplement Marketing — Medestra',
+    description: 'وكالة متخصصة في تسويق شركات المكملات الغذائية والفيتامينات في مصر والسعودية وإيطاليا: إعلانات بدون حظر، متاجر إلكترونية، فيديوهات UGC، وأتمتة إعادة الشراء.',
+    image: '/photos%20of%20services/Supplement%20Companies.webp'
+  },
+  {
+    slug: 'cosmetics',
+    title: 'تسويق شركات مستحضرات التجميل والعناية بالبشرة | Cosmetics Marketing — Medestra',
+    description: 'حلول التسويق الرقمي والإنتاج السينمائي بالذكاء الاصطناعي ومتاجر التجارة الإلكترونية لشركات مستحضرات التجميل والـ Dermocosmetics في مصر والسعودية وإيطاليا.',
+    image: '/photos%20of%20services/Cosmetics.webp'
+  },
+  {
+    slug: 'obgyn-centers',
+    title: 'تسويق مراكز النساء والتوليد والحقن المجهري | OBGYN Centers Marketing — Medestra',
+    description: 'خدمات التسويق الطبي الأخلاقي وأتمتة خدمة المرضى لمراكز النساء والتوليد والخصوبة في مصر والسعودية وإيطاليا لزيادة حجوزات متابعة الحمل.',
+    image: '/photos%20of%20services/OBGYN%20Centers.webp'
+  },
+  {
+    slug: 'clinics',
+    title: 'تسويق العيادات والمراكز الطبية | Clinics Digital Marketing — Medestra',
+    description: 'حلول التسويق الطبي للعيادات والمراكز التخصصية في مصر والسعودية وإيطاليا: سيو خرائط جوجل، إعلانات جلب المرضى، وأتمتة متابعة الحجوزات.',
+    image: '/photos%20of%20services/Clinics.webp'
+  },
+  {
+    slug: 'pharmacies',
+    title: 'تسويق الصيدليات ونظام MePOS لإدارة الصيدليات | Pharmacy Marketing — Medestra',
+    description: 'حلول شاملة للصيدليات وسلاسل الصيدليات في مصر والسعودية وإيطاليا: نظام MePOS، المتجر الإلكتروني، تدريب مبيعات الصيادلة، والإعلانات المحلية.',
+    image: '/photos%20of%20services/Pharmacies.webp'
+  },
+  {
+    slug: 'medical-labs',
+    title: 'تسويق المعامل الطبية ومراكز الأشعة | Medical Labs Marketing — Medestra',
+    description: 'حلول التسويق الطبي الرقمي وبوابات حجز السحب المنزلي والسيو الطبي للمعامل ومراكز التحاليل والأشعة في مصر والسعودية وإيطاليا.',
+    image: '/photos%20of%20services/Medical%20Labs.webp'
+  }
+];
+
+(async () => {
+// Pre-generate crisp 1200x630 JPEG Open Graph cards for LinkedIn, WhatsApp, Facebook & X
+const allImages = new Set();
+pages.forEach(p => { if (pageMeta[p]?.image) allImages.add(pageMeta[p].image); });
+services.forEach(s => { if (serviceMeta[s]?.image) allImages.add(serviceMeta[s].image); });
+sectorMeta.forEach(sec => { if (sec.image) allImages.add(sec.image); });
+blogPosts.forEach(post => { if (post.image) allImages.add(post.image); });
+await Promise.all([...allImages].map(img => ensureOgJpeg(img)));
+
 // Create folders and index.html for basic pages
 pages.forEach(page => {
   const dirPath = path.join(distDir, page);
@@ -537,52 +656,7 @@ services.forEach(service => {
   fs.writeFileSync(path.join(dirPath, 'index.html'), serviceHtml);
 });
 
-// Create folders and index.html for dedicated healthcare sector landing pages
-const sectorMeta = [
-  {
-    slug: 'hospitals',
-    title: 'التسويق الطبي للمستشفيات والمراكز الطبية | Hospitals Marketing — Medestra',
-    description: 'حلول التسويق الطبي الرقمي والذكاء الفائق للمستشفيات والمجمعات الطبية في مصر والسعودية وإيطاليا وأمريكا اللاتينية: سيو طبي للأقسام، إعلانات جوجل وميتا، وبوابات حجز المرضى.',
-    image: '/photos%20of%20services/hospitals.webp'
-  },
-  {
-    slug: 'supplements',
-    title: 'تسويق شركات المكملات الغذائية والفيتامينات | Supplement Marketing — Medestra',
-    description: 'وكالة متخصصة في تسويق شركات المكملات الغذائية والفيتامينات في مصر والسعودية وإيطاليا: إعلانات بدون حظر، متاجر إلكترونية، فيديوهات UGC، وأتمتة إعادة الشراء.',
-    image: '/photos%20of%20services/Supplement%20Companies.webp'
-  },
-  {
-    slug: 'cosmetics',
-    title: 'تسويق شركات مستحضرات التجميل والعناية بالبشرة | Cosmetics Marketing — Medestra',
-    description: 'حلول التسويق الرقمي والإنتاج السينمائي بالذكاء الاصطناعي ومتاجر التجارة الإلكترونية لشركات مستحضرات التجميل والـ Dermocosmetics في مصر والسعودية وإيطاليا.',
-    image: '/photos%20of%20services/Cosmetics.webp'
-  },
-  {
-    slug: 'obgyn-centers',
-    title: 'تسويق مراكز النساء والتوليد والحقن المجهري | OBGYN Centers Marketing — Medestra',
-    description: 'خدمات التسويق الطبي الأخلاقي وأتمتة خدمة المرضى لمراكز النساء والتوليد والخصوبة في مصر والسعودية وإيطاليا لزيادة حجوزات متابعة الحمل.',
-    image: '/photos%20of%20services/OBGYN%20Centers.webp'
-  },
-  {
-    slug: 'clinics',
-    title: 'تسويق العيادات والمراكز الطبية | Clinics Digital Marketing — Medestra',
-    description: 'حلول التسويق الطبي للعيادات والمراكز التخصصية في مصر والسعودية وإيطاليا: سيو خرائط جوجل، إعلانات جلب المرضى، وأتمتة متابعة الحجوزات.',
-    image: '/photos%20of%20services/Clinics.webp'
-  },
-  {
-    slug: 'pharmacies',
-    title: 'تسويق الصيدليات ونظام MePOS لإدارة الصيدليات | Pharmacy Marketing — Medestra',
-    description: 'حلول شاملة للصيدليات وسلاسل الصيدليات في مصر والسعودية وإيطاليا: نظام MePOS، المتجر الإلكتروني، تدريب مبيعات الصيادلة، والإعلانات المحلية.',
-    image: '/photos%20of%20services/Pharmacies.webp'
-  },
-  {
-    slug: 'medical-labs',
-    title: 'تسويق المعامل الطبية ومراكز الأشعة | Medical Labs Marketing — Medestra',
-    description: 'حلول التسويق الطبي الرقمي وبوابات حجز السحب المنزلي والسيو الطبي للمعامل ومراكز التحاليل والأشعة في مصر والسعودية وإيطاليا.',
-    image: '/photos%20of%20services/Medical%20Labs.webp'
-  }
-];
-
+// Write index.html for dedicated healthcare sector landing pages
 sectorMeta.forEach(sector => {
   const dirPath = path.join(distDir, 'sector', sector.slug);
   if (!fs.existsSync(dirPath)) {
@@ -757,4 +831,8 @@ LOCALE_PREFIXES.forEach(lang => {
   });
 });
 
-console.log(`Comprehensive static routes generated successfully (${pages.length} pages, ${services.length} services, ${sectorMeta.length} sectors, ${blogPosts.length} blog posts + ${LOCALE_PREFIXES.join('/')} localized routes).`);
+console.log(`Comprehensive static routes generated successfully (${pages.length} pages, ${services.length} services, ${sectorMeta.length} sectors, ${blogPosts.length} blog posts + ${LOCALE_PREFIXES.join('/')} localized routes, ${ogImageMap.size} 1200x630 OG JPEGs).`);
+})().catch((err) => {
+  console.error('Static route generation failed:', err);
+  process.exit(1);
+});

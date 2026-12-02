@@ -92,7 +92,10 @@ const pageImages = {
     { loc: `${BASE_URL}/photos/dr-omaima-ali.jpeg`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' }
   ],
   '/bobo': [
-    { loc: `${BASE_URL}/photos/BoBo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' }
+    { loc: `${BASE_URL}/photos/service-bobo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' }
+  ],
+  '/products': [
+    { loc: `${BASE_URL}/photos/mepos-hero.webp`, title: 'MePOS — Integrated Pharmacy ERP & POS System by Medestra' }
   ]
 };
 
