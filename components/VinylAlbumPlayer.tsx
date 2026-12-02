@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, SkipBack, SkipForward, Plus, Minus, Volume2, VolumeX } from 'lucide-react';
 import { useAudio } from '../AudioContext';
@@ -61,7 +61,7 @@ const VinylAlbumPlayer: React.FC = () => {
     selectTrack(idx);
   };
 
-  // Vertical volume slider pointer handler (smooth on both mouse & touch)
+  // Vertical volume slider pointer handler (smooth on both mouse & touch, keeps custom cursor moving freely)
   const updateVolumeFromClientY = (clientY: number) => {
     const track = volumeTrackRef.current;
     if (!track) return;
@@ -70,27 +70,34 @@ const VinylAlbumPlayer: React.FC = () => {
     setVolume(Math.max(0, Math.min(1, ratio)));
   };
 
+  useEffect(() => {
+    if (!isDraggingVolume) return;
+
+    const handleWindowMove = (e: PointerEvent) => {
+      updateVolumeFromClientY(e.clientY);
+    };
+    const handleWindowUp = () => {
+      setIsDraggingVolume(false);
+    };
+
+    window.addEventListener('pointermove', handleWindowMove, { passive: true });
+    window.addEventListener('pointerup', handleWindowUp);
+    window.addEventListener('pointercancel', handleWindowUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowUp);
+      window.removeEventListener('pointercancel', handleWindowUp);
+    };
+  }, [isDraggingVolume]);
+
   const handleVolumePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Only prevent default on touch to avoid blocking compatibility mousemove events for CustomCursor
+    if (e.pointerType !== 'mouse') {
+      e.preventDefault();
+    }
     setIsDraggingVolume(true);
     updateVolumeFromClientY(e.clientY);
-  };
-
-  const handleVolumePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingVolume) return;
-    updateVolumeFromClientY(e.clientY);
-  };
-
-  const handleVolumePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDraggingVolume) {
-      setIsDraggingVolume(false);
-      try {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer capture already released
-      }
-    }
   };
 
   // Horizontal swipe on vinyl platter to swap albums smoothly (touch & mouse)
@@ -364,9 +371,6 @@ const VinylAlbumPlayer: React.FC = () => {
           <div
             ref={volumeTrackRef}
             onPointerDown={handleVolumePointerDown}
-            onPointerMove={handleVolumePointerMove}
-            onPointerUp={handleVolumePointerUp}
-            onPointerCancel={handleVolumePointerUp}
             role="slider"
             tabIndex={0}
             aria-label={isAr ? 'مستوى الصوت' : 'Volume control'}
