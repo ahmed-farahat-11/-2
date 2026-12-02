@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { getAllServices, Service } from '../constants/services';
 import { useLanguage, localizePath, type Language } from '../LanguageContext';
+import VinylAlbumPlayer from './VinylAlbumPlayer';
 
 interface ServiceMetric {
   value: string;
@@ -515,107 +516,124 @@ const Services: React.FC = () => {
 
   return (
     <section id="services" className="py-14 md:py-20 border-b border-slate-200/70 relative">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div className="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        {/* Physical Left-to-Right Desktop Layout: Sticky Vinyl Player on Left + Services Cards Grid */}
+        <div
+          dir="ltr"
+          className="xl:grid xl:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[280px_minmax(0,1fr)] xl:gap-7 2xl:gap-8 xl:items-start"
+        >
+          {/* Desktop Left Margin Sticky Vinyl Album Player */}
+          <aside className="hidden xl:block xl:sticky xl:top-24 xl:mt-[104px]">
+            <VinylAlbumPlayer />
+          </aside>
 
-        {/* Calm Informational Section Header + Interactive View Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 tracking-tight">
-              {t.services?.heading || (language === 'ar' ? 'خدماتنا' : 'Our Services')}
-            </h2>
+          {/* Main Services Column (Restores natural RTL/LTR reading direction) */}
+          <div dir={dir} className="min-w-0 max-w-6xl mx-auto xl:mx-0 w-full">
+            {/* Calm Informational Section Header + Interactive View Controls */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 tracking-tight">
+                  {t.services?.heading || (language === 'ar' ? 'خدماتنا' : 'Our Services')}
+                </h2>
 
-            <p
-              className="text-xs sm:text-sm md:text-base text-slate-600 max-w-2xl leading-relaxed"
-              dangerouslySetInnerHTML={{
-                __html: t.services?.subheading || (language === 'ar'
-                  ? 'حلول تسويق طبي شاملة مصممة خصيصاً لتنمية ممارستك الطبية'
-                  : 'Comprehensive healthcare marketing solutions designed to grow your medical practice')
-              }}
-            />
-          </div>
+                <p
+                  className="text-xs sm:text-sm md:text-base text-slate-600 max-w-2xl leading-relaxed"
+                  dangerouslySetInnerHTML={{
+                    __html: t.services?.subheading || (language === 'ar'
+                      ? 'حلول تسويق طبي شاملة مصممة خصيصاً لتنمية ممارستك الطبية'
+                      : 'Comprehensive healthcare marketing solutions designed to grow your medical practice')
+                  }}
+                />
+              </div>
 
-          {/* Interactive View Switcher (Grid vs Swipe) */}
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <LayoutGrid size={13} />
-                <span>{language === 'ar' ? 'شبكة' : 'Grid'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('swipe')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'swipe'
-                    ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <GalleryHorizontal size={13} />
-                <span>{language === 'ar' ? 'سحب تفاعلي' : 'Swipe'}</span>
-              </button>
+              {/* Interactive View Switcher (Grid vs Swipe) */}
+              <div className="flex items-center gap-2 self-start md:self-auto">
+                <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      viewMode === 'grid'
+                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <LayoutGrid size={13} />
+                    <span>{language === 'ar' ? 'شبكة' : 'Grid'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('swipe')}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      viewMode === 'swipe'
+                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <GalleryHorizontal size={13} />
+                    <span>{language === 'ar' ? 'سحب تفاعلي' : 'Swipe'}</span>
+                  </button>
+                </div>
+
+                {viewMode === 'swipe' && (
+                  <div className="flex items-center gap-1.5" dir="ltr">
+                    <button
+                      type="button"
+                      onClick={() => scrollTrack('prev')}
+                      aria-label="Previous service"
+                      className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollTrack('next')}
+                      aria-label="Next service"
+                      className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {viewMode === 'swipe' && (
-              <div className="flex items-center gap-1.5" dir="ltr">
-                <button
-                  type="button"
-                  onClick={() => scrollTrack('prev')}
-                  aria-label="Previous service"
-                  className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTrack('next')}
-                  aria-label="Next service"
-                  className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
-                >
-                  <ChevronRight size={16} />
-                </button>
+            {/* Mobile & Tablet Inline Vinyl Player */}
+            <div className="xl:hidden max-w-[356px] mx-auto mb-8">
+              <VinylAlbumPlayer />
+            </div>
+
+            {/* Services Container: Responsive Mobile Swipe + Desktop Grid/Swipe Toggle */}
+            {viewMode === 'swipe' ? (
+              <div
+                ref={swipeTrackRef}
+                className="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-6 pt-1 -mx-1 px-1"
+              >
+                {services.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    language={language}
+                    getLocalized={getLocalized}
+                    isSwipeMode={true}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {services.map((service) => (
+                  <ServiceCard
+                    key={service.id}
+                    service={service}
+                    language={language}
+                    getLocalized={getLocalized}
+                    isSwipeMode={false}
+                  />
+                ))}
               </div>
             )}
           </div>
         </div>
-
-        {/* Services Container: Responsive Mobile Swipe + Desktop Grid/Swipe Toggle */}
-        {viewMode === 'swipe' ? (
-          <div
-            ref={swipeTrackRef}
-            className="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-6 pt-1 -mx-1 px-1"
-          >
-            {services.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                language={language}
-                getLocalized={getLocalized}
-                isSwipeMode={true}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                language={language}
-                getLocalized={getLocalized}
-                isSwipeMode={false}
-              />
-            ))}
-          </div>
-        )}
-
       </div>
     </section>
   );
