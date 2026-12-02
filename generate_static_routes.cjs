@@ -104,7 +104,7 @@ const pageMeta = {
   'books': {
     title: 'Medical Marketing Books | كتب ميديسترا في التسويق الطبي',
     description: 'مؤلفات وإصدارات ميديسترا المتخصصة في بناء العلامات التجارية الطبية وتسويق العيادات والصيدليات.',
-    image: '/photos/courses.webp'
+    image: '/photos/books.webp'
   },
   'verify-certificate': {
     title: 'Verify Certificate | التحقق من شهادات أكاديمية ميديسترا',
@@ -645,4 +645,116 @@ blogPosts.forEach(post => {
   fs.writeFileSync(path.join(dirPath, 'index.html'), customHtml);
 });
 
-console.log(`Comprehensive static routes generated successfully (${pages.length} pages, ${services.length} services, ${blogPosts.length} blog posts).`);
+// Generate localized static routes (/ar/..., /es/..., /it/...) so direct visits & refreshes return HTTP 200 OK on GitHub Pages
+const LOCALE_PREFIXES = ['ar', 'es', 'it'];
+const SKIP_LOCALIZED_PAGES = new Set([
+  'en',
+  'ar',
+  'es',
+  'it',
+  'medestra-admin-tools-cert-gen-8x9q',
+  'dr-salah-qari',
+]);
+
+LOCALE_PREFIXES.forEach(lang => {
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  pages.forEach(page => {
+    if (SKIP_LOCALIZED_PAGES.has(page)) return;
+    const meta = pageMeta[page];
+    const dirPath = path.join(distDir, lang, page);
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+    const locUrl = `${BASE_URL}/${lang}/${page}/`;
+    const html = buildPageHtml(indexHtmlContent, {
+      title: meta.title,
+      description: meta.description,
+      image: meta.image,
+      url: locUrl,
+      noindex: !!meta.noindex,
+      lang,
+      dir,
+      bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : '',
+      breadcrumbs: [
+        { name: 'Home', item: `${BASE_URL}/${lang}/` },
+        { name: meta.title.split('|')[0].trim(), item: locUrl }
+      ]
+    });
+    fs.writeFileSync(path.join(dirPath, 'index.html'), html);
+  });
+
+  services.forEach(service => {
+    const meta = serviceMeta[service];
+    const dirPath = path.join(distDir, lang, 'service', service);
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+    const locUrl = `${BASE_URL}/${lang}/service/${service}/`;
+    const html = buildPageHtml(indexHtmlContent, {
+      title: meta.title,
+      description: meta.description,
+      image: meta.image,
+      url: locUrl,
+      lang,
+      dir,
+      breadcrumbs: [
+        { name: 'Home', item: `${BASE_URL}/${lang}/` },
+        { name: 'Services', item: `${BASE_URL}/${lang}/services/` },
+        { name: meta.title.split('|')[0].trim(), item: locUrl }
+      ]
+    });
+    fs.writeFileSync(path.join(dirPath, 'index.html'), html);
+  });
+
+  sectorMeta.forEach(sector => {
+    const dirPath = path.join(distDir, lang, 'sector', sector.slug);
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+    const locUrl = `${BASE_URL}/${lang}/sector/${sector.slug}/`;
+    const html = buildPageHtml(indexHtmlContent, {
+      title: sector.title,
+      description: sector.description,
+      image: sector.image,
+      url: locUrl,
+      lang,
+      dir,
+      breadcrumbs: [
+        { name: 'Home', item: `${BASE_URL}/${lang}/` },
+        { name: sector.title.split('|')[0].trim(), item: locUrl }
+      ]
+    });
+    fs.writeFileSync(path.join(dirPath, 'index.html'), html);
+  });
+
+  blogPosts.forEach(post => {
+    const dirPath = path.join(distDir, lang, 'blog', post.slug);
+    if (!fs.existsSync(dirPath)) {
+      fs.mkdirSync(dirPath, { recursive: true });
+    }
+    const locUrl = `${BASE_URL}/${lang}/blog/${post.slug}/`;
+    const html = buildPageHtml(indexHtmlContent, {
+      title: `${post.title} | Medestra Blog`,
+      description: post.description,
+      image: post.image,
+      url: locUrl,
+      author: post.author,
+      date: post.date,
+      type: 'article',
+      category: post.category,
+      keywords: post.keywords,
+      lang,
+      dir,
+      bodyHtml: post.bodyHtml,
+      breadcrumbs: [
+        { name: 'Home', item: `${BASE_URL}/${lang}/` },
+        { name: 'Blog', item: `${BASE_URL}/${lang}/blog/` },
+        { name: post.title, item: locUrl }
+      ]
+    });
+    fs.writeFileSync(path.join(dirPath, 'index.html'), html);
+  });
+});
+
+console.log(`Comprehensive static routes generated successfully (${pages.length} pages, ${services.length} services, ${sectorMeta.length} sectors, ${blogPosts.length} blog posts + ${LOCALE_PREFIXES.join('/')} localized routes).`);

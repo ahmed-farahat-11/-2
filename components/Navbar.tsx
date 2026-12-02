@@ -4,7 +4,7 @@ import {
   ArrowLeft, ArrowRight, BookOpen, GraduationCap,
   Layers, FileText, Home, LayoutGrid, PhoneCall
 } from 'lucide-react';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage, stripLanguagePrefix } from '../LanguageContext';
 import { useAudio } from '../AudioContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
@@ -14,7 +14,7 @@ const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isBottomOverHero, setIsBottomOverHero] = useState(true);
   const [activeSection, setActiveSection] = useState('hero');
-  const { t, language, toggleLanguage, setLanguage, dir } = useLanguage();
+  const { t, language, toggleLanguage, setLanguage, localizedPath, dir } = useLanguage();
   const { isMuted, toggleMute } = useAudio();
   const location = useLocation();
   const navigate = useNavigate();
@@ -26,8 +26,8 @@ const Navbar: React.FC = () => {
     restDelta: 0.001
   });
 
-  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
-  const isHomeRoute = ['/', '/en', '/ar', '/it', '/es'].includes(normalizedPath);
+  const normalizedPath = stripLanguagePrefix(location.pathname);
+  const isHomeRoute = normalizedPath === '/';
   const isLanding = isHomeRoute || ['/services', '/markets'].includes(normalizedPath);
   const hasFullBleedHero =
     isLanding ||
@@ -52,13 +52,15 @@ const Navbar: React.FC = () => {
     setIsOpen(false);
     setActiveSection(id);
 
+    const targetHref = localizedPath(href);
+
     if (href === '/about' || href === '/contact') {
-      navigate(href);
+      navigate(targetHref);
       return;
     }
 
     if (!isLanding) {
-      navigate(href);
+      navigate(targetHref);
       setTimeout(() => {
         const element = document.getElementById(id);
         if (element) {
@@ -66,7 +68,7 @@ const Navbar: React.FC = () => {
         }
       }, 300);
     } else {
-      window.history.pushState({}, '', href);
+      window.history.pushState({}, '', targetHref);
       const element = document.getElementById(id);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
@@ -182,7 +184,7 @@ const Navbar: React.FC = () => {
                 )}
                 <div
                   className="cursor-pointer flex items-center py-1"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate(localizedPath('/'))}
                 >
                   <img
                     src="/mesestra.webp"
@@ -209,7 +211,7 @@ const Navbar: React.FC = () => {
                   return (
                     <a
                       key={item.id}
-                      href={item.href}
+                      href={localizedPath(item.href)}
                       onClick={(e) => handleNavigation(e, item.id, item.href)}
                       className={`relative px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors duration-200 ${
                         isHeroTransparent
@@ -240,7 +242,7 @@ const Navbar: React.FC = () => {
                 />
 
                 <Link
-                  to="/courses"
+                  to={localizedPath('/courses')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     isHeroTransparent
                       ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
@@ -253,7 +255,7 @@ const Navbar: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/books"
+                  to={localizedPath('/books')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     isHeroTransparent
                       ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
@@ -266,7 +268,7 @@ const Navbar: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/products"
+                  to={localizedPath('/products')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     isHeroTransparent
                       ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
@@ -279,11 +281,11 @@ const Navbar: React.FC = () => {
                 </Link>
 
                 <Link
-                  to="/blog"
+                  to={localizedPath('/blog')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                     isHeroTransparent
                       ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
-                      : location.pathname.startsWith('/blog')
+                      : normalizedPath.startsWith('/blog')
                         ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                   }`}
@@ -385,7 +387,7 @@ const Navbar: React.FC = () => {
                     </div>
                   ) : (
                     <a
-                      href="/contact"
+                      href={localizedPath('/contact')}
                       onClick={(e) => handleNavigation(e, 'contact', '/contact')}
                       className="flex items-center gap-1.5 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-4 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shadow-xs"
                     >
@@ -500,7 +502,7 @@ const Navbar: React.FC = () => {
                   {/* Academy, Books, Products, Blog Compact Informational Links */}
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <Link
-                      to="/courses"
+                      to={localizedPath('/courses')}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
                     >
@@ -511,7 +513,7 @@ const Navbar: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/books"
+                      to={localizedPath('/books')}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
                     >
@@ -522,7 +524,7 @@ const Navbar: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/products"
+                      to={localizedPath('/products')}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
                     >
@@ -536,7 +538,7 @@ const Navbar: React.FC = () => {
                     </Link>
 
                     <Link
-                      to="/blog"
+                      to={localizedPath('/blog')}
                       onClick={() => setIsOpen(false)}
                       className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
                     >
@@ -551,7 +553,7 @@ const Navbar: React.FC = () => {
 
                   {/* CTA Button */}
                   <a
-                    href="/contact"
+                    href={localizedPath('/contact')}
                     onClick={(e) => handleNavigation(e, 'contact', '/contact')}
                     className="w-full flex items-center justify-center gap-2 bg-[#00AEEF] hover:bg-[#0284c7] text-white px-5 py-3 rounded-xl font-bold text-xs shadow-xs transition-all"
                   >
@@ -577,7 +579,7 @@ const Navbar: React.FC = () => {
               }`}
             >
               <a
-                href="/"
+                href={localizedPath('/')}
                 onClick={(e) => handleNavigation(e, 'hero', '/')}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
                   isGlassBar
@@ -594,14 +596,14 @@ const Navbar: React.FC = () => {
               </a>
 
               <a
-                href="/services"
+                href={localizedPath('/services')}
                 onClick={(e) => handleNavigation(e, 'services', '/services')}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
                   isGlassBar
-                    ? (isLanding && activeSection === 'services') || location.pathname.startsWith('/service/')
+                    ? (isLanding && activeSection === 'services') || normalizedPath.startsWith('/service/')
                       ? 'text-white bg-white/20'
                       : 'text-white/75 hover:text-white'
-                    : (isLanding && activeSection === 'services') || location.pathname.startsWith('/service/')
+                    : (isLanding && activeSection === 'services') || normalizedPath.startsWith('/service/')
                       ? 'text-[#00AEEF] bg-sky-50'
                       : 'text-slate-500 hover:text-slate-900'
                 }`}
@@ -611,7 +613,7 @@ const Navbar: React.FC = () => {
               </a>
 
               <Link
-                to="/courses"
+                to={localizedPath('/courses')}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
                   isGlassBar
                     ? normalizedPath === '/courses' || normalizedPath === '/academy'
@@ -627,13 +629,13 @@ const Navbar: React.FC = () => {
               </Link>
 
               <Link
-                to="/blog"
+                to={localizedPath('/blog')}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
                   isGlassBar
-                    ? location.pathname.startsWith('/blog')
+                    ? normalizedPath.startsWith('/blog')
                       ? 'text-white bg-white/20'
                       : 'text-white/75 hover:text-white'
-                    : location.pathname.startsWith('/blog')
+                    : normalizedPath.startsWith('/blog')
                       ? 'text-[#00AEEF] bg-sky-50'
                       : 'text-slate-500 hover:text-slate-900'
                 }`}
@@ -643,7 +645,7 @@ const Navbar: React.FC = () => {
               </Link>
 
               <a
-                href="/contact"
+                href={localizedPath('/contact')}
                 onClick={(e) => handleNavigation(e, 'contact', '/contact')}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
                   isGlassBar

@@ -59,7 +59,7 @@ const COUNTRY_CODES = [
 ];
 
 export default function PharmacySalesCourse() {
-    const { language, dir } = useLanguage();
+    const { language, dir, localizedPath } = useLanguage();
     const isAr = language === 'ar';
     const isIt = language === 'it';
     const isEs = language === 'es';
@@ -867,7 +867,7 @@ export default function PharmacySalesCourse() {
                                             <span>{isAr ? 'ابدأ الكورس الآن' : 'Start Course Now'}</span>
                                         </button>
                                         <Link
-                                            to="/courses"
+                                            to={localizedPath('/courses')}
                                             className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white font-bold text-sm border border-white/30 backdrop-blur-md transition-all"
                                         >
                                             <span>{isAr ? 'استكشف جميع الكورسات' : 'Explore All Courses'}</span>

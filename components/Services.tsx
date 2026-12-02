@@ -7,7 +7,7 @@ import {
   GalleryHorizontal,
 } from 'lucide-react';
 import { getAllServices, Service } from '../constants/services';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage, localizePath, type Language } from '../LanguageContext';
 
 interface ServiceMetric {
   value: string;
@@ -407,7 +407,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
       } h-full`}
     >
       <Link
-        to={`/service/${service.slug}`}
+        to={localizePath(`/service/${service.slug}`, (language as Language) || 'en')}
         className="gpu-card group flex flex-col justify-between h-full bg-white rounded-[30px] p-2.5 border border-slate-200/60 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.08),0_4px_14px_-2px_rgba(15,23,42,0.04)] hover:-translate-y-1 hover:shadow-[0_28px_60px_-14px_rgba(15,23,42,0.13)] transition-[transform,box-shadow,border-color] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
       >
         {/* Top Inset Media Panel */}

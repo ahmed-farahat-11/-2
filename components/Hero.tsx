@@ -159,7 +159,7 @@ interface ExpandingPortal {
 }
 
 const Hero: React.FC = () => {
-  const { dir, language } = useLanguage();
+  const { dir, language, localizedPath } = useLanguage();
   const isRtl = dir === 'rtl';
   const services = useMemo<HeroSlideItem[]>(() => {
     const allServiceItems: HeroSlideItem[] = getAllServices().map((s) => ({
@@ -643,7 +643,7 @@ const Hero: React.FC = () => {
                   className="mt-6 sm:mt-7 flex items-center gap-3"
                 >
                   <Link
-                    to="/contact"
+                    to={localizedPath('/contact')}
                     aria-label={contactAriaLabel}
                     title={contactAriaLabel}
                     className="w-10 h-10 rounded-full bg-[#00AEEF] hover:bg-[#0284c7] text-white flex items-center justify-center shadow-[0_8px_24px_-4px_rgba(0,174,239,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 shrink-0 cursor-pointer"
@@ -652,7 +652,7 @@ const Hero: React.FC = () => {
                   </Link>
 
                   <Link
-                    to={activeService.to}
+                    to={localizedPath(activeService.to)}
                     className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white/[0.08] hover:bg-white text-white hover:text-slate-950 border border-white/45 hover:border-white backdrop-blur-md text-[11px] font-bold tracking-[0.16em] uppercase transition-all duration-300 active:scale-[0.98]"
                   >
                     <span>{exploreLabel}</span>
