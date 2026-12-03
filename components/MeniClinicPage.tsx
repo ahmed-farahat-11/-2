@@ -479,16 +479,6 @@ export default function MeniClinicPage() {
               </a>
 
               <a
-                href="https://meniclinic.medestra.me"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-white border border-emerald-300/45 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
-              >
-                <MonitorPlay className="w-4 h-4 text-emerald-300" />
-                <span>{isArabic ? 'فتح نظام Meni Clinic مباشرة' : 'Launch Meni Clinic Live'}</span>
-              </a>
-
-              <a
                 href="#meniclinic-modules"
                 onClick={(e) => {
                   e.preventDefault();
@@ -660,26 +650,14 @@ export default function MeniClinicPage() {
       ===================================================================== */}
       <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-200/70 bg-white">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00AEEF] mb-2">
-                <Activity size={13} />
-                <span>{isArabic ? 'رحلة المريض داخل العيادة' : 'LIVE PATIENT JOURNEY'}</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                {isArabic ? 'من الحجز وحتى التقرير المالي في 4 خطوات مترابطة' : 'From Booking to Executive Analytics in 4 Connected Steps'}
-              </h2>
+          <div className="max-w-2xl mb-10">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00AEEF] mb-2">
+              <Activity size={13} />
+              <span>{isArabic ? 'رحلة المريض داخل العيادة' : 'LIVE PATIENT JOURNEY'}</span>
             </div>
-
-            <a
-              href="https://meniclinic.medestra.me"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold self-start md:self-auto transition-all"
-            >
-              <MonitorPlay size={14} className="text-[#00AEEF]" />
-              <span>{isArabic ? 'جرّب النظام لايف الآن' : 'Open Live System'}</span>
-            </a>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              {isArabic ? 'من الحجز وحتى التقرير المالي في 4 خطوات مترابطة' : 'From Booking to Executive Analytics in 4 Connected Steps'}
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -818,16 +796,6 @@ export default function MeniClinicPage() {
             >
               <MessageCircle size={16} className="text-[#00AEEF]" />
               <span>{isArabic ? 'احجز تجربة حية عبر واتساب' : 'Book Live Demo on WhatsApp'}</span>
-            </a>
-
-            <a
-              href="https://meniclinic.medestra.me"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/25 text-xs sm:text-sm font-bold transition-all"
-            >
-              <MonitorPlay size={15} className="text-emerald-300" />
-              <span>{isArabic ? 'فتح Meni Clinic' : 'Open Meni Clinic'}</span>
             </a>
 
             <a
