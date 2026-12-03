@@ -122,6 +122,16 @@ const SERVICE_HERO_MEDIA: Record<string, ServiceHeroMeta> = {
     shortTitle_en: 'MePOS System',
     shortTitle_ar: 'نظام ميبوس',
   },
+  meniclinic: {
+    image: '/photos/meniclinic%20background.webp',
+    cardObjectPosition: '50% 35%',
+    eyebrow_en: 'CLINIC & POLY CLINIC CRM',
+    eyebrow_ar: 'نظام CRM وإدارة العيادات والمراكز الطبية',
+    eyebrow_es: 'CRM PARA CLÍNICAS Y POLICLÍNICAS',
+    eyebrow_it: 'CRM PER CLINICHE E POLIAMBULATORI',
+    shortTitle_en: 'Meni Clinic CRM',
+    shortTitle_ar: 'نظام ميني كلينك',
+  },
 };
 
 const PRODUCT_HERO_ITEMS: HeroSlideItem[] = [
@@ -141,6 +151,23 @@ const PRODUCT_HERO_ITEMS: HeroSlideItem[] = [
       'Sistema ERP y POS completo para farmacias y cadenas que integra ventas rápidas, inventario por lote y caducidad, contabilidad, RR. HH. y CRM.',
     shortDesc_it:
       'Sistema ERP e POS completo per farmacie e catene che unisce vendite rapide, magazzino per lotti e scadenze, contabilità, HR e CRM.',
+  },
+  {
+    id: 'meniclinic',
+    to: '/meni-clinic',
+    isProduct: true,
+    title_en: 'Meni Clinic CRM',
+    title_ar: 'نظام ميني كلينك (Meni Clinic)',
+    title_es: 'Meni Clinic CRM',
+    title_it: 'Meni Clinic CRM',
+    shortDesc_en:
+      'Specialized medical CRM built exclusively for Clinics & Poly Clinics — uniting smart bookings, patient EMR, live waiting lounge simulation, finances, and analytics.',
+    shortDesc_ar:
+      'نظام CRM وإدارة ذكية مخصص حصرياً للعيادات والمراكز الطبية (Poly Clinics) — يجمع الحجوزات، التاريخ المرضي، المحاكاة الحية لصالة الانتظار، الحسابات، والتقارير الإحصائية.',
+    shortDesc_es:
+      'CRM médico especializado exclusivamente para clínicas y policlínicas: reservas inteligentes, historial clínico, simulación en vivo de sala de espera y finanzas.',
+    shortDesc_it:
+      'CRM medico progettato esclusivamente per cliniche e poliambulatori: prenotazioni, cartella clinica EMR, simulazione sala d’attesa in tempo reale e finanza.',
   },
 ];
 

@@ -445,24 +445,6 @@ const ProductsPage: React.FC = () => {
 
       <Navbar />
 
-      {/* Top Product Switcher Pill Bar (MePOS / Meni Clinic) */}
-      <div className="fixed top-[72px] md:top-[82px] inset-x-0 px-4 sm:px-6 lg:px-8 z-30 pointer-events-none">
-        <div className="max-w-md mx-auto flex items-center justify-center p-1.5 rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-md pointer-events-auto">
-          <RouterLink
-            to="/products"
-            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00AEEF] text-white shadow-xs transition-all"
-          >
-            {isArabic ? 'نظام الصيدليات MePOS' : 'MePOS (Pharmacies)'}
-          </RouterLink>
-          <RouterLink
-            to="/meni-clinic"
-            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:text-[#00AEEF] transition-all"
-          >
-            {isArabic ? 'نظام العيادات Meni Clinic' : 'Meni Clinic (CRM)'}
-          </RouterLink>
-        </div>
-      </div>
-
       {/* =====================================================================
           1. FULL-SCREEN 100svh CINEMATIC HERO (EXACT HOME DNA)
       ===================================================================== */}
@@ -628,6 +610,22 @@ const ProductsPage: React.FC = () => {
                   {isArabic ? 'أونلاين وأوفلاين' : '& Offline Mode'}
                 </div>
               </div>
+            </div>
+
+            {/* Frosted Product Switcher (MePOS / Meni Clinic) */}
+            <div className="inline-flex items-center p-1 rounded-full bg-white/[0.10] backdrop-blur-md border border-white/20 self-start sm:self-end">
+              <RouterLink
+                to="/products"
+                className="px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-950 shadow-xs transition-all"
+              >
+                {isArabic ? 'MePOS · الصيدليات' : 'MePOS · Pharmacies'}
+              </RouterLink>
+              <RouterLink
+                to="/meni-clinic"
+                className="px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold text-white/85 hover:text-white transition-all"
+              >
+                {isArabic ? 'Meni Clinic · العيادات' : 'Meni Clinic · Clinics'}
+              </RouterLink>
             </div>
           </div>
         </div>
