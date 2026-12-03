@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -443,6 +444,24 @@ const ProductsPage: React.FC = () => {
       </Helmet>
 
       <Navbar />
+
+      {/* Top Product Switcher Pill Bar (MePOS / Meni Clinic) */}
+      <div className="fixed top-[72px] md:top-[82px] inset-x-0 px-4 sm:px-6 lg:px-8 z-30 pointer-events-none">
+        <div className="max-w-md mx-auto flex items-center justify-center p-1.5 rounded-2xl bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-md pointer-events-auto">
+          <RouterLink
+            to="/products"
+            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-[#00AEEF] text-white shadow-xs transition-all"
+          >
+            {isArabic ? 'نظام الصيدليات MePOS' : 'MePOS (Pharmacies)'}
+          </RouterLink>
+          <RouterLink
+            to="/meni-clinic"
+            className="flex-1 text-center py-2 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:text-[#00AEEF] transition-all"
+          >
+            {isArabic ? 'نظام العيادات Meni Clinic' : 'Meni Clinic (CRM)'}
+          </RouterLink>
+        </div>
+      </div>
 
       {/* =====================================================================
           1. FULL-SCREEN 100svh CINEMATIC HERO (EXACT HOME DNA)

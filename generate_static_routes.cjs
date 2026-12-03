@@ -133,6 +133,17 @@ const pageMeta = {
     image: '/photos/mepos-hero.webp',
     canonicalOverride: 'https://medestra.me/products/'
   },
+  'meni-clinic': {
+    title: 'Meni Clinic CRM | Smart Management System for Medical Clinics & Poly Clinics — Medestra',
+    description: 'Meni Clinic by Medestra — Specialized CRM & clinic management system exclusively for Medical Clinics and Poly Clinics across Egypt, Saudi Arabia (KSA), and Italy. Manage bookings, patient EMR, live waiting lounge simulation, finances, and analytics.',
+    image: '/photos/meniclinic background.webp'
+  },
+  'products/meni-clinic': {
+    title: 'Meni Clinic CRM | Smart Management System for Medical Clinics & Poly Clinics — Medestra',
+    description: 'Meni Clinic by Medestra — Specialized CRM & clinic management system exclusively for Medical Clinics and Poly Clinics across Egypt, Saudi Arabia (KSA), and Italy. Manage bookings, patient EMR, live waiting lounge simulation, finances, and analytics.',
+    image: '/photos/meniclinic background.webp',
+    canonicalOverride: 'https://medestra.me/meni-clinic/'
+  },
   'blog': {
     title: 'Medestra Medical Marketing Blog | مدونة ميديسترا للتسويق الطبي والذكاء الاصطناعي',
     description: 'مقالات وأدلة متخصصة في التسويق الطبي، السيو للعيادات، الذكاء الفائق في الرعاية الصحية، واستراتيجيات نمو المنشآت الطبية في مصر والسعودية وإيطاليا.',

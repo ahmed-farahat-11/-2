@@ -267,18 +267,52 @@ const Navbar: React.FC = () => {
                   {t.nav.specialtyBooks}
                 </Link>
 
-                <Link
-                  to={localizedPath('/products')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                    isHeroTransparent
-                      ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
-                      : normalizedPath.startsWith('/products')
-                        ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                  }`}
-                >
-                  {t.nav.products}
-                </Link>
+                <div className="relative group">
+                  <Link
+                    to={localizedPath('/products')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 ${
+                      isHeroTransparent
+                        ? 'text-white/80 hover:text-white uppercase tracking-[0.08em] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]'
+                        : normalizedPath.startsWith('/products') || normalizedPath === '/meni-clinic'
+                          ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/80'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    }`}
+                  >
+                    <span>{t.nav.products}</span>
+                    <ChevronDown size={12} className="transition-transform duration-200 group-hover:rotate-180" />
+                  </Link>
+
+                  <div className="absolute right-0 top-full pt-1.5 w-52 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                    <div className="bg-white rounded-xl shadow-lg border border-slate-200/90 p-1.5 flex flex-col gap-1">
+                      <Link
+                        to={localizedPath('/products')}
+                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-between ${
+                          normalizedPath === '/products' || normalizedPath === '/products/mepos'
+                            ? 'bg-sky-50 text-[#0284c7]'
+                            : 'text-slate-700 hover:bg-slate-50 hover:text-[#00AEEF]'
+                        }`}
+                      >
+                        <span>MePOS</span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          {language === 'ar' ? 'للصيدليات' : 'Pharmacy POS'}
+                        </span>
+                      </Link>
+                      <Link
+                        to={localizedPath('/meni-clinic')}
+                        className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-between ${
+                          normalizedPath === '/meni-clinic' || normalizedPath === '/products/meni-clinic'
+                            ? 'bg-sky-50 text-[#0284c7]'
+                            : 'text-slate-700 hover:bg-slate-50 hover:text-[#00AEEF]'
+                        }`}
+                      >
+                        <span>Meni Clinic</span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          {language === 'ar' ? 'للعيادات CRM' : 'Clinic CRM'}
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
 
                 <Link
                   to={localizedPath('/blog')}
@@ -534,6 +568,20 @@ const Navbar: React.FC = () => {
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-slate-800">MePOS</span>
                         <span className="text-[10px] text-slate-500">{language === 'ar' ? 'نظام الصيدليات' : 'Pharmacy POS'}</span>
+                      </div>
+                    </Link>
+
+                    <Link
+                      to={localizedPath('/meni-clinic')}
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-sky-100/80 text-[#0284c7] flex items-center justify-center shrink-0">
+                        <Layers size={16} />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-slate-800">Meni Clinic</span>
+                        <span className="text-[10px] text-slate-500">{language === 'ar' ? 'نظام العيادات CRM' : 'Clinic CRM'}</span>
                       </div>
                     </Link>
 

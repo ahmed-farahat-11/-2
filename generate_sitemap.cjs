@@ -40,6 +40,7 @@ const pages = [
   '/verify-certificate',
   '/policies',
   '/products',
+  '/meni-clinic',
   '/blog',
   '/meta-ads-master',
   '/meta-ads-manager',

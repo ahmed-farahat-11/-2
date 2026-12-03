@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, type ComponentType } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Link, Navigate } from 'react-router-dom';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
 import { LanguageProvider, stripLanguagePrefix, useLanguage } from './LanguageContext';
 import { AudioProvider } from './AudioContext';
@@ -119,6 +119,7 @@ const PharmacySalesCourse = lazyWithRetry(() => import('./components/PharmacySal
 const PoliciesPage = lazyWithRetry(() => import('./components/PoliciesPage'));
 const CheckoutPage = lazyWithRetry(() => import('./components/Checkout'));
 const ProductsPage = lazyWithRetry(() => import('./components/ProductsPage'));
+const MeniClinicPage = lazyWithRetry(() => import('./components/MeniClinicPage'));
 const BlogLandingPage = lazyWithRetry(() => import('./components/blog/BlogLandingPage'));
 const BlogPostPage = lazyWithRetry(() => import('./components/blog/BlogPostPage'));
 const AdminCertificateGenerator = lazyWithRetry(() => import('./components/AdminCertificateGenerator'));
@@ -183,6 +184,10 @@ const renderLocalizedRoutes = (prefix: string) => (
     <Route path={prefix || '/'} element={<LandingPage />} />
     <Route path={`${prefix}/bobo`} element={<BoboLanding />} />
     <Route path={`${prefix}/service/bobo-super-intelligence`} element={<BoboLanding />} />
+    <Route
+      path={`${prefix}/service/content-marketing`}
+      element={<Navigate to={`${prefix}/service/medical-content`} replace />}
+    />
     <Route path={`${prefix}/service/:slug`} element={<ServiceLanding />} />
     <Route path={`${prefix}/sector/:slug`} element={<SectorLanding />} />
     <Route path={`${prefix}/about`} element={<AboutUsPage />} />
@@ -201,6 +206,8 @@ const renderLocalizedRoutes = (prefix: string) => (
     <Route path={`${prefix}/checkout`} element={<CheckoutPage />} />
     <Route path={`${prefix}/products`} element={<ProductsPage />} />
     <Route path={`${prefix}/products/mepos`} element={<ProductsPage />} />
+    <Route path={`${prefix}/meni-clinic`} element={<MeniClinicPage />} />
+    <Route path={`${prefix}/products/meni-clinic`} element={<MeniClinicPage />} />
     <Route path={`${prefix}/blog`} element={<BlogLandingPage />} />
     <Route path={`${prefix}/blog/:slug`} element={<BlogPostPage />} />
   </>
