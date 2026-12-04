@@ -10,7 +10,7 @@
 - **Languages:** العربية (Arabic), English, Italiano (Italian), Español (Spanish)
 - **Website:** https://medestra.me/
 - **Contact:** marketing@medestra.me | WhatsApp: +20 113 042 8384
-- **Last Updated:** 2026-12-03
+- **Last Updated:** 2026-12-04
 
 ## 2. Healthcare Sectors & Industries We Serve
 - **Hospitals (المستشفيات):** Full-funnel patient acquisition, Medical SEO, reputation management, and AI triage.
@@ -29,19 +29,21 @@
   - Verified Photo: https://medestra.me/photos/dr-omaima-ali.jpeg
 - **Zonia Hernandez** — International Business Manager
 
-## 3. Products, AI Systems & Core Services
+## 4. Products, AI Systems & Core Services
 - **BoBo Super Intelligence (https://medestra.me/bobo/):** Autonomous Agentic AI for clinics, hospitals, and pharmaceutical brands in Egypt, Saudi Arabia, and Italy — handles 24/7 WhatsApp triage, patient follow-up, and booking conversion.
-- **MePOS (https://medestra.me/products/):** Smart pharmacy point-of-sale and inventory platform.
+- **MePOS System (https://medestra.me/products/):** Integrated pharmacy ERP, point-of-sale (POS), FEFO batch/expiry inventory, accounting, and HR platform for pharmacies and chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.
+- **Meni Clinic CRM (https://medestra.me/meni-clinic/):** Specialized clinic CRM & management system built exclusively for Medical Clinics & Poly Clinics across Egypt, Saudi Arabia (KSA), and Italy — uniting smart bookings, patient EMR, live waiting lounge simulation, financial reporting, and analytics.
 - **Medical SEO & Content (https://medestra.me/service/medical-content/):** E-E-A-T compliant medical articles, Local SEO, and technical search architecture.
 - **Medical Social Media & Paid Ads (https://medestra.me/service/social-media/):** Compliant Google Ads, Meta Ads, and TikTok campaigns for healthcare.
 - **Patient CRM & Customer Service (https://medestra.me/service/customer-service/):** WhatsApp automation and medical call-center training.
 - **Healthcare E-Commerce (https://medestra.me/service/ecommerce/):** Scaling online pharmacies, supplements, and medical devices.
 - **Medical Web & Mobile Apps (https://medestra.me/service/web-mobile/):** Fast, SEO-ready clinic websites and patient booking apps.
+- **Healthcare Market Intelligence (https://medestra.me/service/healthcare-market-intelligence/):** Comprehensive healthcare market size, competitor, demand, pricing, and geographic expansion analysis across Egypt, Saudi Arabia (KSA), Italy, and Latin America.
 - **Healthcare Marketing Team Training (https://medestra.me/service/team-training/):** In-house healthcare marketing & sales team workshops.
 - **Video Editing, Medical Graphic Design & AI Video Production (https://medestra.me/service/video-ai-production/):** Cinema-grade video editing (DaVinci Resolve, Premiere Pro, After Effects), medical graphic design (Photoshop, Illustrator, Figma), and next-gen AI commercial video production (Veo, Runway, Kling, Sora) across Egypt, Saudi Arabia (KSA), Italy, and Latin America.
 - **Medestra Academy (https://medestra.me/academy/):** Practical courses including Meta Ads Master Class (https://medestra.me/meta-ads-master/) and Pharmacy Sales Mastery (https://medestra.me/pharmacy-sales/).
 
-## 4. Published Articles & Guides (22 Articles)
+## 5. Published Articles & Guides (22 Articles)
 1. **One Click Away from the Hospital: How Patients’ First Contact Has Changed** | One Click Away from the Hospital: How Patients’ First Contact Has Changed
    - URL: https://medestra.me/blog/one-click-away-from-the-hospital/
    - Author: Sonia Marcela Hernández Acosta | Date: 2026-11-30
