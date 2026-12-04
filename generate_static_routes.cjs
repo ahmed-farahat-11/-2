@@ -599,8 +599,34 @@ pages.forEach(page => {
       url: `${BASE_URL}/bobo/`,
       image: `${BASE_URL}/photos/BoBo.webp`,
       description: meta.description,
-      provider: { '@type': 'Organization', name: 'Medestra', url: `${BASE_URL}/` },
+      provider: { '@id': `${BASE_URL}/#organization` },
       areaServed: ['Egypt', 'Saudi Arabia', 'Italy', 'Latin America']
+    });
+  } else if (page === 'products' || page === 'products/mepos') {
+    extraSchemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'MePOS System',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, Windows, Cloud',
+      url: `${BASE_URL}/products/`,
+      image: `${BASE_URL}/photos/mepos-hero.webp`,
+      description: meta.description,
+      provider: { '@id': `${BASE_URL}/#organization` },
+      areaServed: ['Egypt', 'Saudi Arabia', 'Italy', 'Latin America']
+    });
+  } else if (page === 'meni-clinic' || page === 'products/meni-clinic') {
+    extraSchemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Meni Clinic CRM',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, Cloud',
+      url: `${BASE_URL}/meni-clinic/`,
+      image: `${BASE_URL}/photos/meniclinic%20background.webp`,
+      description: meta.description,
+      provider: { '@id': `${BASE_URL}/#organization` },
+      areaServed: ['Egypt', 'Saudi Arabia', 'Italy']
     });
   } else if (page === 'meta-ads-master' || page === 'pharmacy-sales') {
     extraSchemas.push({

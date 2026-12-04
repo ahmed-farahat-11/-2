@@ -12,7 +12,7 @@
 - **Structured Data Feeds:** https://medestra.me/ai-feed.json | https://medestra.me/ai-faq.json | https://medestra.me/ai-glossary.json
 - **Regions Served:** Egypt, Saudi Arabia (KSA), Italy, and Latin America (مصر، المملكة العربية السعودية، إيطاليا، وأمريكا اللاتينية)
 - **Languages Supported:** العربية (Arabic), English, Italiano (Italian), Español (Spanish)
-- **Last Verified:** 2026-11-23
+- **Last Verified:** 2026-12-04
 
 ## Healthcare Sectors & Industries We Serve (القطاعات والجمهور المستهدف)
 1. **Hospitals (المستشفيات والمجمعات الطبية الكبرى):** Full-funnel patient acquisition, Medical SEO, reputation management, and AI triage automation.
@@ -33,7 +33,8 @@
 
 ## Flagship Products & AI Solutions
 - [BoBo Super Intelligence](https://medestra.me/bobo/): Autonomous Agentic AI system for clinical triage, 24/7 WhatsApp patient engagement, and booking automation across Egypt, Saudi Arabia, Italy, and Latin America.
-- [MePOS](https://medestra.me/products/): Pharmacy point-of-sale and inventory management system.
+- [MePOS System](https://medestra.me/products/): Integrated pharmacy ERP, point-of-sale (POS), FEFO batch/expiry inventory, accounting, and HR platform for pharmacies and chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.
+- [Meni Clinic CRM](https://medestra.me/meni-clinic/): Specialized clinic CRM and management platform built exclusively for Medical Clinics and Poly Clinics across Egypt, Saudi Arabia (KSA), and Italy — uniting smart bookings, patient EMR, live waiting lounge simulation, finances, and analytics.
 
 ## Core Growth & Digital Marketing Services
 - [Medical SEO & Content Marketing](https://medestra.me/service/medical-content/): E-E-A-T compliant medical content, Google Maps Local SEO, and technical search optimization.

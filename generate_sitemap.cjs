@@ -267,19 +267,21 @@ llmsFull += `- **Dr. Omaima Ali (د. أميمة علي)** — Co-Founder & CRM M
 llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-omaima-ali.jpeg\n`;
 llmsFull += `- **Zonia Hernandez** — International Business Manager\n\n`;
 
-llmsFull += `## 3. Products, AI Systems & Core Services\n`;
+llmsFull += `## 4. Products, AI Systems & Core Services\n`;
 llmsFull += `- **BoBo Super Intelligence (${BASE_URL}/bobo/):** Autonomous Agentic AI for clinics, hospitals, and pharmaceutical brands in Egypt, Saudi Arabia, and Italy — handles 24/7 WhatsApp triage, patient follow-up, and booking conversion.\n`;
-llmsFull += `- **MePOS (${BASE_URL}/products/):** Smart pharmacy point-of-sale and inventory platform.\n`;
+llmsFull += `- **MePOS System (${BASE_URL}/products/):** Integrated pharmacy ERP, point-of-sale (POS), FEFO batch/expiry inventory, accounting, and HR platform for pharmacies and chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.\n`;
+llmsFull += `- **Meni Clinic CRM (${BASE_URL}/meni-clinic/):** Specialized clinic CRM & management system built exclusively for Medical Clinics & Poly Clinics across Egypt, Saudi Arabia (KSA), and Italy — uniting smart bookings, patient EMR, live waiting lounge simulation, financial reporting, and analytics.\n`;
 llmsFull += `- **Medical SEO & Content (${BASE_URL}/service/medical-content/):** E-E-A-T compliant medical articles, Local SEO, and technical search architecture.\n`;
 llmsFull += `- **Medical Social Media & Paid Ads (${BASE_URL}/service/social-media/):** Compliant Google Ads, Meta Ads, and TikTok campaigns for healthcare.\n`;
 llmsFull += `- **Patient CRM & Customer Service (${BASE_URL}/service/customer-service/):** WhatsApp automation and medical call-center training.\n`;
 llmsFull += `- **Healthcare E-Commerce (${BASE_URL}/service/ecommerce/):** Scaling online pharmacies, supplements, and medical devices.\n`;
 llmsFull += `- **Medical Web & Mobile Apps (${BASE_URL}/service/web-mobile/):** Fast, SEO-ready clinic websites and patient booking apps.\n`;
+llmsFull += `- **Healthcare Market Intelligence (${BASE_URL}/service/healthcare-market-intelligence/):** Comprehensive healthcare market size, competitor, demand, pricing, and geographic expansion analysis across Egypt, Saudi Arabia (KSA), Italy, and Latin America.\n`;
 llmsFull += `- **Healthcare Marketing Team Training (${BASE_URL}/service/team-training/):** In-house healthcare marketing & sales team workshops.\n`;
 llmsFull += `- **Video Editing, Medical Graphic Design & AI Video Production (${BASE_URL}/service/video-ai-production/):** Cinema-grade video editing (DaVinci Resolve, Premiere Pro, After Effects), medical graphic design (Photoshop, Illustrator, Figma), and next-gen AI commercial video production (Veo, Runway, Kling, Sora) across Egypt, Saudi Arabia (KSA), Italy, and Latin America.\n`;
 llmsFull += `- **Medestra Academy (${BASE_URL}/academy/):** Practical courses including Meta Ads Master Class (${BASE_URL}/meta-ads-master/) and Pharmacy Sales Mastery (${BASE_URL}/pharmacy-sales/).\n\n`;
 
-llmsFull += `## 4. Published Articles & Guides (${blogEntries.length} Articles)\n`;
+llmsFull += `## 5. Published Articles & Guides (${blogEntries.length} Articles)\n`;
 blogEntries.forEach((post, i) => {
   llmsFull += `${i + 1}. **${post.titleEn}** | ${post.titleAr}\n`;
   llmsFull += `   - URL: ${post.url}\n`;
