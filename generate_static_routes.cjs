@@ -154,6 +154,11 @@ const pageMeta = {
     description: 'Official YMYL Healthcare SEO Content & Publishing Playbook by Medestra for writing and publishing high-ranking medical articles across Egypt, Saudi Arabia (KSA), and Italy.',
     image: '/photos/SEO PLAY MEDESTRA.webp'
   },
+  'seo-playbook/score': {
+    title: 'Article Quality & Google Policy Evaluator | Medestra® SEO Playbook',
+    description: 'Evaluate Arabic and English healthcare articles against Google Search Central & YMYL publishing policies with realistic scoring and clear reasons for strengths and weaknesses.',
+    image: '/photos/SEO PLAY MEDESTRA.webp'
+  },
   'meta-ads-master': {
     title: 'Meta Ads Master Class for Healthcare | كورس إعلانات ميتا للقطاع الطبي - ميديسترا',
     description: 'تعلم احتراف إعلانات فيسبوك وإنستجرام للعيادات والمستشفيات والمنتجات الطبية دون حظر وبأعلى عائد على الاستثمار.',

@@ -61,6 +61,7 @@ export interface ArticleEvaluationReport {
   paragraphCount: number;
   keywordCount: number;
   keywordDensityPct: number;
+  lexicalDiversityPct: number;
   pillars: PillarBreakdown[];
   strengths: PolicyFinding[];
   weaknesses: PolicyFinding[];
@@ -73,7 +74,22 @@ const AUTHORITATIVE_CITATION_REGEX =
   /pubmed|ncbi\.nlm\.nih\.gov|who\.int|cdc\.gov|nih\.gov|nice\.org\.uk|nhs\.uk|cochrane|thelancet|nejm|jamanetwork|bmj|mayoclinic|fda\.gov|sfda|moh\.gov|\.gov\b|\.edu\b|who\b|cdc\b|nih\b|pubmed\b|منظمة الصحة العالمية|وزارة الصحة|دورية علمية|دراسة محكمة|ببميد/i;
 
 const HYPE_MEDICAL_CLAIM_REGEX =
-  /\b(100%\s*cure|guaranteed\s*cure|miracle\s*cure|instant\s*cure|no\s*side\s*effects\s*ever|100%\s*guaranteed|cure\s*permanently|magic\s*pill)\b|علاج\s*نهائي\s*مضمون|شفاء\s*تأم?\s*100%|مضمون\s*100%|بدون\s*أي\s*أعراض\s*جانبية|وصفة\s*سحرية|يشفي\s*تماماً/i;
+  /\b(100%\s*cure|guaranteed\s*cure|miracle\s*cure|instant\s*cure|no\s*side\s*effects\s*ever|100%\s*guaranteed|cure\s*permanently|magic\s*pill|secret\s*trick|you\s*won'?t\s*believe)\b|علاج\s*نهائي\s*مضمون|شفاء\s*تام?\s*100%|مضمون\s*100%|بدون\s*أي\s*أعراض\s*جانبية|وصفة\s*سحرية|يشفي\s*تماماً|سري\s*للغاية|صدمة\s*للمرضى/i;
+
+const CLINICAL_SUBSTANCE_REGEX =
+  /\b(symptoms|diagnosis|diagnostic|causes|risk\s*factors|complications|contraindications|side\s*effects|dosage|protocol|clinical|evidence|examination|screening|prevention|prognosis|recovery|inflammation|therapy|patient)\b|أعراض|تشخيص|أسباب|عوامل\s*الخطر|مضاعفات|موانع\s*الاستعمال|الأعراض\s*الجانبية|جرعة|بروتوكول|إكلينيكي|سريري|فحص|تحاليل|وقاية|تعافي|التهاب|علاج|مريض|مرضى/i;
+
+const MEDICAL_NUANCE_CAVEAT_REGEX =
+  /\b(consult\s*(a|your)\s*(doctor|physician|specialist|dentist|pharmacist)|medical\s*evaluation|vary\s*by\s*patient|side\s*effects|contraindicated|not\s*a\s*substitute|emergency\s*warning|seek\s*immediate)\b|استشارة\s*الطبيب|استشر\s*طبيبك|يختلف\s*من\s*مريض\s*لآخر|تقييم\s*الطبيب|الفحص\s*الطبي|موانع|آثار\s*جانبية|لا\s*يغني\s*عن\s*الكشف|مراجعة\s*الطوارئ|تحت\s*إشراف\s*طبي/i;
+
+const EVIDENCE_ASSERTION_REGEX =
+  /\b(\d{1,3}\s*%|studies\s*(show|prove|indicate)|clinical\s*trials|research\s*shows|according\s*to\s*studies|statistically)\b|\d{1,3}\s*%|أثبتت\s*الدراسات|تشير\s*الأبحاث|وفقاً\s*للدراسات|إحصائياً/i;
+
+const PROMOTIONAL_BIAS_REGEX =
+  /\b(book\s*now\s*with\s*\d+%|limited\s*time\s*offer|best\s*clinic\s*in\s*the\s*world|call\s*immediately|special\s*discount|unbeatable\s*price|act\s*now)\b|احجز\s*الآن\s*بخصم|عرض\s*لفترة\s*محدودة|الأفضل\s*على\s*الإطلاق|أرخص\s*سعر|اتصل\s*فوراً\s*للحجز|لا\s*تفوت\s*العرض/i;
+
+const GENERIC_FILLER_PHRASES_REGEX =
+  /\b(in\s*today'?s\s*fast-?paced\s*world|in\s*this\s*article\s*we\s*will\s*discuss|it\s*is\s*worth\s*mentioning|needless\s*to\s*say|as\s*we\s*all\s*know|delve\s*deep\s*into|without\s*a\s*doubt|everything\s*you\s*need\s*to\s*know\s*about)\b|في\s*عصرنا\s*الحالي|في\s*هذا\s*المقال\s*سوف\s*نتحدث|من\s*الجدير\s*بالذكر|لا\s*شك\s*أن|مما\s*لا\s*شك\s*فيه|في\s*نهاية\s*المطاف|كما\s*نعلم\s*جميعاً/gi;
 
 const GENERIC_ANCHOR_REGEX =
   /^(click here|here|read more|learn more|more|link|this page|website|view more|check this|source|اضغط هنا|هنا|اقرأ المزيد|المزيد|شاهد المزيد|هذا الرابط|الموقع|التفاصيل)$/i;
@@ -84,10 +100,18 @@ const COMMERCIAL_SIGNAL_REGEX =
 const INFORMATIONAL_SIGNAL_REGEX =
   /\b(how|what|why|symptoms|causes|treatment|guide|diagnosis|prevention|risk|signs|timeline|benefits)\b|كيف|ما هو|ما هي|أسباب|أعراض|علاج|دليل|تشخيص|وقاية|مضاعفات|علامات/i;
 
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'that', 'with', 'this', 'from', 'are', 'was', 'were', 'your', 'you',
+  'have', 'has', 'had', 'not', 'but', 'can', 'will', 'all', 'more', 'when', 'which', 'their',
+  'about', 'into', 'they', 'our', 'also', 'may', 'such', 'than', 'most', 'only',
+  'في', 'من', 'على', 'إلى', 'الى', 'عن', 'أن', 'ان', 'إن', 'التي', 'الذي', 'هذا', 'هذه',
+  'مع', 'أو', 'او', 'قد', 'لا', 'ما', 'هو', 'هي', 'كل', 'بين', 'بعد', 'قبل', 'حتى', 'كما',
+]);
+
 function normalizeText(str: string): string {
   return (str || '')
     .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670]/g, '') // strip Arabic diacritics
+    .replace(/[\u064B-\u065F\u0670]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
@@ -150,6 +174,93 @@ function parseInternalLinks(raw: string): InternalLinkEntry[] {
     });
 }
 
+interface ProseQualityMetrics {
+  lexicalDiversityPct: number;
+  repeatedTrigramCount: number;
+  fillerPhraseCount: number;
+  clinicalTermHits: number;
+  hasMedicalNuance: boolean;
+  hasUncitedEvidenceClaims: boolean;
+  hasPromotionalBias: boolean;
+  avgSentenceWords: number;
+  hasStructuredFormatting: boolean;
+  isGibberishOrPadded: boolean;
+}
+
+function analyzeProseQuality(
+  input: ArticleEvaluatorInput,
+  bodyWords: string[],
+  citationLines: string[]
+): ProseQualityMetrics {
+  const normalizedWords = bodyWords.map(normalizeText).filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  const uniqueContentWords = new Set(normalizedWords);
+  const lexicalDiversityPct =
+    normalizedWords.length > 0
+      ? Math.round((uniqueContentWords.size / normalizedWords.length) * 100)
+      : 0;
+
+  // Detect repeated 3-word phrases (padding / template loops)
+  const trigramCounts = new Map<string, number>();
+  for (let i = 0; i <= normalizedWords.length - 3; i++) {
+    const tri = `${normalizedWords[i]} ${normalizedWords[i + 1]} ${normalizedWords[i + 2]}`;
+    trigramCounts.set(tri, (trigramCounts.get(tri) || 0) + 1);
+  }
+  let repeatedTrigramCount = 0;
+  for (const count of trigramCounts.values()) {
+    if (count >= 3) repeatedTrigramCount++;
+  }
+
+  // Detect gibberish or single-char spam
+  const avgWordLen =
+    bodyWords.length > 0
+      ? bodyWords.reduce((sum, w) => sum + w.length, 0) / bodyWords.length
+      : 0;
+  const isGibberishOrPadded =
+    bodyWords.length >= 25 &&
+    (lexicalDiversityPct < 30 || repeatedTrigramCount >= 3 || avgWordLen < 2.6);
+
+  const fillerMatches = input.body.match(GENERIC_FILLER_PHRASES_REGEX) || [];
+  const clinicalMatches = input.body.match(
+    new RegExp(CLINICAL_SUBSTANCE_REGEX.source, 'gi')
+  ) || [];
+  const clinicalTermHits = new Set(clinicalMatches.map(normalizeText)).size;
+  const hasMedicalNuance = MEDICAL_NUANCE_CAVEAT_REGEX.test(input.body);
+
+  const hasEvidenceClaims = EVIDENCE_ASSERTION_REGEX.test(input.body);
+  const authoritativeCitationsCount = citationLines.filter((c) =>
+    AUTHORITATIVE_CITATION_REGEX.test(c)
+  ).length;
+  const hasUncitedEvidenceClaims =
+    hasEvidenceClaims && (citationLines.length === 0 || authoritativeCitationsCount === 0);
+
+  const hasPromotionalBias =
+    input.intent === 'informational' && PROMOTIONAL_BIAS_REGEX.test(input.body);
+
+  const sentenceChunks = (input.body || '')
+    .split(/[.!؟?\n]+/)
+    .map((s) => splitWords(s).length)
+    .filter((len) => len >= 2);
+  const avgSentenceWords =
+    sentenceChunks.length > 0
+      ? Math.round(sentenceChunks.reduce((a, b) => a + b, 0) / sentenceChunks.length)
+      : 0;
+
+  const hasStructuredFormatting = /(^|\n)\s*([-*•]|\d+[.)])\s+\S+/m.test(input.body);
+
+  return {
+    lexicalDiversityPct,
+    repeatedTrigramCount,
+    fillerPhraseCount: fillerMatches.length,
+    clinicalTermHits,
+    hasMedicalNuance,
+    hasUncitedEvidenceClaims,
+    hasPromotionalBias,
+    avgSentenceWords,
+    hasStructuredFormatting,
+    isGibberishOrPadded,
+  };
+}
+
 export function evaluateArticleAgainstGooglePolicies(
   input: ArticleEvaluatorInput
 ): ArticleEvaluationReport {
@@ -193,59 +304,83 @@ export function evaluateArticleAgainstGooglePolicies(
       ? Math.round(((kwCountInBody * kwWordsLen) / wordCount) * 1000) / 10
       : 0;
 
+  const prose = analyzeProseQuality(input, bodyWords, citationLines);
+
   // ===========================================================================
-  // PILLAR 1: PEOPLE-FIRST & MEDICAL E-E-A-T (25 pts max)
+  // PILLAR 1: PEOPLE-FIRST SUBSTANCE & MEDICAL E-E-A-T (25 pts max)
   // ===========================================================================
   let eeatScore = 0;
 
-  // 1A. Word count & clinical depth (max 7 pts)
-  if (wordCount >= 750) {
-    eeatScore += 7;
+  // 1A. Clinical substance & safety nuance (NOT mere word count!) — max 8 pts
+  if (wordCount < 150) {
+    weaknesses.push({
+      id: 'eeat-depth',
+      type: 'weakness',
+      category: 'eeat',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: 'Insufficient article substance to satisfy patient query',
+      headline_ar: 'النص غير مكتمل ولا يكفي للإجابة الطبية المتكاملة (YMYL)',
+      reason_en: `Only ${wordCount} words provided. A healthcare guide needs enough clinical explanation, context, and patient nuance to stand as a reliable resource.`,
+      reason_ar: `تم إدخال ${wordCount} كلمة فقط؛ المحتوى الطبي يحتاج شرحاً سريرياً وسياقاً واضحاً يكفي للإجابة الآمنة على سؤال المريض.`,
+      metric: `${wordCount} words`,
+      guidelineRef: 'Google Helpful Content Guidelines',
+    });
+  } else if (prose.isGibberishOrPadded) {
+    weaknesses.push({
+      id: 'eeat-depth',
+      type: 'weakness',
+      category: 'eeat',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: 'Word padding or low-diversity repetitive phrasing detected',
+      headline_ar: 'رصد حشو ألفاظ أو تكرار مخل يقلل من جودة المكتوب رغم طول النص',
+      reason_en: `Lexical diversity is only ${prose.lexicalDiversityPct}% with repeated multi-word loops (${prose.repeatedTrigramCount} repeated patterns). Google evaluates genuine substance and originality, not raw word count.`,
+      reason_ar: `التنوع اللغوي ${prose.lexicalDiversityPct}% فقط مع تكرار عبارات متعددة (${prose.repeatedTrigramCount} أنماط متكررة)؛ جوجل يقيّم قيمة المعلومة وليس عدد الكلمات.`,
+      metric: `${prose.lexicalDiversityPct}% diversity`,
+      guidelineRef: 'Google Helpful Content & Spam Policies',
+    });
+  } else if (prose.clinicalTermHits >= 3 && prose.hasMedicalNuance) {
+    eeatScore += 8;
     strengths.push({
       id: 'eeat-depth',
       type: 'strength',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
-      headline_en: 'Substantial clinical depth for YMYL topic coverage',
-      headline_ar: 'عمق معرفي كافٍ لتغطية موضوع طبي (YMYL)',
-      reason_en: `The article reaches ${wordCount} words across structured paragraphs, giving room for context, medical nuance, and patient questions rather than superficial summarizing.`,
-      reason_ar: `المقال يحتوي على ${wordCount} كلمة، وهو حجم مناسب يسمح بتغطية التفاصيل الطبية والإجابة الشاملة على تساؤلات المريض بدلاً من الاختصار السطحي.`,
-      metric: `${wordCount} words`,
-      guidelineRef: 'Google Helpful Content Guidelines',
-    });
-  } else if (wordCount >= 350) {
-    eeatScore += 4;
-    weaknesses.push({
-      id: 'eeat-depth',
-      type: 'weakness',
-      category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
-      headline_en: 'Moderate content depth may under-serve competitive YMYL queries',
-      headline_ar: 'عمق المحتوى متوسط وقد لا يكفي لمنافسة النتائج الطبية الأولى',
-      reason_en: `At ${wordCount} words, the draft covers basic points but carries limited depth compared to comprehensive healthcare resources favored under Google’s People-First standard.`,
-      reason_ar: `يبلغ طول النص ${wordCount} كلمة فقط، وهو طول متوسط قد يترك فجوات معرفية أمام الصفحات الطبية المتكاملة في موضوعات YMYL الحساسة.`,
-      metric: `${wordCount} words`,
-      guidelineRef: 'Google Helpful Content Guidelines',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: 'Rich clinical substance paired with balanced patient safety nuance',
+      headline_ar: 'جودة محتوى طبي عالية مع تحفظات وإرشادات سلامة متوازنة للمريض',
+      reason_en: `The text demonstrates ${prose.clinicalTermHits} distinct clinical concepts, ${prose.lexicalDiversityPct}% vocabulary richness, and explicit medical-consultation/safety caveats expected under YMYL standards.`,
+      reason_ar: `النص غني بـ ${prose.clinicalTermHits} مفاهيم سريرية متخصصة بتنوع لغوي ${prose.lexicalDiversityPct}% مع وجود تنبيهات السلامة ومراجعة الطبيب المطلوبة في سياسة YMYL.`,
+      metric: `${prose.clinicalTermHits} clinical concepts`,
+      guidelineRef: 'Google Helpful Content & YMYL Standard',
     });
   } else {
+    eeatScore += prose.clinicalTermHits >= 2 ? 4 : 2;
     weaknesses.push({
       id: 'eeat-depth',
       type: 'weakness',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
-      headline_en: 'Thin YMYL content depth',
-      headline_ar: 'المحتوى قصير وضعيف العمق الطبي (Thin Content)',
-      reason_en: `Only ${wordCount} words were detected in the article body. Google’s Quality Rater Guidelines treat thin healthcare pages as low-trust for YMYL queries.`,
-      reason_ar: `تم رصد ${wordCount} كلمة فقط في جسم المقال؛ وتصنّف إرشادات مقيمي الجودة في جوجل المقالات الطبية شديدة القصر كمحتوى منخفض الموثوقية.`,
-      metric: `${wordCount} words`,
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: !prose.hasMedicalNuance
+        ? 'Missing clinical safety nuance / physician consultation boundary'
+        : 'Limited clinical specificity in the body writing',
+      headline_ar: !prose.hasMedicalNuance
+        ? 'غياب التحفظ الطبي وتنبيهات السلامة أو حدود التشخيص الفردي'
+        : 'محتوى عام يفتقر للمصطلحات والتفاصيل السريرية المتخصصة',
+      reason_en: !prose.hasMedicalNuance
+        ? 'YMYL medical content is expected to clarify contraindications, individual clinical variation, or when the patient must consult a licensed specialist.'
+        : `Only ${prose.clinicalTermHits} clinical term(s) appeared across the prose, making the draft read more like general copy than specialist healthcare guidance.`,
+      reason_ar: !prose.hasMedicalNuance
+        ? 'سياسات YMYL الطبية تتوقع توضيح موانع الاستخدام أو اختلاف التشخيص بين المرضى ومتى يلزم الكشف الطبي المباشر.'
+        : `ظهر ${prose.clinicalTermHits} مصطلحات سريرية فقط في المتن، مما يجعل الصياغة أقرب لمحتوى عام أكثر منها إرشاداً طبياً متخصصاً.`,
+      metric: `${prose.clinicalTermHits} clinical terms`,
       guidelineRef: 'Google Quality Rater Guidelines (YMYL)',
     });
   }
 
-  // 1B. Verified author & clinical credentials (max 8 pts)
+  // 1B. Verified author & clinical credentials (max 7 pts)
   const hasAuthorName = input.authorName.trim().length >= 3;
   const isGenericAuthor = /^(admin|editor|team|medestra|staff|فريق التحرير|الادمن|ادمن)$/i.test(
     input.authorName.trim()
@@ -255,36 +390,36 @@ export function evaluateArticleAgainstGooglePolicies(
   );
 
   if (hasAuthorName && !isGenericAuthor && hasClinicalCredential) {
-    eeatScore += 8;
+    eeatScore += 7;
     strengths.push({
       id: 'eeat-author',
       type: 'strength',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
       headline_en: 'Verifiable human author with clinical qualification',
       headline_ar: 'توثيق واضح لكاتب بشري بمؤهل طبي أو مهني متخصص',
       reason_en:
-        'A named author accompanied by recognizable clinical or specialist credentials directly satisfies the Experience and Expertise signals required for healthcare YMYL pages.',
+        'A named author accompanied by recognizable clinical credentials directly satisfies Experience and Expertise signals for healthcare pages.',
       reason_ar:
-        'وجود اسم صريح للكاتب مقترناً بمؤهله الطبي أو التخصصي يحقق إشارات الخبرة والموثوقية (E-E-A-T) الأساسية في المحتوى الصحي.',
+        'وجود اسم صريح للكاتب مقترناً بمؤهله الطبي يحقق إشارات الخبرة والموثوقية (E-E-A-T) الأساسية في المحتوى الصحي.',
       metric: 'Verified Byline',
       guidelineRef: 'Google E-E-A-T Authorship Standard',
     });
   } else if (hasAuthorName && !isGenericAuthor) {
-    eeatScore += 4;
+    eeatScore += 3;
     weaknesses.push({
       id: 'eeat-author',
       type: 'weakness',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
       headline_en: 'Author name present without recognizable clinical credentials',
       headline_ar: 'اسم الكاتب موجود لكن بدون صفة طبية أو مراجعة علمية موثقة',
       reason_en:
-        'Listing a name alone without medical qualifications or reviewer credentials leaves readers and Google unable to verify clinical authority on a YMYL topic.',
+        'Listing a name alone without medical qualifications leaves readers and Google unable to verify clinical authority on a YMYL topic.',
       reason_ar:
-        'ذكر اسم الكاتب فقط دون إثبات مؤهله الطبي أو جهة المراجعة السريرية يضعف تقييم الثقة والخبرة أمام القارئ ومحرك البحث.',
+        'ذكر اسم الكاتب فقط دون إثبات مؤهله الطبي أو جهة المراجعة يضعف تقييم الثقة والخبرة.',
       metric: 'Missing Credentials',
       guidelineRef: 'Google E-E-A-T Authorship Standard',
     });
@@ -293,80 +428,90 @@ export function evaluateArticleAgainstGooglePolicies(
       id: 'eeat-author',
       type: 'weakness',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
       headline_en: 'Anonymous or missing medical authorship',
       headline_ar: 'غياب اسم الكاتب الحقيقي أو استخدام اسم عام (Admin/Team)',
       reason_en:
-        'Google’s “Who, How, and Why” criteria strongly penalize anonymous or generic-team healthcare pages where no qualified individual takes responsibility for medical accuracy.',
+        'Google’s “Who, How, and Why” criteria penalize anonymous healthcare pages where no qualified person is accountable for medical accuracy.',
       reason_ar:
-        'تشدد سياسة جوجل (Who, How, Why) على ضرورة معرفة من كتب أو راجع المعلومة الطبية، وغياب الكاتب أو استخدام اسم عام يُعد نقطة ضعف واضحة في YMYL.',
+        'تشدد سياسة جوجل (Who, How, Why) على معرفة المسؤول عن المعلومة الطبية، وغيابه يعد ثغرة في مصداقية المقال.',
       metric: 'No Author Byline',
       guidelineRef: 'Google Search Central: Who, How, Why',
     });
   }
 
-  // 1C. Medical citations & freshness date (max 7 pts)
+  // 1C. Medical citations & Evidence Integrity (max 7 pts)
   const authoritativeCitationsCount = citationLines.filter((c) =>
     AUTHORITATIVE_CITATION_REGEX.test(c)
   ).length;
   const hasDate = input.lastUpdated.trim().length >= 4;
 
-  if (citationLines.length >= 2 && authoritativeCitationsCount >= 1 && hasDate) {
+  if (prose.hasUncitedEvidenceClaims) {
+    weaknesses.push({
+      id: 'eeat-citations',
+      type: 'weakness',
+      category: 'eeat',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: 'Body asserts statistics or "studies show" claims without authoritative citations',
+      headline_ar: 'النص يذكر نسباً إحصائية أو "أثبتت الدراسات" بدون إسناد لمصادر طبية رسمية',
+      reason_en:
+        'Mentioning percentages or claiming research consensus inside prose without citing peer-reviewed or official sources (PubMed, WHO, CDC) violates YMYL factual verification standards.',
+      reason_ar:
+        'ذِكر نسب مئوية أو الإشارة لدراسات داخل الكلام دون توثيقها بمصادر محكّمة (PubMed أو WHO أو وزارات الصحة) يضعف الموثوقية أمام جوجل.',
+      metric: `${citationLines.length} citation(s)`,
+      guidelineRef: 'Google Quality Rater Guidelines: Factual Consensus',
+    });
+  } else if (citationLines.length >= 2 && authoritativeCitationsCount >= 1 && hasDate) {
     eeatScore += 7;
     strengths.push({
       id: 'eeat-citations',
       type: 'strength',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
       headline_en: 'Clinical claims backed by authoritative sources and review date',
-      headline_ar: 'الادعاءات الطبية مدعومة بمصادر محكّمة وتاريخ مراجعة واضح',
-      reason_en: `Found ${citationLines.length} reference(s) including peer-reviewed or official medical bodies plus a visible update date, establishing strong Trustworthiness (the most critical E-E-A-T pillar).`,
-      reason_ar: `يوجد ${citationLines.length} مرجعاً من بينها مصادر طبية رسمية أو محكّمة مع تاريخ تحديث ظاهر، مما يرسخ عنصر الثقة (Trust) الأهم في تقييم جوجل.`,
+      headline_ar: 'الادعاءات الطبية مسندة بمصادر محكّمة وتاريخ مراجعة واضح',
+      reason_en: `Found ${citationLines.length} reference(s) including peer-reviewed or official medical bodies plus a visible update date.`,
+      reason_ar: `يوجد ${citationLines.length} مرجعاً من بينها مصادر طبية رسمية أو محكّمة مع تاريخ تحديث ظاهر.`,
       metric: `${citationLines.length} citations`,
       guidelineRef: 'Google Quality Rater Guidelines: Trust',
     });
   } else {
-    if (citationLines.length === 0) {
-      weaknesses.push({
-        id: 'eeat-citations',
-        type: 'weakness',
-        category: 'eeat',
-        pillarLabel_en: 'E-E-A-T & YMYL',
-        pillarLabel_ar: 'معايير E-E-A-T الطبية',
-        headline_en: 'Zero cited peer-reviewed or official healthcare references',
-        headline_ar: 'عدم وجود أي مصادر طبية محكّمة أو هيئات صحية رسمية',
-        reason_en:
-          'Clinical statements without verifiable citations (e.g., PubMed, WHO, CDC, or peer-reviewed journals) fail external consensus verification in Google’s YMYL evaluation.',
-        reason_ar:
-          'غياب المصادر الطبية الموثقة (مثل PubMed أو WHO أو الدوريات المحكّمة) يجعل التحقق من دقة المعلومات غير ممكن ويخفض موثوقية المقال.',
-        metric: '0 sources',
-        guidelineRef: 'Google Quality Rater Guidelines: Consensus',
-      });
-    } else {
-      eeatScore += 3;
-      weaknesses.push({
-        id: 'eeat-citations',
-        type: 'weakness',
-        category: 'eeat',
-        pillarLabel_en: 'E-E-A-T & YMYL',
-        pillarLabel_ar: 'معايير E-E-A-T الطبية',
-        headline_en: 'Partial citation or freshness signal',
-        headline_ar: 'نقص في حداثة التاريخ أو الاعتماد على مصادر رسمية كافية',
-        reason_en: !hasDate
-          ? 'Citations are listed, but no visible "Last Updated / Reviewed" date was provided to signal clinical currency.'
-          : 'Only one or unverified references were found; Google expects clear consensus sources from recognized medical institutions.',
-        reason_ar: !hasDate
-          ? 'تم إدراج مصادر، لكن عدم تحديد تاريخ آخر تحديث/مراجعة يضعف إشارة حداثة المعلومة الطبية.'
-          : 'عدد المراجع أو رسميتها غير كافٍ مقارنة بمعايير الإجماع الطبي في مقالات YMYL.',
-        metric: `${citationLines.length} source(s)`,
-        guidelineRef: 'Google E-E-A-T Trust Signals',
-      });
-    }
+    if (citationLines.length >= 1) eeatScore += 3;
+    weaknesses.push({
+      id: 'eeat-citations',
+      type: 'weakness',
+      category: 'eeat',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en:
+        citationLines.length === 0
+          ? 'Zero cited peer-reviewed or official healthcare references'
+          : 'Partial citation or missing freshness review date',
+      headline_ar:
+        citationLines.length === 0
+          ? 'عدم وجود أي مصادر طبية محكّمة أو هيئات صحية رسمية'
+          : 'نقص في حداثة التاريخ أو الاعتماد على مصادر رسمية كافية',
+      reason_en:
+        citationLines.length === 0
+          ? 'Clinical statements without verifiable citations fail external consensus verification in Google’s YMYL evaluation.'
+          : !hasDate
+            ? 'References were listed without a visible Last Updated/Reviewed date to prove clinical currency.'
+            : 'References lack recognized peer-reviewed or official medical domains (e.g., PubMed, WHO, CDC, MOH).',
+      reason_ar:
+        citationLines.length === 0
+          ? 'غياب المصادر الطبية الموثقة يجعل التحقق من دقة المعلومات غير ممكن ويخفض درجة الثقة.'
+          : !hasDate
+            ? 'تم إدراج مصادر ولكن بدون تاريخ آخر مراجعة/تحديث ظاهر.'
+            : 'المراجع المذكورة لا تتضمن نطاقات طبية محكّمة أو هيئات صحية رسمية معترف بها.',
+      metric: `${citationLines.length} source(s)`,
+      guidelineRef: 'Google E-E-A-T Trust Signals',
+    });
   }
 
-  // 1D. Exaggerated/unverified cure claims (max 3 pts)
+  // 1D. Healthcare Publishing Policy: Zero exaggerated/miracle promises (max 3 pts)
   const hasHypeClaims = HYPE_MEDICAL_CLAIM_REGEX.test(combinedSample);
   if (!hasHypeClaims) {
     eeatScore += 3;
@@ -375,25 +520,25 @@ export function evaluateArticleAgainstGooglePolicies(
       id: 'eeat-hype',
       type: 'weakness',
       category: 'eeat',
-      pillarLabel_en: 'E-E-A-T & YMYL',
-      pillarLabel_ar: 'معايير E-E-A-T الطبية',
-      headline_en: 'Absolute or guaranteed medical outcome phrasing detected',
+      pillarLabel_en: 'Content Quality & YMYL E-E-A-T',
+      pillarLabel_ar: 'جودة المحتوى ومعايير YMYL',
+      headline_en: 'Sensational or guaranteed medical outcome phrasing violates YMYL policy',
       headline_ar: 'وجود صياغات طبية مبالغ فيها أو وعود شفاء مضمونة 100%',
       reason_en:
-        'Absolute claims like "100% cure", "guaranteed permanent results", or "zero side effects" contradict evidence-based medical consensus and reduce YMYL trustworthiness.',
+        'Absolute claims ("100% cure", "guaranteed permanent result", clickbait phrasing) conflict with evidence-based healthcare publishing standards.',
       reason_ar:
-        'استخدام تعبيرات قطعية مثل "علاج نهائي مضمون 100%" أو "بدون أي أعراض جانبية" يخالف الإجماع الطبي القائم على الأدلة ويؤثر سلباً على ثقة الصفحة.',
-      metric: 'YMYL Policy Risk',
-      guidelineRef: 'Google YMYL Medical Consensus Policy',
+        'استخدام تعبيرات قطعية مثل "علاج نهائي مضمون 100%" أو عناوين إثارة يخالف سياسات النشر الطبي القائمة على الأدلة.',
+      metric: 'Publishing Policy Violation',
+      guidelineRef: 'Google YMYL & Healthcare Consensus Policy',
     });
   }
 
   // ===========================================================================
-  // PILLAR 2: SEARCH INTENT & SPAM POLICY COMPLIANCE (20 pts max)
+  // PILLAR 2: EDITORIAL NATURALNESS, INTENT & SPAM SAFETY (20 pts max)
   // ===========================================================================
   let intentScore = 0;
 
-  // 2A. Opening 100 words & intent consistency (max 8 pts)
+  // 2A. Opening 100 words, intent fit & zero disguised promo bias (max 8 pts)
   const first100WordsText = bodyWords.slice(0, 100).join(' ');
   const kwInOpening = kwTrimmed ? countKeywordOccurrences(first100WordsText, kwTrimmed) > 0 : false;
   const matchesIntentTone =
@@ -401,113 +546,111 @@ export function evaluateArticleAgainstGooglePolicies(
       ? INFORMATIONAL_SIGNAL_REGEX.test(`${input.h1} ${first100WordsText}`)
       : COMMERCIAL_SIGNAL_REGEX.test(`${input.h1} ${first100WordsText}`);
 
-  if (kwTrimmed && kwInOpening && matchesIntentTone) {
+  if (prose.hasPromotionalBias) {
+    intentScore += 2;
+    weaknesses.push({
+      id: 'intent-opening',
+      type: 'weakness',
+      category: 'intent',
+      pillarLabel_en: 'Editorial Quality & Intent',
+      pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+      headline_en: 'Promotional sales pitch inside an informational medical guide',
+      headline_ar: 'نبرة ترويجية بيعية داخل مقال مصنّف كمحتوى طبي تثقيفي',
+      reason_en:
+        'Hard-sell offers or discount urgency inside informational healthcare writing undermines editorial objectivity under Google’s People-First guidance.',
+      reason_ar:
+        'إدخال عبارات بيعية مستعجلة أو خصومات داخل مقال تثقيفي يخل بتحيّز المحتوى ويضعف ثقة القارئ ومعايير People-First.',
+      metric: 'Intent Mismatch',
+      guidelineRef: 'Google Helpful Content: Editorial Neutrality',
+    });
+  } else if (kwTrimmed && kwInOpening && matchesIntentTone) {
     intentScore += 8;
     strengths.push({
       id: 'intent-opening',
       type: 'strength',
       category: 'intent',
-      pillarLabel_en: 'Search Intent & Spam Safety',
-      pillarLabel_ar: 'نية البحث وسياسات السبام',
-      headline_en: 'Clear search intent established within the first 100 words',
-      headline_ar: 'توضيح موضوع المقال ونية البحث داخل أول 100 كلمة',
+      pillarLabel_en: 'Editorial Quality & Intent',
+      pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+      headline_en: 'Direct opening intent & clear topical alignment',
+      headline_ar: 'افتتاحية مباشرة توضح نية البحث والموضوع من أول 100 كلمة',
       reason_en:
-        'The primary topic appears naturally in the opening paragraph while aligning cleanly with the selected search intent, helping both readers and crawlers classify the page immediately.',
+        'The opening gets straight to the clinical topic while maintaining the expected educational or service tone without promotional noise.',
       reason_ar:
-        'الموضوع الرئيسي يظهر بسلاسة في الافتتاحية مع تطابق نية البحث المختارة، مما يساعد الزائر ومحرك البحث على فهم هدف الصفحة من اللحظة الأولى.',
-      metric: 'Opening Match',
+        'المقدمة تدخل مباشرة في صلب الموضوع بنبرة متوافقة مع نية البحث دون حشو تمهيدي أو دعاية مصطنعة.',
+      metric: 'Clean Opening',
       guidelineRef: 'Google SEO Starter Guide: Know Your Readers',
     });
-  } else if (kwTrimmed && (kwInOpening || matchesIntentTone)) {
-    intentScore += 4;
-    weaknesses.push({
-      id: 'intent-opening',
-      type: 'weakness',
-      category: 'intent',
-      pillarLabel_en: 'Search Intent & Spam Safety',
-      pillarLabel_ar: 'نية البحث وسياسات السبام',
-      headline_en: 'Weak opening alignment between focus topic and search intent',
-      headline_ar: 'ترابط متوسط بين الموضوع الأساسي ونية البحث في الافتتاحية',
-      reason_en: !kwInOpening
-        ? 'The primary topic/keyword is missing from the first 100 words, delaying topical clarity for readers scanning the page.'
-        : 'The opening tone does not strongly reflect the selected search intent (informational guidance vs. clinic/service action).',
-      reason_ar: !kwInOpening
-        ? 'لم يظهر الموضوع الأساسي داخل أول 100 كلمة، مما يؤخر وضوح محور المقال للقارئ وزاحف البحث.'
-        : 'صياغة الافتتاحية لا تعكس بوضوح نية البحث المختارة (تثقيفي مقابل خدمي/حجزي).',
-      metric: kwInOpening ? 'Intent Drift' : 'Late Topic Entry',
-      guidelineRef: 'Google SEO Starter Guide: User Intent',
-    });
   } else {
+    if (kwInOpening || matchesIntentTone) intentScore += 4;
     weaknesses.push({
       id: 'intent-opening',
       type: 'weakness',
       category: 'intent',
-      pillarLabel_en: 'Search Intent & Spam Safety',
-      pillarLabel_ar: 'نية البحث وسياسات السبام',
-      headline_en: 'Missing primary topic focus or intent alignment',
-      headline_ar: 'غياب وضوح الكلمة المستهدفة أو نية البحث في بداية النص',
+      pillarLabel_en: 'Editorial Quality & Intent',
+      pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+      headline_en: 'Weak opening focus or missing intent signals in introduction',
+      headline_ar: 'ضعف وضوح نية البحث أو تأخر ظهور الموضوع الأساسي في الافتتاحية',
       reason_en:
-        'Without a defined primary topic appearing naturally in the opening section and aligned with search intent, rankings fragment across unrelated queries.',
+        'Readers and crawlers benefit when the core topic and user intent are addressed clearly within the opening paragraph.',
       reason_ar:
-        'عدم تحديد موضوع رئيسي واضح في مقدمة المقال وربطه بنية بحث محددة يشتت دلالة الصفحة أمام محركات البحث.',
-      metric: 'Unclear Intent',
+        'تأخر توضيح محور المقال ونية البحث في أول 100 كلمة يضعف انطباع القارئ وتصنيف محرك البحث للصفحة.',
+      metric: kwInOpening ? 'Intent Drift' : 'Late Topic Entry',
       guidelineRef: 'Google SEO Starter Guide: Intent Alignment',
     });
   }
 
-  // 2B. Keyword Stuffing check (max 7 pts)
-  if (kwTrimmed && wordCount >= 120) {
+  // 2B. Keyword Stuffing safety (max 6 pts)
+  if (kwTrimmed && wordCount >= 80) {
     if (keywordDensityPct > 2.8) {
-      intentScore += 1;
       weaknesses.push({
         id: 'intent-stuffing',
         type: 'weakness',
         category: 'intent',
-        pillarLabel_en: 'Search Intent & Spam Safety',
-        pillarLabel_ar: 'نية البحث وسياسات السبام',
-        headline_en: 'Elevated keyword repetition risks Google Keyword Stuffing signals',
-        headline_ar: 'ارتفاع معدل تكرار الكلمة المفتاحية يقترب من حشو الكلمات (Keyword Stuffing)',
-        reason_en: `The focus keyword appeared ${kwCountInBody} times (${keywordDensityPct}% density). Above ~2.8% reads unnaturally and conflicts with Google’s Keyword Stuffing spam policy.`,
-        reason_ar: `تكررت الكلمة المستهدفة ${kwCountInBody} مرة بنسبة كثافة ${keywordDensityPct}%؛ تجاوز 2.8% يُظهر تكراراً مصطنعاً يتعارض مع سياسة Google ضد Keyword Stuffing.`,
+        pillarLabel_en: 'Editorial Quality & Intent',
+        pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+        headline_en: 'Unnatural keyword repetition risks Keyword Stuffing penalty',
+        headline_ar: 'تكرار غير طبيعي للكلمة المفتاحية يقترب من حشو الكلمات (Keyword Stuffing)',
+        reason_en: `The focus keyword repeats ${kwCountInBody} times (${keywordDensityPct}% density), creating unnatural prose that conflicts with Google Spam Policies.`,
+        reason_ar: `تكررت الكلمة المستهدفة ${kwCountInBody} مرة (${keywordDensityPct}%)، وهو تكرار مصطنع يتعارض مع سياسات جوجل ضد Keyword Stuffing.`,
         metric: `${keywordDensityPct}% density`,
         guidelineRef: 'Google Search Spam Policies: Keyword Stuffing',
       });
     } else if (keywordDensityPct >= 0.3) {
-      intentScore += 7;
+      intentScore += 6;
       strengths.push({
         id: 'intent-stuffing',
         type: 'strength',
         category: 'intent',
-        pillarLabel_en: 'Search Intent & Spam Safety',
-        pillarLabel_ar: 'نية البحث وسياسات السبام',
-        headline_en: 'Natural topic distribution with zero keyword stuffing',
-        headline_ar: 'توزيع طبيعي للمصطلح الأساسي بدون أي حشو (Keyword Stuffing)',
-        reason_en: `Focus keyword density sits at a natural ${keywordDensityPct}% (${kwCountInBody} occurrences), relying on context rather than spammy repetition.`,
-        reason_ar: `نسبة تكرار الموضوع الأساسي طبيعية تماماً (${keywordDensityPct}% — ${kwCountInBody} مرات)، مما يتوافق بالكامل مع سياسات جوجل ضد الحشو.`,
+        pillarLabel_en: 'Editorial Quality & Intent',
+        pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+        headline_en: 'Natural topical phrasing without keyword stuffing',
+        headline_ar: 'صياغة لغوية طبيعية خالية من حشو الكلمات المفتاحية',
+        reason_en: `Focus keyword density sits at a natural ${keywordDensityPct}% (${kwCountInBody} occurrences) integrated smoothly into clinical sentences.`,
+        reason_ar: `توزيع الكلمة المفتاحية طبيعي تماماً (${keywordDensityPct}% — ${kwCountInBody} مرات) ومندمج بسلاسة داخل الجمل الطبية.`,
         metric: `${keywordDensityPct}% density`,
         guidelineRef: 'Google Search Spam Policies: Keyword Stuffing',
       });
     } else {
-      intentScore += 3;
+      intentScore += 2;
       weaknesses.push({
         id: 'intent-stuffing',
         type: 'weakness',
         category: 'intent',
-        pillarLabel_en: 'Search Intent & Spam Safety',
-        pillarLabel_ar: 'نية البحث وسياسات السبام',
-        headline_en: 'Primary topic barely reinforced inside the article body',
-        headline_ar: 'تكرار ضعيف جداً للموضوع الأساسي داخل جسم المقال',
-        reason_en: `The focus phrase appeared ${kwCountInBody} time(s) (${keywordDensityPct}%), which may leave semantic topical relevance too weak in the body copy.`,
-        reason_ar: `ظهر الموضوع الأساسي ${kwCountInBody} مرة فقط (${keywordDensityPct}%) في النص، وهو معدل منخفض قد يضعف الارتباط الموضوعي في المتن.`,
+        pillarLabel_en: 'Editorial Quality & Intent',
+        pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+        headline_en: 'Stated focus keyword barely appears inside the body copy',
+        headline_ar: 'ندرة وجود الموضوع الأساسي في متن المقال رغم تحديده ككلمة رئيسية',
+        reason_en: `Only ${kwCountInBody} occurrence(s) (${keywordDensityPct}%), weakening topical alignment between metadata and body prose.`,
+        reason_ar: `ظهر الموضوع الأساسي ${kwCountInBody} مرة فقط (${keywordDensityPct}%) في النص، مما يضعف الاتساق بين العنوان والمتن.`,
         metric: `${keywordDensityPct}% density`,
         guidelineRef: 'Google SEO Starter Guide',
       });
     }
   } else if (wordCount > 0 && keywordDensityPct <= 2.8) {
-    intentScore += 3;
+    intentScore += 2;
   }
 
-  // 2C. Repetition / Scaled filler pattern detection (max 5 pts)
+  // 2C. Anti-AI Fluff, Filler Clichés & Linguistic Clarity (max 6 pts)
   const sentences = (input.body || '')
     .split(/[.!؟?\n]+/)
     .map((s) => normalizeText(s))
@@ -516,24 +659,60 @@ export function evaluateArticleAgainstGooglePolicies(
   const duplicateRatio =
     sentences.length > 3 ? (sentences.length - uniqueSentences.size) / sentences.length : 0;
 
-  if (sentences.length >= 4 && duplicateRatio <= 0.08) {
-    intentScore += 5;
-  } else if (sentences.length >= 4) {
-    intentScore += 1;
+  if (
+    !prose.isGibberishOrPadded &&
+    prose.fillerPhraseCount <= 1 &&
+    duplicateRatio <= 0.08 &&
+    prose.avgSentenceWords >= 7 &&
+    prose.avgSentenceWords <= 34
+  ) {
+    intentScore += 6;
+    strengths.push({
+      id: 'intent-scaled',
+      type: 'strength',
+      category: 'intent',
+      pillarLabel_en: 'Editorial Quality & Intent',
+      pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+      headline_en: 'Crisp human-editorial prose free of templated AI filler',
+      headline_ar: 'أسلوب كتابة متماسك وواضح خالٍ من القوالب الإنشائية والحشو الآلي',
+      reason_en: `Strong lexical diversity (${prose.lexicalDiversityPct}%), concise average sentence length (~${prose.avgSentenceWords} words), and minimal generic filler phrasing.`,
+      reason_ar: `تنوع مفردات قوي (${prose.lexicalDiversityPct}%) مع طول جمل متوازن (~${prose.avgSentenceWords} كلمة) وخلو شبه تام من العبارات الإنشائية المستهلكة.`,
+      metric: `${prose.lexicalDiversityPct}% diversity`,
+      guidelineRef: 'Google Spam Policies: Scaled Content Abuse',
+    });
+  } else if (wordCount > 0) {
+    if (prose.fillerPhraseCount <= 2 && duplicateRatio <= 0.1) intentScore += 2;
     weaknesses.push({
       id: 'intent-scaled',
       type: 'weakness',
       category: 'intent',
-      pillarLabel_en: 'Search Intent & Spam Safety',
-      pillarLabel_ar: 'نية البحث وسياسات السبام',
-      headline_en: 'Repeated templated phrasing detected across body sentences',
-      headline_ar: 'رصد جمل مكررة أو قوالب نصية متشابهة داخل المقال',
+      pillarLabel_en: 'Editorial Quality & Intent',
+      pillarLabel_ar: 'جودة الأسلوب ونية البحث',
+      headline_en:
+        prose.fillerPhraseCount >= 2
+          ? 'Generic AI-style filler clichés detected in prose'
+          : duplicateRatio > 0.08
+            ? 'Repeated sentences reduce editorial originality'
+            : 'Sentence pacing hurts clarity (overly dense or fragmented)',
+      headline_ar:
+        prose.fillerPhraseCount >= 2
+          ? 'رصد قوالب وعبارات إنشائية مكررة تشبه الحشو الآلي'
+          : duplicateRatio > 0.08
+            ? 'وجود جمل متطابقة أو مكررة يضعف أصالة المحتوى'
+            : 'إيقاع الجمل يضعف وضوح القراءة (طول مفرط أو تقطيع حاد)',
       reason_en:
-        'Multiple near-identical sentences were found. Repetitive boilerplate wording reduces perceived originality under Google’s Scaled Content Abuse guidelines.',
+        prose.fillerPhraseCount >= 2
+          ? `Detected ${prose.fillerPhraseCount} generic filler phrase(s) (e.g., "in today's fast-paced world" / "من الجدير بالذكر"). Google’s People-First standard favors direct, information-dense clinical prose.`
+          : `Lexical diversity sits at ${prose.lexicalDiversityPct}% with ~${prose.avgSentenceWords} words per sentence, lowering editorial clarity and originality signals.`,
       reason_ar:
-        'يحتوي النص على جمل متطابقة أو متكررة بصياغة قالبية، وهو ما يقلل من أصالة المحتوى أمام سياسات جوجل ضد المحتوى المكرر/المولّد آلياً.',
-      metric: `${Math.round(duplicateRatio * 100)}% repetition`,
-      guidelineRef: 'Google Spam Policies: Scaled Content Abuse',
+        prose.fillerPhraseCount >= 2
+          ? `تم رصد ${prose.fillerPhraseCount} عبارات إنشائية عامة (مثل "في عصرنا الحالي" / "من الجدير بالذكر")؛ كتابة المحتوى الطبي الاحترافي تعتمد على المعلومة المباشرة لا المقدمات الفضفاضة.`
+          : `نسبة التنوع اللغوي ${prose.lexicalDiversityPct}% بمتوسط ${prose.avgSentenceWords} كلمة لكل جملة، مما يؤثر على سلاسة الفهم وأصالة الصياغة.`,
+      metric:
+        prose.fillerPhraseCount >= 2
+          ? `${prose.fillerPhraseCount} filler phrases`
+          : `${prose.lexicalDiversityPct}% diversity`,
+      guidelineRef: 'Google People-First & Scaled Content Policy',
     });
   }
 
@@ -544,7 +723,7 @@ export function evaluateArticleAgainstGooglePolicies(
 
   // 3A. Title tag (max 6 pts)
   const kwInTitle = kwTrimmed ? countKeywordOccurrences(input.titleTag, kwTrimmed) > 0 : true;
-  if (titleLen >= 35 && titleLen <= 65 && kwInTitle) {
+  if (titleLen >= 35 && titleLen <= 65 && kwInTitle && !HYPE_MEDICAL_CLAIM_REGEX.test(input.titleTag)) {
     onpageScore += 6;
     strengths.push({
       id: 'onpage-title',
@@ -552,10 +731,10 @@ export function evaluateArticleAgainstGooglePolicies(
       category: 'onpage',
       pillarLabel_en: 'On-Page & SERP Appearance',
       pillarLabel_ar: 'العناوين والهيكلة',
-      headline_en: 'Concise, well-sized <title> tag resilient against SERP truncation',
-      headline_ar: 'وسم <title> بطول مثالي متوافق مع عرض نتائج بحث جوجل',
-      reason_en: `At ${titleLen} characters and containing the core topic, the title fits cleanly within desktop and mobile SERP display limits.`,
-      reason_ar: `طول العنوان (${titleLen} حرفاً) مع وجود الموضوع الأساسي يمنع اقتطاعه في نتائج البحث على الجوال وسطح المكتب.`,
+      headline_en: 'Accurate, well-sized <title> tag resilient against SERP truncation',
+      headline_ar: 'وسم <title> دقيق وطوله متوافق مع عرض نتائج بحث جوجل',
+      reason_en: `At ${titleLen} characters and containing the core topic cleanly, it avoids SERP truncation and clickbait rewrites.`,
+      reason_ar: `طول العنوان (${titleLen} حرفاً) متضمن للموضوع الأساسي بوضوح مما يمنع اقتطاعه أو إعادة صياغته من جوجل.`,
       metric: `${titleLen} chars`,
       guidelineRef: 'Google Title Link Best Practices',
     });
@@ -568,19 +747,23 @@ export function evaluateArticleAgainstGooglePolicies(
       pillarLabel_en: 'On-Page & SERP Appearance',
       pillarLabel_ar: 'العناوين والهيكلة',
       headline_en:
-        titleLen > 65
-          ? 'Title tag exceeds optimal SERP length (truncation risk)'
-          : titleLen < 35
-            ? 'Title tag is too brief to convey full topical value'
-            : 'Title tag omits the stated primary keyword',
+        HYPE_MEDICAL_CLAIM_REGEX.test(input.titleTag)
+          ? 'Clickbait or absolute medical claim in <title> tag'
+          : titleLen > 65
+            ? 'Title tag exceeds optimal SERP length (truncation risk)'
+            : titleLen < 35
+              ? 'Title tag is too brief to convey full topical value'
+              : 'Title tag omits the stated primary keyword',
       headline_ar:
-        titleLen > 65
-          ? 'وسم <title> أطول من الحد الموصى به (معرّض للاقتطاع في جوجل)'
-          : titleLen < 35
-            ? 'وسم <title> قصير جداً ولا يوضح قيمة المقال كاملة'
-            : 'وسم <title> لا يتضمن الموضوع الأساسي المستهدف',
-      reason_en: `Measured length is ${titleLen} characters (recommended: 45–60 chars matching core topic) — mismatches or excessive length often cause Google to rewrite title links automatically.`,
-      reason_ar: `طول العنوان الحالي ${titleLen} حرفاً (المثالي 45–60 حرفاً شاملاً الموضوع)؛ الطول الزائد أو نقص الوضوح يدفع جوجل لإعادة صياغة العنوان تلقائياً.`,
+        HYPE_MEDICAL_CLAIM_REGEX.test(input.titleTag)
+          ? 'صياغة العنوان تحتوي على إثارة أو وعود غير موثقة'
+          : titleLen > 65
+            ? 'وسم <title> أطول من الحد الموصى به (معرّض للاقتطاع في جوجل)'
+            : titleLen < 35
+              ? 'وسم <title> قصير جداً ولا يوضح قيمة المقال كاملة'
+              : 'وسم <title> لا يتضمن الموضوع الأساسي المستهدف',
+      reason_en: `Measured length is ${titleLen} characters (recommended: 45–60 chars matching core topic cleanly) — mismatches or length spikes trigger automated Google title rewrites.`,
+      reason_ar: `طول العنوان الحالي ${titleLen} حرفاً (المثالي 45–60 حرفاً شاملاً الموضوع بموضوعية)؛ الطول الزائد أو نقص الوضوح يدفع جوجل لإعادة صياغة العنوان.`,
       metric: `${titleLen} chars`,
       guidelineRef: 'Google Title Link Best Practices',
     });
@@ -644,7 +827,7 @@ export function evaluateArticleAgainstGooglePolicies(
           : metaLen > 165
             ? 'الـ Meta Description أطول من حد العرض (أكثر من 165 حرفاً)'
             : 'الـ Meta Description قصير جداً ولا يلخص محتوى المقال',
-      reason_en: `Measured at ${metaLen} characters (optimal unique range: 135–160 characters). Google requires specific, non-repetitive summaries to generate high-CTR snippets.`,
+      reason_en: `Measured at ${metaLen} characters (optimal unique range: 135–160 characters). Google expects distinct summaries explaining why the page answers the query.`,
       reason_ar: `طول الوصف الحالي ${metaLen} حرفاً (الموصى به 135–160 حرفاً فريداً)؛ الوصف الناقص أو المكرر يجعل جوجل يقتطع مقتطفات عشوائية من الصفحة.`,
       metric: `${metaLen} chars`,
       guidelineRef: 'Google Search Snippets Guide',
@@ -845,7 +1028,7 @@ export function evaluateArticleAgainstGooglePolicies(
   }
 
   // ===========================================================================
-  // PILLAR 5: TECHNICAL SCHEMA & MOBILE READABILITY (17 pts max)
+  // PILLAR 5: TECHNICAL SCHEMA & MOBILE SCANNABILITY (17 pts max)
   // ===========================================================================
   let techScore = 0;
 
@@ -912,7 +1095,7 @@ export function evaluateArticleAgainstGooglePolicies(
     });
   }
 
-  if (paragraphCount >= 3 && longWallsOfText.length === 0) {
+  if (paragraphCount >= 3 && longWallsOfText.length === 0 && (prose.hasStructuredFormatting || paragraphCount >= 4)) {
     techScore += 4;
     strengths.push({
       id: 'tech-mobile',
@@ -920,44 +1103,42 @@ export function evaluateArticleAgainstGooglePolicies(
       category: 'technical',
       pillarLabel_en: 'Technical Schema & Mobile UX',
       pillarLabel_ar: 'البيانات المهيكلة وتجربة الجوال',
-      headline_en: 'Mobile-friendly paragraph pacing with zero text walls',
-      headline_ar: 'توزيع فقرات مريح لقراءة الجوال دون كتل نصية خانقة',
+      headline_en: 'Mobile-friendly scannable layout with zero dense text walls',
+      headline_ar: 'تقسيم بصري مريح لقراءة الجوال دون كتل نصية متعبة',
       reason_en:
-        'Paragraph lengths stay concise under ~130 words each, keeping mobile scrolling comfortable under Google’s Mobile-First Indexing standard.',
+        'Concise paragraph pacing under ~130 words each keeps mobile scrolling readable under Google’s Mobile-First Indexing standard.',
       reason_ar:
-        'طول الفقرات متوازن وأقل من 130 كلمة للفقرة، مما يحسن قابلية القراءة على الهواتف المتوافقة مع Mobile-First Indexing.',
+        'توازن طول الفقرات (أقل من 130 كلمة لكل فقرة) يجعل القراءة مريحة وسريعة على الهواتف حسب معيار Mobile-First.',
       metric: `${paragraphCount} paragraphs`,
       guidelineRef: 'Google Mobile-First Indexing Best Practices',
     });
   } else if (wordCount > 0) {
-    if (longWallsOfText.length > 0 || paragraphCount < 3) {
-      techScore += paragraphCount >= 2 ? 1 : 0;
-      weaknesses.push({
-        id: 'tech-mobile',
-        type: 'weakness',
-        category: 'technical',
-        pillarLabel_en: 'Technical Schema & Mobile UX',
-        pillarLabel_ar: 'البيانات المهيكلة وتجربة الجوال',
-        headline_en:
-          longWallsOfText.length > 0
-            ? 'Dense text walls hurt Mobile-First readability'
-            : 'Insufficient paragraph separation',
-        headline_ar:
-          longWallsOfText.length > 0
-            ? 'وجود فقرات طويلة جداً تضعف القراءة على الموبايل'
-            : 'تقسيم الفقرات غير كافٍ للقراءة السريعة على الجوال',
-        reason_en:
-          longWallsOfText.length > 0
-            ? `${longWallsOfText.length} paragraph(s) exceed 130 words, creating dense blocks on mobile screens that raise bounce rates.`
-            : 'Fewer than 3 distinct paragraphs detected; mobile-first readers expect clear breaks between ideas.',
-        reason_ar:
-          longWallsOfText.length > 0
-            ? `تم رصد ${longWallsOfText.length} فقرة تتجاوز 130 كلمة؛ الفقرات الطويلة جداً تظهر ككتلة ثقيلة على شاشات الهاتف.`
-            : 'عدد الفقرات المنفصلة قليل جداً؛ تجربة الموبايل تتطلب فواصل واضحة بين كل فكرة وأخرى.',
-        metric: `${paragraphCount} paragraphs`,
-        guidelineRef: 'Google Mobile-First Indexing',
-      });
-    }
+    if (paragraphCount >= 2 && longWallsOfText.length === 0) techScore += 2;
+    weaknesses.push({
+      id: 'tech-mobile',
+      type: 'weakness',
+      category: 'technical',
+      pillarLabel_en: 'Technical Schema & Mobile UX',
+      pillarLabel_ar: 'البيانات المهيكلة وتجربة الجوال',
+      headline_en:
+        longWallsOfText.length > 0
+          ? 'Dense text walls hurt Mobile-First readability'
+          : 'Weak visual paragraph/list scannability for mobile readers',
+      headline_ar:
+        longWallsOfText.length > 0
+          ? 'وجود فقرات طويلة جداً تضعف القراءة على الموبايل'
+          : 'نقص الفواصل أو القوائم النقطية لقراءة مريحة على الهاتف',
+      reason_en:
+        longWallsOfText.length > 0
+          ? `${longWallsOfText.length} paragraph(s) exceed 130 words, creating dense blocks on mobile screens that raise bounce rates.`
+          : 'Mobile-first readers scan articles via short broken-up paragraphs (3–4+) or structured bullet lists.',
+      reason_ar:
+        longWallsOfText.length > 0
+          ? `تم رصد ${longWallsOfText.length} فقرة تتجاوز 130 كلمة؛ الفقرات الطويلة جداً تظهر ككتلة ثقيلة على شاشات الهاتف.`
+          : 'تجربة القراءة على الهاتف تتطلب تقسيم النص لفقرات قصيرة متعددة أو نقاط مرتبة لتسهيل المسح السريع.',
+      metric: `${paragraphCount} paragraphs`,
+      guidelineRef: 'Google Mobile-First Indexing',
+    });
   }
 
   const overallScore = Math.max(
@@ -968,24 +1149,24 @@ export function evaluateArticleAgainstGooglePolicies(
   let verdict_en = 'Needs Significant Work';
   let verdict_ar = 'غير جاهز — يحتاج مراجعة جوهرية';
   let verdictDetail_en =
-    'Major Google Search Central and YMYL gaps were detected. Review the flagged policy weaknesses below.';
+    'Critical gaps in writing substance, YMYL policy compliance, E-E-A-T, or structure were detected.';
   let verdictDetail_ar =
-    'تم رصد فجوات أساسية في معايير جوجل وسياسات المحتوى الطبي (YMYL). راجع أسباب الضعف الموضحة بالأسفل.';
+    'تم رصد فجوات جوهرية في جودة المكتوب أو سياسات النشر الطبي (YMYL) أو التوثيق والهيكلة.';
 
   if (overallScore >= 85) {
-    verdict_en = 'Strong Google YMYL Alignment';
-    verdict_ar = 'متوافق بقوة مع معايير Google YMYL';
+    verdict_en = 'Strong Google YMYL & Editorial Quality';
+    verdict_ar = 'محتوى قوي ومتوافق مع سياسات Google YMYL';
     verdictDetail_en =
-      'High compliance across E-E-A-T, Search Intent, On-Page Structure, Media, and Technical Schema signals.';
+      'High compliance across clinical substance, editorial originality, E-E-A-T, linking, and technical Schema.';
     verdictDetail_ar =
-      'المقال يحقق توافقاً قوياً في معايير الخبرة والثقة والهيكلة وروابط الأمان وتجربة الموبايل.';
+      'المقال يحقق توافقاً قوياً في جودة الصياغة والعمق الطبي والتوثيق والالتزام بسياسات النشر في جوجل.';
   } else if (overallScore >= 65) {
-    verdict_en = 'Competitive — Moderate Gaps Remain';
-    verdict_ar = 'مستوى جيد مع وجود نقاط ضعف محددة';
+    verdict_en = 'Competitive — Specific Policy Gaps Remain';
+    verdict_ar = 'مستوى جيد مع وجود نقاط ضعف محددة في السياسات أو الأسلوب';
     verdictDetail_en =
-      'Core foundations are in place, though specific E-E-A-T, linking, or technical signals are holding back full ranking potential.';
+      'Good baseline quality, though specific YMYL nuances, citations, prose clarity, or technical elements hold back top rankings.';
     verdictDetail_ar =
-      'الأساس مقبول، ولكن توجد ملاحظات محددة في التوثيق أو الروابط أو الهيكلة تؤثر على القوة التنافسية في النتائج.';
+      'الأساس مقبول، ولكن توجد ملاحظات محددة في الصياغة أو التوثيق الطبي أو الروابط تحدّ من قوته التنافسية.';
   }
 
   return {
@@ -999,18 +1180,19 @@ export function evaluateArticleAgainstGooglePolicies(
     paragraphCount,
     keywordCount: kwCountInBody,
     keywordDensityPct,
+    lexicalDiversityPct: prose.lexicalDiversityPct,
     pillars: [
       {
         key: 'eeat',
-        label_en: 'E-E-A-T & YMYL',
-        label_ar: 'معايير E-E-A-T الطبية',
+        label_en: 'Quality & YMYL E-E-A-T',
+        label_ar: 'جودة الكلام و YMYL',
         score: eeatScore,
         maxScore: 25,
       },
       {
         key: 'intent',
-        label_en: 'Intent & Spam Policy',
-        label_ar: 'نية البحث والسبام',
+        label_en: 'Style, Intent & Spam Safety',
+        label_ar: 'الأسلوب والنية والسبام',
         score: intentScore,
         maxScore: 20,
       },
@@ -1103,8 +1285,7 @@ export function evaluateSingleField(
       };
     }
     const wordLen = splitWords(kw).length;
-    const isStuffedPhrase = wordLen > 7;
-    if (isStuffedPhrase) {
+    if (wordLen > 7) {
       return {
         field,
         status: 'weak',
@@ -1121,9 +1302,9 @@ export function evaluateSingleField(
       headline_en: 'Clear primary search topic defined',
       headline_ar: 'موضوع أساسي محدد وواضح لنية البحث',
       reason_en:
-        'Single coherent topic length supports natural semantic usage across the Title, H1, and first 100 words without forced repetition.',
+        'Coherent topic length supports natural semantic usage across the Title, H1, and opening paragraph without forced repetition.',
       reason_ar:
-        'طول الكلمة المستهدفة متوازن ويساعد على قياس الترابط الموضوعي الطبيعي في العنوان وأول 100 كلمة دون تكرار مصطنع.',
+        'طول الكلمة المستهدفة متوازن ويساعد على قياس الترابط الموضوعي الطبيعي في العنوان والافتتاحية دون تكرار مصطنع.',
       metric: `${wordLen} words`,
     };
   }
@@ -1182,8 +1363,7 @@ export function evaluateSingleField(
         metric: '0 chars',
       };
     }
-    const hype = HYPE_MEDICAL_CLAIM_REGEX.test(h1Text);
-    if (hype) {
+    if (HYPE_MEDICAL_CLAIM_REGEX.test(h1Text)) {
       return {
         field,
         status: 'weak',
@@ -1260,30 +1440,42 @@ export function evaluateSingleField(
 
   if (field === 'body') {
     const fDepth = findById('eeat-depth');
-    const fStuff = findById('intent-stuffing');
     const fHype = findById('eeat-hype');
+    const fOpening = findById('intent-opening');
+    const fStuff = findById('intent-stuffing');
+    const fScaled = findById('intent-scaled');
     const fMobile = findById('tech-mobile');
-    const primaryWeakness = fHype || (fStuff?.type === 'weakness' ? fStuff : null) || (fDepth?.type === 'weakness' ? fDepth : null) || (fMobile?.type === 'weakness' ? fMobile : null);
+
+    const primaryWeakness =
+      fHype ||
+      (fDepth?.type === 'weakness' ? fDepth : null) ||
+      (fScaled?.type === 'weakness' ? fScaled : null) ||
+      (fStuff?.type === 'weakness' ? fStuff : null) ||
+      (fOpening?.type === 'weakness' ? fOpening : null) ||
+      (fMobile?.type === 'weakness' ? fMobile : null);
 
     if (primaryWeakness) {
       return {
         field,
-        status: fullReport.wordCount >= 350 && !fHype && fStuff?.type !== 'weakness' ? 'moderate' : 'weak',
+        status:
+          !fHype && fDepth?.type === 'strength' && fScaled?.type === 'strength'
+            ? 'moderate'
+            : 'weak',
         headline_en: primaryWeakness.headline_en,
         headline_ar: primaryWeakness.headline_ar,
         reason_en: primaryWeakness.reason_en,
         reason_ar: primaryWeakness.reason_ar,
-        metric: `${fullReport.wordCount}w · ${fullReport.keywordDensityPct}% kw`,
+        metric: `${fullReport.lexicalDiversityPct}% diversity · ${fullReport.keywordDensityPct}% kw`,
       };
     }
     return {
       field,
       status: 'strong',
-      headline_en: 'Strong YMYL body depth, natural density & mobile pacing',
-      headline_ar: 'قوة في العمق الطبي وتوزيع طبيعي للكلمات وملاءمة للموبايل',
-      reason_en: `${fullReport.wordCount} words across ${fullReport.paragraphCount} well-paced paragraphs with ${fullReport.keywordDensityPct}% keyword density and zero spam/hype triggers.`,
-      reason_ar: `يضم المتن ${fullReport.wordCount} كلمة في ${fullReport.paragraphCount} فقرات متوازنة بكثافة ${fullReport.keywordDensityPct}% بدون حشو أو وعود طبية مبالغ فيها.`,
-      metric: `${fullReport.wordCount}w · ${fullReport.keywordDensityPct}%`,
+      headline_en: 'High editorial quality, medical nuance & policy safety in prose',
+      headline_ar: 'جودة كلام عالية وعمق طبي سليم وتوافق تام مع سياسات النشر',
+      reason_en: `Vocabulary diversity is ${fullReport.lexicalDiversityPct}% with genuine clinical nuance, zero AI filler loops, clean intent opening, and ${fullReport.keywordDensityPct}% natural keyword usage.`,
+      reason_ar: `تنوع المفردات ${fullReport.lexicalDiversityPct}% مع عمق سريري حقيقي، تحفظ طبي آمن، خلو من حشو الجمل القالبية، وكثافة طبيعية ${fullReport.keywordDensityPct}%.`,
+      metric: `${fullReport.lexicalDiversityPct}% diversity`,
     };
   }
 
@@ -1416,7 +1608,6 @@ export function evaluateSingleField(
     };
   }
 
-  // schema
   const fSchema = findById('tech-schema');
   const fCanon = findById('tech-canonical');
   const schemaChecks = [
@@ -1428,7 +1619,7 @@ export function evaluateSingleField(
 
   if (schemaChecks === 4) {
     return {
-      field: 'schema',
+      field,
       status: 'strong',
       headline_en: fSchema?.headline_en || 'Complete Schema & Canonical Signals',
       headline_ar: fSchema?.headline_ar || 'اكتمال السكيما والكانونيكال',
@@ -1441,7 +1632,7 @@ export function evaluateSingleField(
   }
   const activeWeakness = !input.hasSelfCanonical ? fCanon : fSchema;
   return {
-    field: 'schema',
+    field,
     status: schemaChecks >= 2 ? 'moderate' : 'weak',
     headline_en: activeWeakness?.headline_en || 'Incomplete technical Schema / Canonical signals',
     headline_ar: activeWeakness?.headline_ar || 'نقص في إشارات السكيما أو الكانونيكال',

@@ -773,8 +773,9 @@ export default function ArticlePolicyEvaluator({ isArabic }: ArticlePolicyEvalua
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1">
                   {report.detectedLang === 'ar' ? 'المحتوى: عربي' : 'Content: English'} ·{' '}
-                  {report.wordCount} {isArabic ? 'كلمة' : 'words'} · {report.keywordDensityPct}%{' '}
-                  {isArabic ? 'كثافة' : 'density'}
+                  {report.lexicalDiversityPct}% {isArabic ? 'تنوع' : 'diversity'} ·{' '}
+                  {report.keywordDensityPct}% {isArabic ? 'كثافة' : 'density'} ·{' '}
+                  {report.wordCount} {isArabic ? 'كلمة' : 'words'}
                 </p>
               </div>
 

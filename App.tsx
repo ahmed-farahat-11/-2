@@ -121,6 +121,7 @@ const CheckoutPage = lazyWithRetry(() => import('./components/Checkout'));
 const ProductsPage = lazyWithRetry(() => import('./components/ProductsPage'));
 const MeniClinicPage = lazyWithRetry(() => import('./components/MeniClinicPage'));
 const SeoPlaybookPage = lazyWithRetry(() => import('./components/SeoPlaybookPage'));
+const SeoPlaybookScorePage = lazyWithRetry(() => import('./components/SeoPlaybookScorePage'));
 const BlogLandingPage = lazyWithRetry(() => import('./components/blog/BlogLandingPage'));
 const BlogPostPage = lazyWithRetry(() => import('./components/blog/BlogPostPage'));
 const AdminCertificateGenerator = lazyWithRetry(() => import('./components/AdminCertificateGenerator'));
@@ -210,6 +211,7 @@ const renderLocalizedRoutes = (prefix: string) => (
     <Route path={`${prefix}/meni-clinic`} element={<MeniClinicPage />} />
     <Route path={`${prefix}/products/meni-clinic`} element={<MeniClinicPage />} />
     <Route path={`${prefix}/seo-playbook`} element={<SeoPlaybookPage />} />
+    <Route path={`${prefix}/seo-playbook/score`} element={<SeoPlaybookScorePage />} />
     <Route path={`${prefix}/blog`} element={<BlogLandingPage />} />
     <Route path={`${prefix}/blog/:slug`} element={<BlogPostPage />} />
   </>

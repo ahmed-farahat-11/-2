@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -8,8 +8,6 @@ import {
   ListChecks,
   Check,
   ArrowUpRight,
-  Lock,
-  LogOut,
   RotateCcw,
   Copy,
   CheckCircle2,
@@ -19,38 +17,23 @@ import {
   LayoutList,
   Link2,
   Code2,
-  AlertCircle,
   ClipboardCheck,
+  Image as ImageIcon,
+  X,
 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
-import ArticlePolicyEvaluator from './ArticlePolicyEvaluator';
+import {
+  GoogleHeroAuthCard,
+  LockedGateSection,
+  useGooglePlaybookAuth,
+} from './SeoPlaybookAuth';
 import { useLanguage, localizePath, type Language } from '../LanguageContext';
 
 const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CALM_ACCENTS = ['#3B97DD', '#E06D63', '#DFA93D', '#6DB35B', '#4F72A8'];
 const CHECKLIST_STORAGE_KEY = 'medestra_seo_playbook_checks_v2';
-const AUTH_STORAGE_KEY = 'medestra_seo_playbook_google_user_v1';
-
-// Public OAuth 2.0 Web Client ID for Google Identity Services
-const GOOGLE_CLIENT_ID =
-  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ||
-  '23833924659-l653og3ubfr7rul5cdqudlfqmjmda559.apps.googleusercontent.com';
-
-const ALLOWED_EMAILS = ['rewannagy311@gmail.com', 'doc.mahmoud.hussein@gmail.com'];
-
-const isAuthorizedEmail = (email?: string): boolean => {
-  if (!email) return false;
-  return ALLOWED_EMAILS.includes(email.trim().toLowerCase());
-};
-
-interface GoogleUserProfile {
-  name: string;
-  email: string;
-  picture?: string;
-  sub: string;
-}
 
 interface PlaybookTip {
   id: string;
@@ -398,45 +381,15 @@ const PLAYBOOK_STAGES: PlaybookStage[] = [
   },
 ];
 
-function decodeGoogleJwt(token: string): GoogleUserProfile | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length < 2) return null;
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    const parsed = JSON.parse(jsonPayload);
-    if (!parsed?.email || !parsed?.sub || parsed.email_verified === false) return null;
-    return {
-      name: parsed.name || parsed.email.split('@')[0],
-      email: String(parsed.email),
-      picture: parsed.picture,
-      sub: parsed.sub,
-    };
-  } catch {
-    return null;
-  }
-}
-
 export default function SeoPlaybookPage() {
   const { language, dir } = useLanguage();
+  const navigate = useNavigate();
   const isArabic = language === 'ar';
   const isRtl = dir === 'rtl';
 
-  const [user, setUser] = useState<GoogleUserProfile | null>(() => {
-    try {
-      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!saved) return null;
-      const parsed = JSON.parse(saved) as GoogleUserProfile;
-      return isAuthorizedEmail(parsed?.email) ? parsed : null;
-    } catch {
-      return null;
-    }
-  });
+  const { user, gsiReady, gsiError, googleBtnRef, gateBtnRef, handleSignOut } =
+    useGooglePlaybookAuth(isArabic);
+
   const [checkedMap, setCheckedMap] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem(CHECKLIST_STORAGE_KEY);
@@ -450,114 +403,22 @@ export default function SeoPlaybookPage() {
   const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
   const [copiedQa, setCopiedQa] = useState(false);
   const [authPromptNotice, setAuthPromptNotice] = useState(false);
-  const [gsiReady, setGsiReady] = useState(false);
-  const [gsiError, setGsiError] = useState<string | null>(null);
+  const [isInfographicOpen, setIsInfographicOpen] = useState(false);
 
-  const googleBtnRef = useRef<HTMLDivElement | null>(null);
-  const gateBtnRef = useRef<HTMLDivElement | null>(null);
   const authCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  // Load Google Identity Services only when user is not signed in and Client ID is configured
   useEffect(() => {
-    if (user || !GOOGLE_CLIENT_ID) return;
-
-    let cancelled = false;
-    const initGsi = () => {
-      if (cancelled) return;
-      const googleApi = (window as unknown as { google?: any }).google;
-      if (!googleApi?.accounts?.id) return;
-
-      try {
-        googleApi.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: (response: { credential?: string }) => {
-            if (!response?.credential) return;
-            const profile = decodeGoogleJwt(response.credential);
-            if (!profile) {
-              setGsiError(
-                isArabic
-                  ? 'تعذّر التحقق من حساب Google. حاول مرة أخرى.'
-                  : 'Unable to verify Google account. Please try again.'
-              );
-              return;
-            }
-            if (!isAuthorizedEmail(profile.email)) {
-              setGsiError(
-                isArabic
-                  ? `الدخول مسموح فقط للحسابات المصرح بها في ميديسترا. البريد المستخدم (${profile.email}) غير مصرح له.`
-                  : `Access restricted to authorized Medestra accounts only. (${profile.email}) is not authorized.`
-              );
-              return;
-            }
-            setGsiError(null);
-            setUser(profile);
-            try {
-              localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(profile));
-            } catch {
-              // ignore storage limits
-            }
-          },
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
-
-        if (googleBtnRef.current) {
-          googleBtnRef.current.innerHTML = '';
-          googleApi.accounts.id.renderButton(googleBtnRef.current, {
-            theme: 'outline',
-            size: 'large',
-            shape: 'pill',
-            text: 'signin_with',
-            width: 280,
-          });
-        }
-        if (gateBtnRef.current) {
-          gateBtnRef.current.innerHTML = '';
-          googleApi.accounts.id.renderButton(gateBtnRef.current, {
-            theme: 'filled_blue',
-            size: 'large',
-            shape: 'pill',
-            text: 'continue_with',
-            width: 280,
-          });
-        }
-        setGsiReady(true);
-        setGsiError(null);
-      } catch (err) {
-        setGsiError(err instanceof Error ? err.message : 'Google Sign-In initialization failed');
-      }
+    if (!isInfographicOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsInfographicOpen(false);
     };
-
-    const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-    if (existingScript) {
-      if ((window as unknown as { google?: any }).google?.accounts?.id) {
-        initGsi();
-      } else {
-        existingScript.addEventListener('load', initGsi, { once: true });
-      }
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.onload = initGsi;
-    script.onerror = () => {
-      if (!cancelled) setGsiError('Unable to load Google Identity Services.');
-    };
-    document.head.appendChild(script);
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isInfographicOpen]);
 
   // Persist checklist progress
   useEffect(() => {
@@ -609,24 +470,6 @@ export default function SeoPlaybookPage() {
     setCheckedMap({});
   };
 
-  const handleSignOut = () => {
-    const googleApi = (window as unknown as { google?: any }).google;
-    if (googleApi?.accounts?.id && user?.email) {
-      try {
-        googleApi.accounts.id.disableAutoSelect();
-        googleApi.accounts.id.revoke(user.email, () => {});
-      } catch {
-        // ignore revoke failure
-      }
-    }
-    setUser(null);
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  };
-
   const handleCopyQaSummary = async () => {
     const unchecked = allTips.filter((t) => !checkedMap[t.id]).map((t) => `${t.id} ${t.title_en}`);
     const summary = [
@@ -648,10 +491,12 @@ export default function SeoPlaybookPage() {
     }
   };
 
+  const scorePagePath = localizePath('/seo-playbook/score', language as Language);
+
   const handleOpenEvaluator = () => {
     if (user) {
       setAuthPromptNotice(false);
-      document.getElementById('article-evaluator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      navigate(scorePagePath);
     } else {
       setAuthPromptNotice(true);
       authCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -872,127 +717,32 @@ export default function SeoPlaybookPage() {
               transition={{ duration: 0.6, delay: 0.28, ease: CINEMATIC_EASE }}
               className="lg:col-span-5"
             >
-              <div
-                className={`rounded-[28px] bg-white/[0.11] backdrop-blur-xl p-6 sm:p-7 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] text-white border transition-all duration-300 ${
-                  authPromptNotice ? 'border-[#00AEEF] ring-2 ring-[#00AEEF]/40' : 'border-white/25'
-                }`}
-              >
-                {user ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold">
-                        <CheckCircle2 size={13} className="text-[#00AEEF]" />
-                        <span>{isArabic ? 'تم التحقق عبر Google' : 'Verified via Google'}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/70 hover:text-white cursor-pointer transition-colors"
-                      >
-                        <LogOut size={13} />
-                        <span>{isArabic ? 'تسجيل الخروج' : 'Sign out'}</span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-3.5 pt-1">
-                      {user.picture ? (
-                        <img
-                          src={user.picture}
-                          alt={user.name}
-                          className="w-12 h-12 rounded-full ring-2 ring-[#00AEEF] object-cover shrink-0"
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-full bg-[#00AEEF] text-white font-black flex items-center justify-center shrink-0">
-                          {user.name.slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="font-bold text-base text-white truncate">{user.name}</p>
-                          <span
-                            title={isArabic ? 'حساب موثّق' : 'Verified Account'}
-                            aria-label={isArabic ? 'حساب موثّق' : 'Verified Account'}
-                            className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#1a1f2e] ring-[1.5px] ring-white/75 shadow-xs shrink-0"
-                          >
-                            <Check size={11} strokeWidth={3} className="text-white" />
-                          </span>
-                        </div>
-                        <p className="text-xs text-white/70 truncate" dir="ltr">{user.email}</p>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-white/15 flex items-center justify-between text-xs text-white/80">
-                      <span>{isArabic ? 'جاهزية المقال الحالية' : 'Your QA Progress'}</span>
-                      <span className="font-black text-[#00AEEF] text-sm tabular-nums">
-                        {checkedCount}/{totalTips} ({readinessPct}%)
-                      </span>
-                    </div>
-
-                    <a
-                      href="#playbook-stages"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document.getElementById('playbook-stages')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-950 px-5 py-3 rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer"
-                    >
-                      <BookOpenCheck size={16} className="text-[#00AEEF]" />
-                      <span>{isArabic ? 'ابدأ القراءة والفحص الآن' : 'Start Reading Playbook'}</span>
-                    </a>
-                  </div>
-                ) : (
-                  <div className="space-y-4 text-start">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-[11px] font-bold">
-                      <Lock size={12} className="text-[#00AEEF]" />
-                      <span>{isArabic ? 'محتوى حصري بأعضاء ميديسترا' : 'Sign In Required to Read'}</span>
-                    </div>
-
-                    <h2 className="text-xl sm:text-2xl font-black text-white leading-snug">
-                      {isArabic ? 'سجّل الدخول بحساب Google لفتح الدليل' : 'Sign in with Google to Unlock the Playbook'}
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                      {authPromptNotice
-                        ? isArabic
-                          ? 'سجّل الدخول بحساب Google المعتمد أولاً لتشغيل محاكي تقييم المقالات وقراءة الدليل.'
-                          : 'Sign in with your authorized Google account first to launch the Article Evaluator & read the Playbook.'
-                        : isArabic
-                          ? 'ادخل بحسابك على جوجل لعرض المراحل الخمس الكاملة، أمثلة الصح والخطأ الطبية، وحفظ نتيجة جاهزية مقالك تلقائياً.'
-                          : 'Verify with your Google account to unlock all 5 interactive SEO stages, healthcare Do/Don’t examples, and your live publishing readiness tracker.'}
-                    </p>
-
-                    {GOOGLE_CLIENT_ID ? (
-                      <div className="pt-2 space-y-2">
-                        <div ref={googleBtnRef} className="min-h-[44px] flex items-center" />
-                        {!gsiReady && !gsiError && (
-                          <p className="text-[11px] text-white/65">
-                            {isArabic ? 'جاري تحميل زر Google Sign-In...' : 'Loading Google Sign-In...'}
-                          </p>
-                        )}
-                        {gsiError && (
-                          <p className="text-[11px] text-amber-300 flex items-center gap-1.5">
-                            <AlertCircle size={13} />
-                            <span>{gsiError}</span>
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl bg-amber-500/15 border border-amber-300/35 p-3.5 text-xs text-amber-100 leading-relaxed">
-                        <p className="font-bold flex items-center gap-1.5 mb-1">
-                          <AlertCircle size={14} className="text-amber-300 shrink-0" />
-                          <span>{isArabic ? 'بانتظار ربط Google Client ID' : 'Google OAuth Client ID Not Configured Yet'}</span>
-                        </p>
-                        <p className="text-white/80">
-                          {isArabic
-                            ? 'أضف الروابط في Google Cloud واضغط Create ثم أرسل لي الـ Client ID لتفعيل زر الدخول فوراً.'
-                            : 'Complete OAuth Client creation in Google Cloud Console and set VITE_GOOGLE_CLIENT_ID to activate live Google Sign-In.'}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+              <GoogleHeroAuthCard
+                user={user}
+                gsiReady={gsiReady}
+                gsiError={gsiError}
+                googleBtnRef={googleBtnRef}
+                onSignOut={handleSignOut}
+                isArabic={isArabic}
+                authPromptNotice={authPromptNotice}
+                summaryLeft={isArabic ? 'جاهزية المقال الحالية' : 'Your QA Progress'}
+                summaryRight={`${checkedCount}/${totalTips} (${readinessPct}%)`}
+                actionSlot={
+                  <a
+                    href="#playbook-stages"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document
+                        .getElementById('playbook-stages')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-950 px-5 py-3 rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer"
+                  >
+                    <BookOpenCheck size={16} className="text-[#00AEEF]" />
+                    <span>{isArabic ? 'ابدأ القراءة والفحص الآن' : 'Start Reading Playbook'}</span>
+                  </a>
+                }
+              />
             </motion.div>
           </div>
         </div>
@@ -1026,60 +776,7 @@ export default function SeoPlaybookPage() {
           2. INTERACTIVE PLAYBOOK CONTENT (LOCKED UNTIL GOOGLE SIGN-IN)
       ===================================================================== */}
       {!user ? (
-        <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-[30px] p-7 sm:p-11 border border-slate-200/70 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.08)] text-center">
-              <div className="w-14 h-14 rounded-2xl bg-sky-50 text-[#00AEEF] flex items-center justify-center mx-auto mb-5">
-                <Lock size={26} />
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-3">
-                {isArabic
-                  ? 'المحتوى محمي — سجّل الدخول بجوجل للمتابعة'
-                  : 'Playbook Locked — Sign In with Google to Read'}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed mb-7">
-                {isArabic
-                  ? 'يحتوي الدليل على 5 مراحل احترافية، 15 قاعدة موثقة من Google Search Central، أمثلة عملية للصح والخطأ في المحتوى الطبي، ومؤشر جاهزية تفاعلي قبل النشر.'
-                  : 'Unlock all 5 stages, 15 Google-verified healthcare SEO rules, interactive Do vs. Don’t medical examples, and your live Readiness Scorecard.'}
-              </p>
-
-              {/* Preview Stage Pills */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-8 text-start">
-                {PLAYBOOK_STAGES.map((st) => (
-                  <div
-                    key={st.id}
-                    className="rounded-2xl p-3.5 bg-[#F8FAFC] border border-slate-200/80"
-                  >
-                    <div className="text-[11px] font-black mb-1" style={{ color: st.accent }}>
-                      STAGE {st.number}
-                    </div>
-                    <div className="text-xs font-bold text-slate-800 line-clamp-2">
-                      {isArabic ? st.title_ar : st.title_en}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {GOOGLE_CLIENT_ID ? (
-                <div className="flex flex-col items-center gap-2">
-                  <div ref={gateBtnRef} className="min-h-[44px]" />
-                </div>
-              ) : (
-                <a
-                  href="#hero"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-bold"
-                >
-                  <Lock size={14} />
-                  <span>{isArabic ? 'أضف Google Client ID في الأعلى' : 'Google Client ID Required Above'}</span>
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
+        <LockedGateSection gateBtnRef={gateBtnRef} isArabic={isArabic} />
       ) : (
         <>
           {/* Sticky Interactive Toolbar & Filter Bar */}
@@ -1177,6 +874,15 @@ export default function SeoPlaybookPage() {
                     {isArabic ? `الجاهزية: ${readinessPct}%` : `Readiness: ${readinessPct}%`}
                   </span>
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() => setIsInfographicOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-slate-800 hover:text-[#0284c7] border border-slate-200/90 hover:border-[#00AEEF]/40 shadow-2xs text-xs font-bold transition-all cursor-pointer"
+                >
+                  <ImageIcon size={14} className="text-[#00AEEF]" />
+                  <span>{isArabic ? 'صورة توضيحية' : 'Visual Guide'}</span>
+                </button>
               </div>
             </div>
 
@@ -1486,14 +1192,54 @@ export default function SeoPlaybookPage() {
                 </div>
               </div>
             </section>
-
-            {/* =====================================================================
-                4. INLINE GOOGLE POLICY ARTICLE EVALUATOR (AFTER PLAYBOOK STAGES)
-            ===================================================================== */}
-            <ArticlePolicyEvaluator isArabic={isArabic} />
           </main>
         </>
       )}
+
+      {/* Infographic Full-View Lightbox */}
+      <AnimatePresence>
+        {isInfographicOpen && (
+          <div
+            onClick={() => setIsInfographicOpen(false)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isArabic ? 'صورة توضيحية لهيكل المقال الطبي' : 'Medestra SEO Article Structure Infographic'}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl max-h-[90vh] bg-white rounded-[28px] border border-slate-200/80 shadow-2xl overflow-hidden flex flex-col"
+            >
+              <div className="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-4 bg-white">
+                <span className="text-xs sm:text-sm font-black text-slate-900">
+                  {isArabic
+                    ? 'صورة توضيحية — هيكل المقال الطبي المتكامل (Medestra SEO)'
+                    : 'Medestra® SEO Article Structure Infographic'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsInfographicOpen(false)}
+                  aria-label={isArabic ? 'إغلاق الصورة' : 'Close infographic'}
+                  className="w-8 h-8 rounded-full bg-[#F5F6F7] hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="overflow-auto p-3 sm:p-5 bg-[#f8fafc] flex items-center justify-center">
+                <img
+                  src="/photos/Medestra%20SEO%20Article%20Structure%20Infographic.png"
+                  alt="Medestra SEO Article Structure Infographic"
+                  className="max-w-full max-h-[78vh] w-auto h-auto rounded-2xl shadow-sm object-contain"
+                />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <Footer />
       <WhatsAppButton />
