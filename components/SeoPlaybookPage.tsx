@@ -449,7 +449,6 @@ export default function SeoPlaybookPage() {
   const [highlightUnchecked, setHighlightUnchecked] = useState(false);
   const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
   const [copiedQa, setCopiedQa] = useState(false);
-  const [isEvaluatorOpen, setIsEvaluatorOpen] = useState(false);
   const [authPromptNotice, setAuthPromptNotice] = useState(false);
   const [gsiReady, setGsiReady] = useState(false);
   const [gsiError, setGsiError] = useState<string | null>(null);
@@ -652,7 +651,7 @@ export default function SeoPlaybookPage() {
   const handleOpenEvaluator = () => {
     if (user) {
       setAuthPromptNotice(false);
-      setIsEvaluatorOpen(true);
+      document.getElementById('article-evaluator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       setAuthPromptNotice(true);
       authCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -909,34 +908,14 @@ export default function SeoPlaybookPage() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <p className="font-bold text-base text-white truncate">{user.name}</p>
                           <span
                             title={isArabic ? 'حساب موثّق' : 'Verified Account'}
                             aria-label={isArabic ? 'حساب موثّق' : 'Verified Account'}
-                            className="inline-flex items-center justify-center shrink-0"
+                            className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#1a1f2e] ring-[1.5px] ring-white/75 shadow-xs shrink-0"
                           >
-                            <svg
-                              viewBox="0 0 24 24"
-                              className="w-[18px] h-[18px] drop-shadow-[0_1px_3px_rgba(255,255,255,0.28)]"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M12 1.8l2.5 1.8 3-.3 1 2.9 2.6 1.6-.6 3 1.3 2.7-1.9 2.3.2 3-2.9 1-1.6 2.6-3-.6-2.7 1.3-2.3-1.9-3 .2-1-2.9-2.6-1.6.6-3L1.7 9.8l1.9-2.3-.2-3 2.9-1L7.9 1l3 .6L12 1.8z"
-                                fill="#1a1f2e"
-                                stroke="#FFFFFF"
-                                strokeOpacity="0.45"
-                                strokeWidth="1.1"
-                              />
-                              <path
-                                d="M8.7 12.2l2.1 2.1 4.6-4.7"
-                                fill="none"
-                                stroke="#FFFFFF"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                            <Check size={11} strokeWidth={3} className="text-white" />
                           </span>
                         </div>
                         <p className="text-xs text-white/70 truncate" dir="ltr">{user.email}</p>
@@ -1507,15 +1486,14 @@ export default function SeoPlaybookPage() {
                 </div>
               </div>
             </section>
+
+            {/* =====================================================================
+                4. INLINE GOOGLE POLICY ARTICLE EVALUATOR (AFTER PLAYBOOK STAGES)
+            ===================================================================== */}
+            <ArticlePolicyEvaluator isArabic={isArabic} />
           </main>
         </>
       )}
-
-      <ArticlePolicyEvaluator
-        isOpen={isEvaluatorOpen}
-        onClose={() => setIsEvaluatorOpen(false)}
-        isArabic={isArabic}
-      />
 
       <Footer />
       <WhatsAppButton />

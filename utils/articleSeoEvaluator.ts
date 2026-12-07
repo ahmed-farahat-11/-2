@@ -1040,3 +1040,413 @@ export function evaluateArticleAgainstGooglePolicies(
     weaknesses,
   };
 }
+
+export type EvaluatableFieldKey =
+  | 'titleTag'
+  | 'primaryKeyword'
+  | 'metaDescription'
+  | 'urlSlug'
+  | 'h1'
+  | 'subheadings'
+  | 'body'
+  | 'author'
+  | 'citations'
+  | 'internalLinks'
+  | 'imageFilename'
+  | 'imageAlt'
+  | 'schema';
+
+export interface FieldAuditResult {
+  field: EvaluatableFieldKey;
+  status: 'strong' | 'moderate' | 'weak';
+  headline_en: string;
+  headline_ar: string;
+  reason_en: string;
+  reason_ar: string;
+  metric: string;
+}
+
+export function evaluateSingleField(
+  field: EvaluatableFieldKey,
+  input: ArticleEvaluatorInput
+): FieldAuditResult {
+  const fullReport = evaluateArticleAgainstGooglePolicies(input);
+  const allFindings = [...fullReport.strengths, ...fullReport.weaknesses];
+  const findById = (id: string) => allFindings.find((f) => f.id === id);
+
+  if (field === 'titleTag') {
+    const f = findById('onpage-title');
+    return {
+      field,
+      status: f?.type === 'strength' ? 'strong' : input.titleTag.trim() ? 'moderate' : 'weak',
+      headline_en: f?.headline_en || 'Title Tag Audit',
+      headline_ar: f?.headline_ar || 'فحص وسم العنوان',
+      reason_en: f?.reason_en || '',
+      reason_ar: f?.reason_ar || '',
+      metric: `${input.titleTag.trim().length} chars`,
+    };
+  }
+
+  if (field === 'primaryKeyword') {
+    const kw = input.primaryKeyword.trim();
+    if (!kw) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'No primary search topic specified',
+        headline_ar: 'لم يتم تحديد الكلمة المفتاحية أو الموضوع الأساسي',
+        reason_en:
+          'Google SEO Starter Guide requires a clear topical anchor so search intent, headings, and body context remain unified.',
+        reason_ar:
+          'عدم تحديد موضوع أساسي يجعل تقييم نية البحث وتوزيع الدلالة اللغوية داخل العنوان والمتن غير مكتمل.',
+        metric: 'Empty',
+      };
+    }
+    const wordLen = splitWords(kw).length;
+    const isStuffedPhrase = wordLen > 7;
+    if (isStuffedPhrase) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'Focus keyword looks overly long or multi-stuffed',
+        headline_ar: 'العبارة المستهدفة طويلة جداً وقد تميل لحشو الكلمات',
+        reason_en: `Contains ${wordLen} words. Over-stuffed target strings distort natural healthcare phrasing and hurt intent precision.`,
+        reason_ar: `العبارة تحتوي على ${wordLen} كلمات؛ استهداف جمل طويلة متكدسة يضعف الصياغة الطبيعية ونية البحث.`,
+        metric: `${wordLen} words`,
+      };
+    }
+    return {
+      field,
+      status: 'strong',
+      headline_en: 'Clear primary search topic defined',
+      headline_ar: 'موضوع أساسي محدد وواضح لنية البحث',
+      reason_en:
+        'Single coherent topic length supports natural semantic usage across the Title, H1, and first 100 words without forced repetition.',
+      reason_ar:
+        'طول الكلمة المستهدفة متوازن ويساعد على قياس الترابط الموضوعي الطبيعي في العنوان وأول 100 كلمة دون تكرار مصطنع.',
+      metric: `${wordLen} words`,
+    };
+  }
+
+  if (field === 'metaDescription') {
+    const f = findById('onpage-meta');
+    return {
+      field,
+      status: f?.type === 'strength' ? 'strong' : input.metaDescription.trim() ? 'moderate' : 'weak',
+      headline_en: f?.headline_en || 'Meta Description Audit',
+      headline_ar: f?.headline_ar || 'فحص الوصف التعريفي',
+      reason_en: f?.reason_en || '',
+      reason_ar: f?.reason_ar || '',
+      metric: `${input.metaDescription.trim().length} chars`,
+    };
+  }
+
+  if (field === 'urlSlug') {
+    const f = findById('onpage-url');
+    if (f) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: f.headline_en,
+        headline_ar: f.headline_ar,
+        reason_en: f.reason_en,
+        reason_ar: f.reason_ar,
+        metric: f.metric || 'Invalid URL',
+      };
+    }
+    return {
+      field,
+      status: 'strong',
+      headline_en: 'Clean, hyphenated URL structure',
+      headline_ar: 'بنية رابط نظيفة ومقروءة وفق معايير جوجل',
+      reason_en:
+        'Uses lowercase ASCII characters and hyphens cleanly with zero query parameters, underscores, or uppercase inconsistencies.',
+      reason_ar:
+        'الرابط يعتمد على حروف صغيرة مفصولة بشرطة (-) فقط بدون علامات استفهام أو رموز معقدة.',
+      metric: input.urlSlug.trim(),
+    };
+  }
+
+  if (field === 'h1') {
+    const h1Text = input.h1.trim();
+    if (!h1Text) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'Missing visible H1 heading',
+        headline_ar: 'غياب عنوان المقال الرئيسي (H1)',
+        reason_en:
+          'Google relies on a single descriptive H1 at the top of the page to confirm the main headline matches search intent.',
+        reason_ar:
+          'يعتمد جوجل على وسم H1 واحد واضح في بداية المقال لتأكيد تطابق العنوان مع نية البحث.',
+        metric: '0 chars',
+      };
+    }
+    const hype = HYPE_MEDICAL_CLAIM_REGEX.test(h1Text);
+    if (hype) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'Sensational or guaranteed medical claim in H1',
+        headline_ar: 'عنوان H1 يحتوي على وعود علاجية مبالغ فيها (YMYL Risk)',
+        reason_en:
+          'Absolute medical promises in the primary headline conflict with YMYL healthcare trust and editorial accuracy guidelines.',
+        reason_ar:
+          'وجود وعود شفاء قطعية في العنوان الرئيسي يتعارض مع معايير الثقة الطبية (YMYL) في جوجل.',
+        metric: `${h1Text.length} chars`,
+      };
+    }
+    const h1Words = new Set(splitWords(normalizeText(h1Text)));
+    const titleWords = splitWords(normalizeText(input.titleTag));
+    const overlap =
+      titleWords.length > 0 ? titleWords.filter((w) => h1Words.has(w)).length / titleWords.length : 1;
+    return {
+      field,
+      status: overlap >= 0.4 ? 'strong' : 'moderate',
+      headline_en:
+        overlap >= 0.4
+          ? 'H1 aligns coherently with Title and topic'
+          : 'H1 diverges significantly from <title> tag wording',
+      headline_ar:
+        overlap >= 0.4
+          ? 'عنوان H1 متناسق مع وسم <title> والموضوع'
+          : 'صياغة H1 متباعدة عن نص <title>',
+      reason_en:
+        overlap >= 0.4
+          ? 'The visible H1 stays clear and consistent with the title link without sensationalized YMYL claims.'
+          : 'Significant divergence between H1 and <title> increases the likelihood of Google rewriting the SERP title automatically.',
+      reason_ar:
+        overlap >= 0.4
+          ? 'عنوان H1 واضح ومتناغم مع وسم الصفحة وخالٍ من الصياغات المبالغ فيها.'
+          : 'التباعد الكبير بين H1 و <title> قد يدفع جوجل لإعادة صياغة العنوان في نتائج البحث تلقائياً.',
+      metric: `${h1Text.length} chars`,
+    };
+  }
+
+  if (field === 'subheadings') {
+    const lines = (input.subheadings || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length >= 3) {
+      return {
+        field,
+        status: 'strong',
+        headline_en: 'Clear multi-section subheading outline',
+        headline_ar: 'هيكلة فرعية منظمة تدعم الفهم والقراءة السريعة',
+        reason_en: `${lines.length} subheadings organize the article into scannable clinical sections for readers and Google’s passage indexing.`,
+        reason_ar: `وجود ${lines.length} عناوين فرعية يقسّم المقال لأقسام واضحة تسهل القراءة وفهم جوجل لبنية الفقرات.`,
+        metric: `${lines.length} headings`,
+      };
+    }
+    return {
+      field,
+      status: lines.length >= 1 ? 'moderate' : 'weak',
+      headline_en:
+        lines.length === 0
+          ? 'No subheadings (H2/H3) entered'
+          : 'Fewer than 3 subheadings may weaken scannability',
+      headline_ar:
+        lines.length === 0
+          ? 'لا توجد عناوين فرعية (H2/H3) لهيكلة المقال'
+          : 'عدد العناوين الفرعية قليل (أقل من 3 عناوين)',
+      reason_en:
+        'Google’s People-First & Mobile-First guidance favors breaking healthcare topics into structured sub-questions with H2/H3 headings.',
+      reason_ar:
+        'توصي إرشادات Google بتقسيم الموضوعات الطبية إلى محاور وأسئلة فرعية عبر H2/H3 لتجنب الكتل النصية الثقيلة.',
+      metric: `${lines.length} heading(s)`,
+    };
+  }
+
+  if (field === 'body') {
+    const fDepth = findById('eeat-depth');
+    const fStuff = findById('intent-stuffing');
+    const fHype = findById('eeat-hype');
+    const fMobile = findById('tech-mobile');
+    const primaryWeakness = fHype || (fStuff?.type === 'weakness' ? fStuff : null) || (fDepth?.type === 'weakness' ? fDepth : null) || (fMobile?.type === 'weakness' ? fMobile : null);
+
+    if (primaryWeakness) {
+      return {
+        field,
+        status: fullReport.wordCount >= 350 && !fHype && fStuff?.type !== 'weakness' ? 'moderate' : 'weak',
+        headline_en: primaryWeakness.headline_en,
+        headline_ar: primaryWeakness.headline_ar,
+        reason_en: primaryWeakness.reason_en,
+        reason_ar: primaryWeakness.reason_ar,
+        metric: `${fullReport.wordCount}w · ${fullReport.keywordDensityPct}% kw`,
+      };
+    }
+    return {
+      field,
+      status: 'strong',
+      headline_en: 'Strong YMYL body depth, natural density & mobile pacing',
+      headline_ar: 'قوة في العمق الطبي وتوزيع طبيعي للكلمات وملاءمة للموبايل',
+      reason_en: `${fullReport.wordCount} words across ${fullReport.paragraphCount} well-paced paragraphs with ${fullReport.keywordDensityPct}% keyword density and zero spam/hype triggers.`,
+      reason_ar: `يضم المتن ${fullReport.wordCount} كلمة في ${fullReport.paragraphCount} فقرات متوازنة بكثافة ${fullReport.keywordDensityPct}% بدون حشو أو وعود طبية مبالغ فيها.`,
+      metric: `${fullReport.wordCount}w · ${fullReport.keywordDensityPct}%`,
+    };
+  }
+
+  if (field === 'author') {
+    const f = findById('eeat-author');
+    return {
+      field,
+      status: f?.type === 'strength' ? 'strong' : input.authorName.trim() ? 'moderate' : 'weak',
+      headline_en: f?.headline_en || 'Author Audit',
+      headline_ar: f?.headline_ar || 'فحص الكاتب',
+      reason_en: f?.reason_en || '',
+      reason_ar: f?.reason_ar || '',
+      metric: f?.metric || 'Checked',
+    };
+  }
+
+  if (field === 'citations') {
+    const f = findById('eeat-citations');
+    return {
+      field,
+      status: f?.type === 'strength' ? 'strong' : input.citations.trim() ? 'moderate' : 'weak',
+      headline_en: f?.headline_en || 'Citations & Date Audit',
+      headline_ar: f?.headline_ar || 'فحص المصادر والتاريخ',
+      reason_en: f?.reason_en || '',
+      reason_ar: f?.reason_ar || '',
+      metric: f?.metric || 'Checked',
+    };
+  }
+
+  if (field === 'internalLinks') {
+    const f = findById('links-anchors');
+    return {
+      field,
+      status: f?.type === 'strength' ? 'strong' : input.internalLinksRaw.trim() ? 'moderate' : 'weak',
+      headline_en: f?.headline_en || 'Internal Links Audit',
+      headline_ar: f?.headline_ar || 'فحص الروابط الداخلية',
+      reason_en: f?.reason_en || '',
+      reason_ar: f?.reason_ar || '',
+      metric: f?.metric || 'Checked',
+    };
+  }
+
+  if (field === 'imageFilename') {
+    const imgFile = input.imageFilename.trim();
+    const hasModern = /\.(webp|avif)$/i.test(imgFile);
+    const genericName = /^(img_|dsc|photo_|image_?\d|screenshot|untitled)/i.test(imgFile);
+    if (imgFile && hasModern && !genericName) {
+      return {
+        field,
+        status: 'strong',
+        headline_en: 'Descriptive WebP/AVIF filename protects speed & image indexing',
+        headline_ar: 'اسم ملف وصفي بصيغة WebP/AVIF يحمي السرعة وأرشفة الصور',
+        reason_en:
+          'Modern compressed formats (WebP/AVIF) reduce LCP load times while descriptive filenames give Google Images clear topical signals.',
+        reason_ar:
+          'استخدام WebP/AVIF يسرّع التحميل (Core Web Vitals) والاسم الوصفي يساعد جوجل على فهم موضوع الصورة.',
+        metric: imgFile,
+      };
+    }
+    return {
+      field,
+      status: imgFile && !genericName ? 'moderate' : 'weak',
+      headline_en: !imgFile
+        ? 'Missing image filename'
+        : genericName
+          ? 'Generic camera/screenshot filename (e.g., IMG_ or Screenshot)'
+          : 'Non-WebP/AVIF format may increase payload weight',
+      headline_ar: !imgFile
+        ? 'لم يتم إدخال اسم ملف الصورة'
+        : genericName
+          ? 'اسم الصورة عام/افتراضي (مثل IMG_ أو Screenshot)'
+          : 'صيغة الصورة ليست WebP/AVIF الحديثة',
+      reason_en:
+        'Google Images SEO recommends meaningful hyphenated filenames alongside next-gen WebP/AVIF compression to safeguard Core Web Vitals.',
+      reason_ar:
+        'توصي معايير Google Images بتسمية الصور بأسماء وصفية مع استخدام صيغ WebP/AVIF الخفيفة للحفاظ على سرعة الصفحة.',
+      metric: imgFile || 'Empty',
+    };
+  }
+
+  if (field === 'imageAlt') {
+    const imgAlt = input.imageAlt.trim();
+    const kw = input.primaryKeyword.trim();
+    const altKwCount = kw ? countKeywordOccurrences(imgAlt, kw) : 0;
+    const altWords = splitWords(imgAlt).length;
+    if (!imgAlt) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'Missing image Alt text',
+        headline_ar: 'غياب وصف الصورة (Alt Text)',
+        reason_en:
+          'Empty Alt attributes prevent screen readers and Google Images from understanding what the medical visual illustrates.',
+        reason_ar:
+          'ترك Alt فارغاً يحرم قارئات الشاشة و Google Images من فهم محتوى الرسم أو الصورة الطبية.',
+        metric: '0 chars',
+      };
+    }
+    if (altKwCount >= 3 || altWords > 24) {
+      return {
+        field,
+        status: 'weak',
+        headline_en: 'Alt text appears overly long or keyword-stuffed',
+        headline_ar: 'نص Alt طويل جداً أو يحتوي على تكرار للكلمات المفتاحية',
+        reason_en: `${altWords} words detected in Alt text. Over-stuffed Alt text violates Google Spam & Image SEO best practices.`,
+        reason_ar: `تم رصد ${altWords} كلمة في الـ Alt؛ حشو الكلمات داخل Alt يُعد ممارسة سبام في معايير Google Images.`,
+        metric: `${altWords} words`,
+      };
+    }
+    return {
+      field,
+      status: altWords >= 3 ? 'strong' : 'moderate',
+      headline_en:
+        altWords >= 3
+          ? 'Concise, accessible visual Alt description'
+          : 'Alt text may be too brief to describe the visual context',
+      headline_ar:
+        altWords >= 3
+          ? 'وصف Alt موجز وواضح بدون حشو'
+          : 'وصف Alt مقتضب جداً وقد لا يوضح محتوى الصورة',
+      reason_en:
+        altWords >= 3
+          ? 'Describes the image naturally without repeating keywords unnecessarily.'
+          : 'Adding slightly more visual context helps accessibility and Google Image understanding.',
+      reason_ar:
+        altWords >= 3
+          ? 'النص يصف محتوى الصورة بسلاسة دون حشو كلمات مفتاحية.'
+          : 'النص قصير للغاية وقد لا يكفي لشرح ما يظهر بالصورة للقارئ ومحرك البحث.',
+      metric: `${altWords} words`,
+    };
+  }
+
+  // schema
+  const fSchema = findById('tech-schema');
+  const fCanon = findById('tech-canonical');
+  const schemaChecks = [
+    input.hasArticleSchema,
+    input.hasAuthorSchema,
+    input.hasBreadcrumbSchema,
+    input.hasSelfCanonical,
+  ].filter(Boolean).length;
+
+  if (schemaChecks === 4) {
+    return {
+      field: 'schema',
+      status: 'strong',
+      headline_en: fSchema?.headline_en || 'Complete Schema & Canonical Signals',
+      headline_ar: fSchema?.headline_ar || 'اكتمال السكيما والكانونيكال',
+      reason_en:
+        'Article, Author Person, BreadcrumbList JSON-LD, and self-referencing Canonical are all active, maximizing machine readability and indexing clarity.',
+      reason_ar:
+        'توفّر عناصر السكيما الأربعة مع الكانونيكال يمنح جوجل ومحركات الذكاء الاصطناعي وضوحاً تقنياً كاملاً للصفحة.',
+      metric: '4/4 active',
+    };
+  }
+  const activeWeakness = !input.hasSelfCanonical ? fCanon : fSchema;
+  return {
+    field: 'schema',
+    status: schemaChecks >= 2 ? 'moderate' : 'weak',
+    headline_en: activeWeakness?.headline_en || 'Incomplete technical Schema / Canonical signals',
+    headline_ar: activeWeakness?.headline_ar || 'نقص في إشارات السكيما أو الكانونيكال',
+    reason_en: activeWeakness?.reason_en || '',
+    reason_ar: activeWeakness?.reason_ar || '',
+    metric: `${schemaChecks}/4 active`,
+  };
+}
