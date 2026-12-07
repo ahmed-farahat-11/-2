@@ -38,7 +38,7 @@ const GOOGLE_CLIENT_ID =
   (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ||
   '23833924659-l653og3ubfr7rul5cdqudlfqmjmda559.apps.googleusercontent.com';
 
-const ALLOWED_EMAILS = ['rewannagy311@gmail.com'];
+const ALLOWED_EMAILS = ['rewannagy311@gmail.com', 'doc.mahmoud.hussein@gmail.com'];
 
 const isAuthorizedEmail = (email?: string): boolean => {
   if (!email) return false;
@@ -486,8 +486,8 @@ export default function SeoPlaybookPage() {
             if (!isAuthorizedEmail(profile.email)) {
               setGsiError(
                 isArabic
-                  ? `الدخول مسموح فقط للبريد المصرح به (${ALLOWED_EMAILS[0]}). البريد المستخدم: ${profile.email}`
-                  : `Access restricted to ${ALLOWED_EMAILS[0]}. Signed-in account (${profile.email}) is not authorized.`
+                  ? `الدخول مسموح فقط للحسابات المصرح بها في ميديسترا. البريد المستخدم (${profile.email}) غير مصرح له.`
+                  : `Access restricted to authorized Medestra accounts only. (${profile.email}) is not authorized.`
               );
               return;
             }
