@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import {
   ShieldCheck,
   Search,
-  Sparkles,
+  ListChecks,
   Check,
   ArrowUpRight,
   Lock,
@@ -662,7 +662,7 @@ export default function SeoPlaybookPage() {
         name: pageTitle,
         description: pageDescription,
         url: canonicalUrl,
-        image: 'https://medestra.me/photos/SEO%20MEDESTRA.webp',
+        image: 'https://medestra.me/photos/SEO%20PLAY%20MEDESTRA.webp',
         publisher: { '@id': 'https://medestra.me/#organization' },
         about: {
           '@type': 'Thing',
@@ -717,11 +717,11 @@ export default function SeoPlaybookPage() {
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content="https://medestra.me/photos/SEO%20MEDESTRA.webp" />
+        <meta property="og:image" content="https://medestra.me/photos/SEO%20PLAY%20MEDESTRA.webp" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="twitter:image" content="https://medestra.me/photos/SEO%20MEDESTRA.webp" />
+        <meta name="twitter:image" content="https://medestra.me/photos/SEO%20PLAY%20MEDESTRA.webp" />
         <script type="application/ld+json">{JSON.stringify(playbookJsonLd)}</script>
       </Helmet>
 
@@ -736,7 +736,7 @@ export default function SeoPlaybookPage() {
       >
         <div className="absolute inset-0 z-0 pointer-events-none select-none">
           <motion.img
-            src="/photos/SEO%20MEDESTRA.webp"
+            src="/photos/SEO%20PLAY%20MEDESTRA.webp"
             alt="Medestra SEO Content & Publishing Playbook — YMYL Healthcare Standard"
             width={1600}
             height={900}
@@ -853,8 +853,8 @@ export default function SeoPlaybookPage() {
                 {user ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-emerald-200 text-[11px] font-bold">
-                        <CheckCircle2 size={13} />
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold">
+                        <CheckCircle2 size={13} className="text-[#00AEEF]" />
                         <span>{isArabic ? 'تم التحقق عبر Google' : 'Verified via Google'}</span>
                       </div>
                       <button
@@ -1078,11 +1078,11 @@ export default function SeoPlaybookPage() {
                   onClick={() => setHighlightUnchecked((v) => !v)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     highlightUnchecked
-                      ? 'bg-amber-50 border-amber-300 text-amber-800'
+                      ? 'bg-[#00AEEF] border-[#00AEEF] text-white shadow-2xs'
                       : 'bg-sky-50 border-sky-200/80 text-[#0284c7] hover:bg-sky-100/70'
                   }`}
                 >
-                  <Sparkles size={13} />
+                  <ListChecks size={14} />
                   <span>
                     {highlightUnchecked
                       ? isArabic
@@ -1097,9 +1097,9 @@ export default function SeoPlaybookPage() {
                 <button
                   type="button"
                   onClick={handleCopyQaSummary}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#F5F6F7] hover:bg-slate-200/80 text-slate-700 border border-slate-200/90 transition-all cursor-pointer"
                 >
-                  {copiedQa ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                  {copiedQa ? <Check size={13} className="text-[#00AEEF]" /> : <Copy size={13} />}
                   <span>
                     {copiedQa
                       ? isArabic
@@ -1117,11 +1117,11 @@ export default function SeoPlaybookPage() {
                     e.preventDefault();
                     document.getElementById('readiness-checker')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-slate-800 border border-slate-200/90 shadow-2xs text-xs font-bold hover:border-[#00AEEF]/40 hover:text-[#0284c7] transition-all cursor-pointer"
                 >
                   <span
-                    className={`w-2 h-2 rounded-full ${
-                      readinessPct === 100 ? 'bg-emerald-400' : 'bg-[#00AEEF] animate-pulse'
+                    className={`w-2 h-2 rounded-full bg-[#00AEEF] ${
+                      readinessPct === 100 ? '' : 'animate-pulse'
                     }`}
                   />
                   <span className="tabular-nums">
@@ -1216,7 +1216,7 @@ export default function SeoPlaybookPage() {
                       <div
                         className={`self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-extrabold tabular-nums border ${
                           stageComplete
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                            ? 'bg-sky-50 border-[#00AEEF]/35 text-[#0284c7]'
                             : 'bg-[#F8FAFC] border-slate-200 text-slate-600'
                         }`}
                       >
@@ -1236,9 +1236,9 @@ export default function SeoPlaybookPage() {
                             key={tip.id}
                             className={`rounded-2xl p-4 sm:p-5 border transition-all duration-200 ${
                               isChecked
-                                ? 'bg-sky-50/45 border-[#00AEEF]/35'
+                                ? 'bg-white border-[#00AEEF]/45 shadow-[0_8px_24px_-12px_rgba(0,174,239,0.18)]'
                                 : highlightBorder
-                                  ? 'bg-amber-50/40 border-amber-300 ring-2 ring-amber-300/40'
+                                  ? 'bg-white border-[#00AEEF] ring-2 ring-[#00AEEF]/20'
                                   : 'bg-[#F8FAFC] border-slate-200/80 hover:border-slate-300'
                             }`}
                           >
@@ -1319,16 +1319,18 @@ export default function SeoPlaybookPage() {
                                       transition={{ duration: 0.2 }}
                                       className="overflow-hidden"
                                     >
-                                      <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-200/70">
-                                        <div className="rounded-xl p-3 bg-emerald-50/70 border border-emerald-200/80 text-xs text-emerald-950 leading-relaxed">
-                                          <span className="font-black text-emerald-700 block mb-1">
-                                            ✓ {isArabic ? 'التطبيق الصحيح (Do)' : 'Recommended (Do)'}
+                                      <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-slate-200/70">
+                                        <div className="rounded-xl p-3.5 bg-white border border-slate-200/90 border-s-[3px] border-s-[#00AEEF] shadow-2xs text-xs text-slate-700 leading-relaxed">
+                                          <span className="font-bold text-[#0284c7] flex items-center gap-1.5 mb-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#00AEEF]" />
+                                            {isArabic ? 'التطبيق الصحيح (Medestra Standard)' : 'Recommended Approach'}
                                           </span>
                                           {isArabic ? tip.doExample_ar : tip.doExample_en}
                                         </div>
-                                        <div className="rounded-xl p-3 bg-rose-50/70 border border-rose-200/80 text-xs text-rose-950 leading-relaxed">
-                                          <span className="font-black text-rose-700 block mb-1">
-                                            ✗ {isArabic ? 'تجنّبه تماماً (Don’t)' : 'Avoid (Don’t)'}
+                                        <div className="rounded-xl p-3.5 bg-[#F5F6F7] border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+                                          <span className="font-bold text-slate-500 flex items-center gap-1.5 mb-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                                            {isArabic ? 'تجنّبه (Common Mistake)' : 'Avoid'}
                                           </span>
                                           {isArabic ? tip.dontExample_ar : tip.dontExample_en}
                                         </div>
@@ -1348,47 +1350,62 @@ export default function SeoPlaybookPage() {
             )}
 
             {/* =====================================================================
-                3. INTERACTIVE PRE-PUBLISH READINESS SCORECARD (DARK EDITORIAL)
+                3. PHOTO-BACKED EDITORIAL READINESS SCORECARD (MATCHES SERVICELANDING)
             ===================================================================== */}
             <section
               id="readiness-checker"
-              className="scroll-mt-36 rounded-[30px] bg-[#0a0f18] text-white p-6 sm:p-10 border border-slate-800 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.45)]"
+              className="scroll-mt-36 relative rounded-[32px] overflow-hidden bg-[#0a0f18] text-white p-7 sm:p-11 md:p-12 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.24)]"
             >
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+              <img
+                src="/photos/SEO%20MEDESTRA.webp"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none select-none"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: isRtl
+                    ? 'linear-gradient(270deg, rgba(6,10,18,0.90) 0%, rgba(6,10,18,0.68) 55%, rgba(6,10,18,0.82) 100%)'
+                    : 'linear-gradient(90deg, rgba(6,10,18,0.90) 0%, rgba(6,10,18,0.68) 55%, rgba(6,10,18,0.82) 100%)',
+                }}
+              />
+
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
                 <div className="max-w-xl">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold mb-4">
-                    <span>
-                      {isArabic ? 'مؤشر جاهزية النشر — Medestra® QA' : 'Medestra® Pre-Publish QA Tracker'}
-                    </span>
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-3">
+                  <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
+                  <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-white/80 mb-2">
+                    {isArabic ? 'مؤشر جاهزية النشر · MEDESTRA QA' : 'MEDESTRA® PRE-PUBLISH QA TRACKER'}
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 text-white">
                     {isArabic ? 'نسبة جاهزية مقالك للنشر' : 'Article Publishing Readiness Score'}
                   </h2>
-                  <p className="text-sm text-white/75 leading-relaxed">
+                  <p className="text-sm text-white/80 leading-relaxed">
                     {isArabic
                       ? 'علّم على كل قاعدة أعلاه أثناء مراجعة مسودة المقال. يتم حفظ تقدمك تلقائياً في متصفحك حتى لا تفقد أي خطوة.'
                       : 'Check off each rule above as you finalize your draft in the CMS. Your progress saves automatically in your browser.'}
                   </p>
                 </div>
 
-                <div className="bg-white/[0.06] border border-white/15 rounded-2xl p-5 sm:p-6 min-w-[260px]">
+                <div className="bg-white/[0.10] backdrop-blur-xl border border-white/20 rounded-[24px] p-5 sm:p-6 min-w-[260px] shadow-lg">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white/75">
                       {isArabic ? 'الاكتمال' : 'Completion'}
                     </span>
-                    <span className="text-3xl sm:text-4xl font-black text-[#00AEEF] tabular-nums">
+                    <span className="text-3xl sm:text-4xl font-black text-white tabular-nums">
                       {readinessPct}%
                     </span>
                   </div>
 
-                  <div className="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden my-3.5">
+                  <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden my-3.5">
                     <div
-                      className="h-full bg-gradient-to-r from-[#00AEEF] via-amber-400 to-emerald-400 transition-all duration-300"
+                      className="h-full bg-[#00AEEF] rounded-full transition-all duration-300"
                       style={{ width: `${readinessPct}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-white/80">
+                  <div className="flex items-center justify-between text-xs text-white/85">
                     <span>
                       <strong className="text-white tabular-nums">{checkedCount}</strong>{' '}
                       {isArabic ? `من ${totalTips} معيار` : `of ${totalTips} standards met`}
@@ -1396,7 +1413,7 @@ export default function SeoPlaybookPage() {
                     <button
                       type="button"
                       onClick={resetProgress}
-                      className="inline-flex items-center gap-1 text-white/60 hover:text-white underline cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 text-white/75 hover:text-white underline cursor-pointer transition-colors"
                     >
                       <RotateCcw size={12} />
                       <span>{isArabic ? 'إعادة ضبط' : 'Reset'}</span>
@@ -1404,8 +1421,8 @@ export default function SeoPlaybookPage() {
                   </div>
 
                   {readinessPct === 100 && (
-                    <div className="mt-4 pt-3.5 border-t border-white/15 text-xs font-bold text-emerald-300 flex items-center gap-2">
-                      <CheckCircle2 size={16} className="shrink-0" />
+                    <div className="mt-4 pt-3.5 border-t border-white/20 text-xs font-bold text-white flex items-center gap-2">
+                      <CheckCircle2 size={16} className="text-[#00AEEF] shrink-0" />
                       <span>
                         {isArabic ? 'المقال جاهز للنشر على ميديسترا!' : 'Ready to Publish on Medestra®!'}
                       </span>
@@ -1419,37 +1436,59 @@ export default function SeoPlaybookPage() {
       )}
 
       {/* =====================================================================
-          4. CLOSING MEDESTRA EDITORIAL CTA BAND
+          4. PHOTO-BACKED EDITORIAL CTA BANNER (MATCHES SERVICELANDING EXACTLY)
       ===================================================================== */}
-      <section className="py-14 md:py-20 px-4 sm:px-6 lg:px-8 bg-[#0a0f18] text-white border-t border-slate-800/80 mt-auto">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-start">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00AEEF] mb-2">
-              {isArabic ? 'مصر · السعودية · إيطاليا' : 'Egypt · Saudi Arabia (KSA) · Italy'}
-            </p>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-              {isArabic ? 'هل تريد فريق ميديسترا يدير محتوى السيو لمنشأتك الطبية؟' : 'Want Medestra’s Medical SEO Team to Run This Playbook for You?'}
-            </h2>
-          </div>
+      <section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div className="max-w-6xl mx-auto">
+          <div className="relative rounded-[32px] overflow-hidden bg-[#0a0f18] p-8 sm:p-12 md:p-14 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.22)]">
+            <img
+              src="/photos/SEO%20MEDESTRA.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none select-none"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(6,10,18,0.88) 0%, rgba(6,10,18,0.62) 55%, rgba(6,10,18,0.84) 100%)',
+              }}
+            />
 
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-950 px-6 py-3 rounded-full font-bold text-xs sm:text-sm transition-all"
-            >
-              <MessageCircle size={15} className="text-[#00AEEF]" />
-              <span>{isArabic ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}</span>
-            </a>
-            <a
-              href="tel:+201130428384"
-              dir="ltr"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs sm:text-sm font-bold transition-all"
-            >
-              <PhoneCall size={14} className="text-[#00AEEF]" />
-              <span>+20 113 042 8384</span>
-            </a>
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7 text-start">
+              <div className="max-w-xl">
+                <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/80 mb-2">
+                  {isArabic ? 'مصر · السعودية · إيطاليا' : 'Egypt · Saudi Arabia (KSA) · Italy'}
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight tracking-tight">
+                  {isArabic
+                    ? 'هل تريد فريق ميديسترا يدير محتوى السيو لمنشأتك الطبية؟'
+                    : 'Want Medestra’s Medical SEO Team to Run This Playbook for You?'}
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm shadow-lg transition-all hover:-translate-y-0.5"
+                >
+                  <MessageCircle size={15} className="text-[#00AEEF]" />
+                  <span>{isArabic ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}</span>
+                </a>
+                <a
+                  href="tel:+201130428384"
+                  dir="ltr"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/30 backdrop-blur-md text-xs sm:text-sm font-bold transition-all"
+                >
+                  <PhoneCall size={14} className="text-[#00AEEF]" />
+                  <span>+20 113 042 8384</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

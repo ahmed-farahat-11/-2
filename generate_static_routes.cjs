@@ -152,7 +152,7 @@ const pageMeta = {
   'seo-playbook': {
     title: 'Medestra® SEO Content & Publishing Playbook | Medestra',
     description: 'Official YMYL Healthcare SEO Content & Publishing Playbook by Medestra for writing and publishing high-ranking medical articles across Egypt, Saudi Arabia (KSA), and Italy.',
-    image: '/photos/SEO MEDESTRA.webp'
+    image: '/photos/SEO PLAY MEDESTRA.webp'
   },
   'meta-ads-master': {
     title: 'Meta Ads Master Class for Healthcare | كورس إعلانات ميتا للقطاع الطبي - ميديسترا',
