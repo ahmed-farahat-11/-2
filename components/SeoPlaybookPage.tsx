@@ -33,8 +33,17 @@ const CALM_ACCENTS = ['#3B97DD', '#E06D63', '#DFA93D', '#6DB35B', '#4F72A8'];
 const CHECKLIST_STORAGE_KEY = 'medestra_seo_playbook_checks_v2';
 const AUTH_STORAGE_KEY = 'medestra_seo_playbook_google_user_v1';
 
-// Configure via VITE_GOOGLE_CLIENT_ID in .env (public OAuth 2.0 Web Client ID)
-const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || '';
+// Public OAuth 2.0 Web Client ID for Google Identity Services
+const GOOGLE_CLIENT_ID =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ||
+  '23833924659-l653og3ubfr7rul5cdqudlfqmjmda559.apps.googleusercontent.com';
+
+const ALLOWED_EMAILS = ['rewannagy311@gmail.com'];
+
+const isAuthorizedEmail = (email?: string): boolean => {
+  if (!email) return false;
+  return ALLOWED_EMAILS.includes(email.trim().toLowerCase());
+};
 
 interface GoogleUserProfile {
   name: string;
@@ -401,10 +410,10 @@ function decodeGoogleJwt(token: string): GoogleUserProfile | null {
         .join('')
     );
     const parsed = JSON.parse(jsonPayload);
-    if (!parsed?.email || !parsed?.sub) return null;
+    if (!parsed?.email || !parsed?.sub || parsed.email_verified === false) return null;
     return {
       name: parsed.name || parsed.email.split('@')[0],
-      email: parsed.email,
+      email: String(parsed.email),
       picture: parsed.picture,
       sub: parsed.sub,
     };
@@ -421,7 +430,9 @@ export default function SeoPlaybookPage() {
   const [user, setUser] = useState<GoogleUserProfile | null>(() => {
     try {
       const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as GoogleUserProfile) : null;
+      if (!saved) return null;
+      const parsed = JSON.parse(saved) as GoogleUserProfile;
+      return isAuthorizedEmail(parsed?.email) ? parsed : null;
     } catch {
       return null;
     }
@@ -464,13 +475,28 @@ export default function SeoPlaybookPage() {
           callback: (response: { credential?: string }) => {
             if (!response?.credential) return;
             const profile = decodeGoogleJwt(response.credential);
-            if (profile) {
-              setUser(profile);
-              try {
-                localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(profile));
-              } catch {
-                // ignore storage limits
-              }
+            if (!profile) {
+              setGsiError(
+                isArabic
+                  ? 'تعذّر التحقق من حساب Google. حاول مرة أخرى.'
+                  : 'Unable to verify Google account. Please try again.'
+              );
+              return;
+            }
+            if (!isAuthorizedEmail(profile.email)) {
+              setGsiError(
+                isArabic
+                  ? `الدخول مسموح فقط للبريد المصرح به (${ALLOWED_EMAILS[0]}). البريد المستخدم: ${profile.email}`
+                  : `Access restricted to ${ALLOWED_EMAILS[0]}. Signed-in account (${profile.email}) is not authorized.`
+              );
+              return;
+            }
+            setGsiError(null);
+            setUser(profile);
+            try {
+              localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(profile));
+            } catch {
+              // ignore storage limits
             }
           },
           auto_select: false,
