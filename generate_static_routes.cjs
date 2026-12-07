@@ -149,6 +149,11 @@ const pageMeta = {
     description: 'مقالات وأدلة متخصصة في التسويق الطبي، السيو للعيادات، الذكاء الفائق في الرعاية الصحية، واستراتيجيات نمو المنشآت الطبية في مصر والسعودية وإيطاليا.',
     image: '/photos/service-medical-content.webp'
   },
+  'seo-playbook': {
+    title: 'Medestra® SEO Content & Publishing Playbook | Medestra',
+    description: 'Official YMYL Healthcare SEO Content & Publishing Playbook by Medestra for writing and publishing high-ranking medical articles across Egypt, Saudi Arabia (KSA), and Italy.',
+    image: '/photos/SEO MEDESTRA.webp'
+  },
   'meta-ads-master': {
     title: 'Meta Ads Master Class for Healthcare | كورس إعلانات ميتا للقطاع الطبي - ميديسترا',
     description: 'تعلم احتراف إعلانات فيسبوك وإنستجرام للعيادات والمستشفيات والمنتجات الطبية دون حظر وبأعلى عائد على الاستثمار.',

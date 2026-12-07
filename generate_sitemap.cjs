@@ -41,6 +41,7 @@ const pages = [
   '/policies',
   '/products',
   '/meni-clinic',
+  '/seo-playbook',
   '/blog',
   '/meta-ads-master',
   '/meta-ads-manager',

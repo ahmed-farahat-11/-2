@@ -45,6 +45,7 @@ const Navbar: React.FC = () => {
     normalizedPath === '/products/mepos' ||
     normalizedPath === '/meni-clinic' ||
     normalizedPath === '/products/meni-clinic' ||
+    normalizedPath === '/seo-playbook' ||
     normalizedPath === '/blog' ||
     normalizedPath.startsWith('/blog/');
   const isHeroTransparent = hasFullBleedHero && !scrolled && !isOpen;
