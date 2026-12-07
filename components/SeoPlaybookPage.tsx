@@ -20,12 +20,12 @@ import {
   Link2,
   Code2,
   AlertCircle,
-  MessageCircle,
-  PhoneCall,
+  ClipboardCheck,
 } from 'lucide-react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
+import ArticlePolicyEvaluator from './ArticlePolicyEvaluator';
 import { useLanguage, localizePath, type Language } from '../LanguageContext';
 
 const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -449,11 +449,14 @@ export default function SeoPlaybookPage() {
   const [highlightUnchecked, setHighlightUnchecked] = useState(false);
   const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
   const [copiedQa, setCopiedQa] = useState(false);
+  const [isEvaluatorOpen, setIsEvaluatorOpen] = useState(false);
+  const [authPromptNotice, setAuthPromptNotice] = useState(false);
   const [gsiReady, setGsiReady] = useState(false);
   const [gsiError, setGsiError] = useState<string | null>(null);
 
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
   const gateBtnRef = useRef<HTMLDivElement | null>(null);
+  const authCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -646,6 +649,16 @@ export default function SeoPlaybookPage() {
     }
   };
 
+  const handleOpenEvaluator = () => {
+    if (user) {
+      setAuthPromptNotice(false);
+      setIsEvaluatorOpen(true);
+    } else {
+      setAuthPromptNotice(true);
+      authCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   const canonicalUrl = 'https://medestra.me/seo-playbook/';
   const pageTitle = isArabic
     ? 'دليل ميديسترا لكتابة ونشر المحتوى الطبي والسيو | Medestra® SEO Playbook'
@@ -694,13 +707,6 @@ export default function SeoPlaybookPage() {
       },
     ],
   };
-
-  const waMessage = encodeURIComponent(
-    isArabic
-      ? 'مرحباً ميديسترا، أود التواصل بخصوص دليل السيو الطبي والخدمات.'
-      : 'Hello Medestra, I would like to connect regarding your Healthcare SEO Playbook & services.'
-  );
-  const waLink = `https://wa.me/201130428384?text=${waMessage}`;
 
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-col font-sans text-slate-900" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -840,16 +846,38 @@ export default function SeoPlaybookPage() {
                   ? 'القواعد العملية والأسرار المعتمدة من Google Search Central لكتابة مقالات طبية تتصدر نتائج البحث وتبني ثقة المرضى في مصر والسعودية وإيطاليا.'
                   : 'Practical tips, interactive Do vs. Don’t clinic examples, and verified Google Search Central standards for publishing high-ranking healthcare articles across Egypt, Saudi Arabia (KSA), and Italy.'}
               </motion.p>
+
+              {/* Editorial Hero CTA: قيّم مقالك (Opens Article Google Policy Evaluator) */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.34, ease: CINEMATIC_EASE }}
+                className="mt-8 flex flex-wrap items-center gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={handleOpenEvaluator}
+                  className="inline-flex items-center gap-2.5 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                >
+                  <ClipboardCheck size={16} className="text-[#00AEEF]" />
+                  <span>{isArabic ? 'قيّم مقالك' : 'Evaluate Your Article'}</span>
+                </button>
+              </motion.div>
             </div>
 
             {/* Frosted Google Sign-In Gate Card at Start of Page */}
             <motion.div
+              ref={authCardRef}
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.28, ease: CINEMATIC_EASE }}
               className="lg:col-span-5"
             >
-              <div className="rounded-[28px] bg-white/[0.11] backdrop-blur-xl border border-white/25 p-6 sm:p-7 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] text-white">
+              <div
+                className={`rounded-[28px] bg-white/[0.11] backdrop-blur-xl p-6 sm:p-7 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] text-white border transition-all duration-300 ${
+                  authPromptNotice ? 'border-[#00AEEF] ring-2 ring-[#00AEEF]/40' : 'border-white/25'
+                }`}
+              >
                 {user ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
@@ -881,7 +909,36 @@ export default function SeoPlaybookPage() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-bold text-base text-white truncate">{user.name}</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-bold text-base text-white truncate">{user.name}</p>
+                          <span
+                            title={isArabic ? 'حساب موثّق' : 'Verified Account'}
+                            aria-label={isArabic ? 'حساب موثّق' : 'Verified Account'}
+                            className="inline-flex items-center justify-center shrink-0"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="w-[18px] h-[18px] drop-shadow-[0_1px_3px_rgba(255,255,255,0.28)]"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M12 1.8l2.5 1.8 3-.3 1 2.9 2.6 1.6-.6 3 1.3 2.7-1.9 2.3.2 3-2.9 1-1.6 2.6-3-.6-2.7 1.3-2.3-1.9-3 .2-1-2.9-2.6-1.6.6-3L1.7 9.8l1.9-2.3-.2-3 2.9-1L7.9 1l3 .6L12 1.8z"
+                                fill="#1a1f2e"
+                                stroke="#FFFFFF"
+                                strokeOpacity="0.45"
+                                strokeWidth="1.1"
+                              />
+                              <path
+                                d="M8.7 12.2l2.1 2.1 4.6-4.7"
+                                fill="none"
+                                stroke="#FFFFFF"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </span>
+                        </div>
                         <p className="text-xs text-white/70 truncate" dir="ltr">{user.email}</p>
                       </div>
                     </div>
@@ -917,9 +974,13 @@ export default function SeoPlaybookPage() {
                     </h2>
 
                     <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                      {isArabic
-                        ? 'ادخل بحسابك على جوجل لعرض المراحل الخمس الكاملة، أمثلة الصح والخطأ الطبية، وحفظ نتيجة جاهزية مقالك تلقائياً.'
-                        : 'Verify with your Google account to unlock all 5 interactive SEO stages, healthcare Do/Don’t examples, and your live publishing readiness tracker.'}
+                      {authPromptNotice
+                        ? isArabic
+                          ? 'سجّل الدخول بحساب Google المعتمد أولاً لتشغيل محاكي تقييم المقالات وقراءة الدليل.'
+                          : 'Sign in with your authorized Google account first to launch the Article Evaluator & read the Playbook.'
+                        : isArabic
+                          ? 'ادخل بحسابك على جوجل لعرض المراحل الخمس الكاملة، أمثلة الصح والخطأ الطبية، وحفظ نتيجة جاهزية مقالك تلقائياً.'
+                          : 'Verify with your Google account to unlock all 5 interactive SEO stages, healthcare Do/Don’t examples, and your live publishing readiness tracker.'}
                     </p>
 
                     {GOOGLE_CLIENT_ID ? (
@@ -1092,6 +1153,15 @@ export default function SeoPlaybookPage() {
                         ? 'تمييز العناصر غير المكتملة'
                         : 'Highlight Unchecked'}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenEvaluator}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#00AEEF] hover:bg-[#0284c7] text-white shadow-2xs transition-all cursor-pointer"
+                >
+                  <ClipboardCheck size={14} />
+                  <span>{isArabic ? 'قيّم مقالك' : 'Evaluate Article'}</span>
                 </button>
 
                 <button
@@ -1350,84 +1420,90 @@ export default function SeoPlaybookPage() {
             )}
 
             {/* =====================================================================
-                3. PHOTO-BACKED EDITORIAL READINESS SCORECARD (MATCHES SERVICELANDING)
+                3. CLEAN MEDESTRA EDITORIAL READINESS SCORECARD (MATCHES WEBSITE IDENTITY)
             ===================================================================== */}
             <section
               id="readiness-checker"
-              className="scroll-mt-36 relative rounded-[32px] overflow-hidden bg-[#0a0f18] text-white p-7 sm:p-11 md:p-12 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.24)]"
+              className="scroll-mt-36 bg-white rounded-[30px] p-6 sm:p-10 md:p-12 border border-slate-200/70 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.06)]"
             >
-              <img
-                src="/photos/SEO%20MEDESTRA.webp"
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none select-none"
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background: isRtl
-                    ? 'linear-gradient(270deg, rgba(6,10,18,0.90) 0%, rgba(6,10,18,0.68) 55%, rgba(6,10,18,0.82) 100%)'
-                    : 'linear-gradient(90deg, rgba(6,10,18,0.90) 0%, rgba(6,10,18,0.68) 55%, rgba(6,10,18,0.82) 100%)',
-                }}
-              />
-
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                <div className="max-w-xl">
-                  <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
-                  <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-white/80 mb-2">
-                    {isArabic ? 'مؤشر جاهزية النشر · MEDESTRA QA' : 'MEDESTRA® PRE-PUBLISH QA TRACKER'}
-                  </p>
-                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-3 text-white">
-                    {isArabic ? 'نسبة جاهزية مقالك للنشر' : 'Article Publishing Readiness Score'}
-                  </h2>
-                  <p className="text-sm text-white/80 leading-relaxed">
-                    {isArabic
-                      ? 'علّم على كل قاعدة أعلاه أثناء مراجعة مسودة المقال. يتم حفظ تقدمك تلقائياً في متصفحك حتى لا تفقد أي خطوة.'
-                      : 'Check off each rule above as you finalize your draft in the CMS. Your progress saves automatically in your browser.'}
-                  </p>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-5 relative rounded-[24px] overflow-hidden aspect-[16/10] lg:aspect-[4/3] bg-[#F5F6F7] border border-slate-200/70 shadow-sm">
+                  <img
+                    src="/photos/SEO%20MEDESTRA.webp"
+                    alt={isArabic ? 'معايير تقييم المقالات في ميديسترا' : 'Medestra Editorial QA Standards'}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center"
+                  />
                 </div>
 
-                <div className="bg-white/[0.10] backdrop-blur-xl border border-white/20 rounded-[24px] p-5 sm:p-6 min-w-[260px] shadow-lg">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-white/75">
-                      {isArabic ? 'الاكتمال' : 'Completion'}
-                    </span>
-                    <span className="text-3xl sm:text-4xl font-black text-white tabular-nums">
-                      {readinessPct}%
-                    </span>
+                <div className="lg:col-span-7 space-y-5">
+                  <div>
+                    <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3" />
+                    <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#0284c7] mb-1.5">
+                      {isArabic ? 'مؤشر جاهزية النشر · MEDESTRA QA' : 'MEDESTRA® PRE-PUBLISH QA TRACKER'}
+                    </p>
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mb-2">
+                      {isArabic ? 'نسبة جاهزية مقالك للنشر' : 'Article Publishing Readiness Score'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {isArabic
+                        ? 'علّم على كل قاعدة أعلاه أثناء مراجعة مسودة المقال، أو افتح محاكي تقييم المقالات لفحص النص بالكامل وفق سياسات جوجل.'
+                        : 'Check off each rule above as you finalize your draft, or open the Article Evaluator to audit full Arabic/English copy against Google policies.'}
+                    </p>
                   </div>
 
-                  <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden my-3.5">
-                    <div
-                      className="h-full bg-[#00AEEF] rounded-full transition-all duration-300"
-                      style={{ width: `${readinessPct}%` }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-white/85">
-                    <span>
-                      <strong className="text-white tabular-nums">{checkedCount}</strong>{' '}
-                      {isArabic ? `من ${totalTips} معيار` : `of ${totalTips} standards met`}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={resetProgress}
-                      className="inline-flex items-center gap-1 text-white/75 hover:text-white underline cursor-pointer transition-colors"
-                    >
-                      <RotateCcw size={12} />
-                      <span>{isArabic ? 'إعادة ضبط' : 'Reset'}</span>
-                    </button>
-                  </div>
-
-                  {readinessPct === 100 && (
-                    <div className="mt-4 pt-3.5 border-t border-white/20 text-xs font-bold text-white flex items-center gap-2">
-                      <CheckCircle2 size={16} className="text-[#00AEEF] shrink-0" />
-                      <span>
-                        {isArabic ? 'المقال جاهز للنشر على ميديسترا!' : 'Ready to Publish on Medestra®!'}
+                  {/* Clean Soft Gray Inset Progress Card (Exact Services / Products DNA) */}
+                  <div className="rounded-[24px] bg-[#F5F6F7] border border-slate-200/70 p-5 sm:p-6">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        {isArabic ? 'الاكتمال' : 'Completion'}
+                      </span>
+                      <span className="text-3xl sm:text-4xl font-black text-slate-900 tabular-nums">
+                        {readinessPct}%
                       </span>
                     </div>
-                  )}
+
+                    <div className="w-full h-2 bg-slate-200/90 rounded-full overflow-hidden my-3.5">
+                      <div
+                        className="h-full bg-[#00AEEF] rounded-full transition-all duration-300"
+                        style={{ width: `${readinessPct}%` }}
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                      <span>
+                        <strong className="text-slate-900 tabular-nums">{checkedCount}</strong>{' '}
+                        {isArabic ? `من ${totalTips} معيار` : `of ${totalTips} standards met`}
+                      </span>
+                      <div className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={handleOpenEvaluator}
+                          className="inline-flex items-center gap-1.5 font-bold text-[#0284c7] hover:text-[#00AEEF] cursor-pointer transition-colors"
+                        >
+                          <ClipboardCheck size={13} />
+                          <span>{isArabic ? 'قيّم مقالك الآن' : 'Evaluate Article'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={resetProgress}
+                          className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 underline cursor-pointer transition-colors"
+                        >
+                          <RotateCcw size={12} />
+                          <span>{isArabic ? 'إعادة ضبط' : 'Reset'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {readinessPct === 100 && (
+                      <div className="mt-4 pt-3.5 border-t border-slate-200/80 text-xs font-bold text-[#0284c7] flex items-center gap-2">
+                        <CheckCircle2 size={16} className="text-[#00AEEF] shrink-0" />
+                        <span>
+                          {isArabic ? 'المقال جاهز للنشر على ميديسترا!' : 'Ready to Publish on Medestra®!'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </section>
@@ -1435,63 +1511,11 @@ export default function SeoPlaybookPage() {
         </>
       )}
 
-      {/* =====================================================================
-          4. PHOTO-BACKED EDITORIAL CTA BANNER (MATCHES SERVICELANDING EXACTLY)
-      ===================================================================== */}
-      <section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 mt-auto">
-        <div className="max-w-6xl mx-auto">
-          <div className="relative rounded-[32px] overflow-hidden bg-[#0a0f18] p-8 sm:p-12 md:p-14 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.22)]">
-            <img
-              src="/photos/SEO%20MEDESTRA.webp"
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-50 pointer-events-none select-none"
-            />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'linear-gradient(135deg, rgba(6,10,18,0.88) 0%, rgba(6,10,18,0.62) 55%, rgba(6,10,18,0.84) 100%)',
-              }}
-            />
-
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7 text-start">
-              <div className="max-w-xl">
-                <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/80 mb-2">
-                  {isArabic ? 'مصر · السعودية · إيطاليا' : 'Egypt · Saudi Arabia (KSA) · Italy'}
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight tracking-tight">
-                  {isArabic
-                    ? 'هل تريد فريق ميديسترا يدير محتوى السيو لمنشأتك الطبية؟'
-                    : 'Want Medestra’s Medical SEO Team to Run This Playbook for You?'}
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm shadow-lg transition-all hover:-translate-y-0.5"
-                >
-                  <MessageCircle size={15} className="text-[#00AEEF]" />
-                  <span>{isArabic ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}</span>
-                </a>
-                <a
-                  href="tel:+201130428384"
-                  dir="ltr"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/30 backdrop-blur-md text-xs sm:text-sm font-bold transition-all"
-                >
-                  <PhoneCall size={14} className="text-[#00AEEF]" />
-                  <span>+20 113 042 8384</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ArticlePolicyEvaluator
+        isOpen={isEvaluatorOpen}
+        onClose={() => setIsEvaluatorOpen(false)}
+        isArabic={isArabic}
+      />
 
       <Footer />
       <WhatsAppButton />
