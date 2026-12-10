@@ -190,6 +190,10 @@ const renderLocalizedRoutes = (prefix: string) => (
       path={`${prefix}/service/content-marketing`}
       element={<Navigate to={`${prefix}/service/medical-content`} replace />}
     />
+    <Route
+      path={`${prefix}/service/training`}
+      element={<Navigate to={`${prefix}/service/team-training`} replace />}
+    />
     <Route path={`${prefix}/service/:slug`} element={<ServiceLanding />} />
     <Route path={`${prefix}/sector/:slug`} element={<SectorLanding />} />
     <Route path={`${prefix}/about`} element={<AboutUsPage />} />
