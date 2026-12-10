@@ -10,7 +10,7 @@
 - **Languages:** العربية (Arabic), English, Italiano (Italian), Español (Spanish)
 - **Website:** https://medestra.me/
 - **Contact:** marketing@medestra.me | WhatsApp: +20 113 042 8384
-- **Last Updated:** 2026-12-08
+- **Last Updated:** 2026-12-10
 
 ## 2. Healthcare Sectors & Industries We Serve
 - **Hospitals (المستشفيات):** Full-funnel patient acquisition, Medical SEO, reputation management, and AI triage.
@@ -112,10 +112,10 @@
    - URL: https://medestra.me/blog/influencer-marketing-for-healthcare/
    - Author: Digital Marketing Experts | Date: 2026-06-25T11:00:00Z
    - Summary: Learn the right way to collaborate with social media influencers to bring real patients to your cosmetic or medical clinic.
-18. **Managing Clinic Peak Hours: Aligning Marketing with Operations** | إدارة أوقات الذروة في العيادة: توافق التسويق مع التشغيل
+18. **Managing Clinic Peak Hours: Aligning Medical Marketing with Clinical Operations** | إدارة أوقات الذروة في العيادة: كيف توازن بين ضغط الحملات الإعلانية وجودة التشغيل؟
    - URL: https://medestra.me/blog/managing-clinic-peak-hours/
-   - Author: Operations Dept - Medestra | Date: 2026-06-15T15:00:00Z
-   - Summary: A successful marketing campaign at the wrong time can ruin a clinic's reputation due to overcrowding and poor service.
+   - Author: Dr. Mahmoud Hussein | Date: 2026-12-10T10:00:00Z
+   - Summary: A practical operational playbook for clinics across Egypt, Saudi Arabia (KSA), and Italy to turn peak ad-driven bookings into seamless patient flow without waiting-room chaos.
 19. **How to Market Dietary Supplements on Social Media Without Getting Banned** | كيفية تسويق المكملات الغذائية على السوشيال ميديا بدون حظر حسابك الإعلاني
    - URL: https://medestra.me/blog/marketing-dietary-supplements-compliance/
    - Author: Ad Compliance Team | Date: 2026-08-13T10:00:00Z
