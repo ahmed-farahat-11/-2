@@ -232,6 +232,28 @@ const App: React.FC = () => {
     window.matchMedia &&
     window.matchMedia('(pointer: fine)').matches;
 
+  const [gsapReady, setGsapReady] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!isDesktopPointer) return;
+    let mounted = true;
+    const enable = () => {
+      if (mounted) setGsapReady(true);
+    };
+    if ('requestIdleCallback' in window) {
+      const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(enable, { timeout: 2200 });
+      return () => {
+        mounted = false;
+        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
+      };
+    }
+    const t = setTimeout(enable, 1800);
+    return () => {
+      mounted = false;
+      clearTimeout(t);
+    };
+  }, [isDesktopPointer]);
+
   if (isPrivatePresentation) {
     return (
       <HelmetProvider>
@@ -250,7 +272,7 @@ const App: React.FC = () => {
         <ScrollToTop />
         <CustomCursor />
         <GlobalBackground />
-        {isDesktopPointer && (
+        {isDesktopPointer && gsapReady && (
           <RouteErrorBoundary>
             <Suspense fallback={null}>
               <GsapGlobalEffects />

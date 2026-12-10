@@ -494,40 +494,45 @@ const Hero: React.FC = () => {
         />
       </div>
 
-      {/* LAYER 1: Outgoing Hero Background (Slow Cinematic Scale-Out Underneath) */}
+      {/* LAYER 1: Outgoing Hero Background (Rendered only during slide transitions) */}
       <motion.div
         style={{ x: bgX, y: bgY }}
         className="absolute -inset-4 z-0 pointer-events-none will-change-transform"
       >
-        <motion.img
-          key={`prev-${prevService.id}-${slideTick}`}
-          src={prevMedia.image}
-          alt=""
-          aria-hidden="true"
-          initial={{ scale: 1.0, opacity: 1 }}
-          animate={{ scale: 1.06, opacity: 0.9 }}
-          transition={{ duration: 1.15, ease: CINEMATIC_EASE }}
-          className="w-full h-full object-cover object-center"
-        />
+        {slideTick > 0 && (
+          <motion.img
+            key={`prev-${prevService.id}-${slideTick}`}
+            src={prevMedia.image}
+            alt=""
+            aria-hidden="true"
+            initial={{ scale: 1.0, opacity: 1 }}
+            animate={{ scale: 1.06, opacity: 0.9 }}
+            transition={{ duration: 1.15, ease: CINEMATIC_EASE }}
+            className="w-full h-full object-cover object-center"
+          />
+        )}
 
-        {/* LAYER 2: Incoming Active Hero Background (Cinematic Crossfade + Subtle Depth) */}
-        <AnimatePresence mode="sync">
+        {/* LAYER 2: Incoming Active Hero Background (Immediate paint on first load, cinematic crossfade on transitions) */}
+        <AnimatePresence mode="sync" initial={false}>
           <motion.img
             key={`active-${activeService.id}`}
             src={activeMedia.image}
             alt={`${activeTitle} — Medestra Medical Digital Marketing & Healthcare AI`}
             loading="eager"
+            decoding="sync"
             fetchPriority="high"
             initial={
-              portal
-                ? { opacity: 0, scale: 1.03 }
-                : { opacity: 0, scale: 1.08, x: direction * 22 }
+              slideTick === 0
+                ? false
+                : portal
+                  ? { opacity: 0, scale: 1.03 }
+                  : { opacity: 0, scale: 1.08, x: direction * 22 }
             }
             animate={{ opacity: 1, scale: 1.0, x: 0 }}
             exit={{ opacity: 0, scale: 1.05 }}
             transition={{
-              duration: portal ? 0.75 : 1.05,
-              delay: portal ? 0.25 : 0,
+              duration: slideTick === 0 ? 0 : portal ? 0.75 : 1.05,
+              delay: slideTick === 0 ? 0 : portal ? 0.25 : 0,
               ease: CINEMATIC_EASE,
             }}
             className="absolute inset-0 w-full h-full object-cover object-center"
@@ -613,26 +618,26 @@ const Hero: React.FC = () => {
             style={{ x: textX }}
             className="lg:col-span-5 xl:col-span-5 text-start pb-2 lg:pb-10"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeService.id}
-                initial={{ opacity: 0 }}
+                initial={slideTick === 0 ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, y: -18, transition: { duration: 0.28, ease: CINEMATIC_EASE } }}
               >
                 {/* Short Crisp White Editorial Bar */}
                 <motion.div
-                  initial={{ scaleX: 0, opacity: 0 }}
+                  initial={slideTick === 0 ? false : { scaleX: 0, opacity: 0 }}
                   animate={{ scaleX: 1, opacity: 1 }}
-                  transition={{ duration: 0.45, ease: CINEMATIC_EASE }}
+                  transition={{ duration: slideTick === 0 ? 0 : 0.45, ease: CINEMATIC_EASE }}
                   className={`w-8 h-[2.5px] bg-white rounded-full mb-3.5 ${isRtl ? 'origin-right' : 'origin-left'}`}
                 />
 
                 {/* Eyebrow */}
                 <motion.p
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={slideTick === 0 ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.05, ease: CINEMATIC_EASE }}
+                  transition={{ duration: slideTick === 0 ? 0 : 0.5, delay: slideTick === 0 ? 0 : 0.05, ease: CINEMATIC_EASE }}
                   className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85 drop-shadow-xs"
                 >
                   {activeEyebrow}
@@ -640,9 +645,9 @@ const Hero: React.FC = () => {
 
                 {/* Massive Bold Editorial Title */}
                 <motion.h1
-                  initial={{ opacity: 0, y: 22 }}
+                  initial={slideTick === 0 ? false : { opacity: 0, y: 22 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.62, delay: 0.12, ease: CINEMATIC_EASE }}
+                  transition={{ duration: slideTick === 0 ? 0 : 0.62, delay: slideTick === 0 ? 0 : 0.12, ease: CINEMATIC_EASE }}
                   className={`mt-2.5 text-3xl sm:text-5xl lg:text-[3.35rem] xl:text-[4rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
                     language === 'ar'
                       ? 'leading-[1.2] tracking-normal'
@@ -654,9 +659,9 @@ const Hero: React.FC = () => {
 
                 {/* Short Service Description */}
                 <motion.p
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={slideTick === 0 ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.22, ease: CINEMATIC_EASE }}
+                  transition={{ duration: slideTick === 0 ? 0 : 0.6, delay: slideTick === 0 ? 0 : 0.22, ease: CINEMATIC_EASE }}
                   className="mt-4 text-xs sm:text-sm md:text-[15px] text-white/85 leading-relaxed max-w-md font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
                 >
                   {activeDesc}
@@ -664,9 +669,9 @@ const Hero: React.FC = () => {
 
                 {/* Minimal Glass CTA Row (Accent Contact Circle + Thin-Border Explore Service Pill) */}
                 <motion.div
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={slideTick === 0 ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.32, ease: CINEMATIC_EASE }}
+                  transition={{ duration: slideTick === 0 ? 0 : 0.55, delay: slideTick === 0 ? 0 : 0.32, ease: CINEMATIC_EASE }}
                   className="mt-6 sm:mt-7 flex items-center gap-3"
                 >
                   <Link
@@ -741,8 +746,9 @@ const Hero: React.FC = () => {
                     <img
                       src={media.image}
                       alt={cardTitle}
-                      loading={queuePos < 3 ? 'eager' : 'lazy'}
+                      loading={queuePos < 2 ? 'eager' : 'lazy'}
                       decoding="async"
+                      fetchPriority="low"
                       draggable={false}
                       style={
                         media.cardObjectPosition
@@ -840,7 +846,7 @@ const Hero: React.FC = () => {
                     </motion.span>
                   </AnimatePresence>
                 </div>
-                <span className="text-xs sm:text-sm font-semibold text-white/50 tabular-nums">
+                <span className="text-xs sm:text-sm font-semibold text-white/75 tabular-nums">
                   / {formatNum(total)}
                 </span>
               </div>

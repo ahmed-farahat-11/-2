@@ -439,7 +439,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
               <h3 className="text-white font-semibold text-[14.5px] sm:text-[15.5px] leading-[1.25] tracking-[-0.015em] line-clamp-2">
                 {title}
               </h3>
-              <p className="text-white/55 text-[11px] sm:text-[11.5px] font-normal leading-snug mt-0.5 line-clamp-1">
+              <p className="text-white/75 text-[11px] sm:text-[11.5px] font-normal leading-snug mt-0.5 line-clamp-1">
                 {tagline}
               </p>
             </div>

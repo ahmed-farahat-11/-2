@@ -1,0 +1,324 @@
+import React from 'react';
+import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import { useLanguage, stripLanguagePrefix } from '../LanguageContext';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+
+const Footer: React.FC = () => {
+  const { t, dir, language, localizedPath } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleNavigation = (e: React.MouseEvent<HTMLAnchorElement>, id: string, href: string) => {
+    e.preventDefault();
+    const targetHref = localizedPath(href);
+
+    if (href === '/about' || href === '/contact') {
+      navigate(targetHref);
+      return;
+    }
+
+    const basePath = stripLanguagePrefix(location.pathname);
+    const isLandingPage = ['/', '/services', '/markets'].includes(basePath);
+
+    if (!isLandingPage) {
+      navigate(targetHref);
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300);
+    } else {
+      window.history.pushState({}, '', targetHref);
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  return (
+    <footer className="relative pt-12 pb-24 md:pt-16 md:pb-12 bg-white border-t border-slate-200/80 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 mb-10 text-center md:text-start">
+
+          {/* Brand & Contact Column */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-2 text-center md:text-start flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-0 mb-3 justify-center md:justify-start" dir="ltr">
+                <img
+                  src="/mesestra.webp"
+                  alt="ميديسترا للتسويق الطبي | Medestra Medical Digital Marketing"
+                  width={140}
+                  height={40}
+                  className="h-9 md:h-10 w-auto object-contain cursor-pointer transition-opacity hover:opacity-85"
+                  onClick={() => navigate(localizedPath('/'))}
+                />
+              </div>
+              <p className="text-slate-600 leading-relaxed text-xs sm:text-sm mb-5">
+                {t.footer.description}
+              </p>
+            </div>
+
+            <div className="space-y-2 text-xs sm:text-sm text-slate-600 font-medium mb-5">
+              <div className="flex items-center gap-2 justify-center md:justify-start">
+                <Mail className="w-3.5 h-3.5 text-[#00AEEF]" />
+                <a href="mailto:marketing@medestra.me" className="hover:text-[#00AEEF] transition-colors">
+                  marketing@medestra.me
+                </a>
+              </div>
+              <div className="flex items-center gap-2 justify-center md:justify-start">
+                <Phone className="w-3.5 h-3.5 text-[#00AEEF]" />
+                <a href="https://wa.me/+201130428384" className="hover:text-[#00AEEF] transition-colors" dir="ltr">
+                  +20 113 042 8384
+                </a>
+              </div>
+              <div className="flex items-center gap-2 justify-center md:justify-start">
+                <MapPin className="w-3.5 h-3.5 text-[#00AEEF]" />
+                <span>{t.footer.location}</span>
+              </div>
+            </div>
+
+            <div className="flex gap-2 justify-center md:justify-start mb-2">
+              <a
+                href="https://wa.me/+201130428384"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#25D366] hover:border-[#25D366] hover:text-white transition-all"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.linkedin.com/company/marketingmedestra"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-blue-600 hover:border-blue-600 hover:text-white transition-all"
+              >
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a
+                href="https://instagram.com/medestra.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-pink-600 hover:border-pink-600 hover:text-white transition-all"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.facebook.com/medestra.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-[#00AEEF] hover:border-[#00AEEF] hover:text-white transition-all"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.youtube.com/@Medestra"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-red-600 hover:border-red-600 hover:text-white transition-all"
+              >
+                <Youtube className="w-4 h-4" />
+              </a>
+            </div>
+            <div className="text-center md:text-start text-xs font-semibold text-slate-500" dir="ltr">
+              @medestra.me
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div className="col-span-1">
+            <h2 className="font-bold text-slate-900 mb-3 text-xs sm:text-sm">{t.footer.quickLinks}</h2>
+            <ul className="space-y-2 text-xs sm:text-sm">
+              <li><a href={localizedPath('/')} onClick={(e) => handleNavigation(e, 'hero', '/')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.home}</a></li>
+              <li><a href={localizedPath('/about')} onClick={(e) => handleNavigation(e, 'aboutUs', '/about')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.aboutUs}</a></li>
+              <li><a href={localizedPath('/services')} onClick={(e) => handleNavigation(e, 'services', '/services')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.services}</a></li>
+              <li><a href={localizedPath('/markets')} onClick={(e) => handleNavigation(e, 'markets', '/markets')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.markets}</a></li>
+              <li><a href={localizedPath('/contact')} onClick={(e) => handleNavigation(e, 'contact', '/contact')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.contact}</a></li>
+              <li><Link to={localizedPath('/faq')} className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start">{t.nav.faq}</Link></li>
+              <li><Link to={localizedPath('/blog')} className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold">{language === 'ar' ? 'المدونة' : 'Blog'}</Link></li>
+            </ul>
+          </div>
+
+          {/* Courses */}
+          <div className="col-span-1">
+            <h2 className="font-bold text-slate-900 mb-3 text-xs sm:text-sm">{t.footer.courses}</h2>
+            <ul className="space-y-2 text-xs sm:text-sm">
+              <li>
+                <Link
+                  to={localizedPath('/courses')}
+                  className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold"
+                >
+                  {language === 'ar' ? 'أكاديمية ميديسترا' : 'Medestra Academy'}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/pharmacy-sales')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.nav.pharmacySales}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/meta-ads-master')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.nav.metaAdsMaster}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/meta-ads-manager')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.footer.simulators}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/verify-certificate')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.footer.verifyCert}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Books */}
+          <div className="col-span-1">
+            <h2 className="font-bold text-slate-900 mb-3 text-xs sm:text-sm">{t.footer.books}</h2>
+            <ul className="space-y-2 text-xs sm:text-sm">
+              <li>
+                <Link
+                  to={localizedPath('/books')}
+                  className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold"
+                >
+                  {language === 'ar' ? 'متجر الكتب' : 'Books Store'}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/books')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.footer.firstAidBook}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/books')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.footer.commSkillsBook}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/books')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.footer.antibioticsBook}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Policies */}
+          <div className="col-span-1">
+            <h2 className="font-bold text-slate-900 mb-3 text-xs sm:text-sm">{t.footer.policies}</h2>
+            <ul className="space-y-2 text-xs sm:text-sm">
+              <li>
+                <Link
+                  to={localizedPath('/policies')}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.policies.terms.title}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/policies')}
+                  onClick={() => setTimeout(() => document.getElementById('policy-privacy')?.scrollIntoView({ behavior: 'smooth' }), 300)}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.policies.privacy.title}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/policies')}
+                  onClick={() => setTimeout(() => document.getElementById('policy-returns')?.scrollIntoView({ behavior: 'smooth' }), 300)}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.policies.returns.title}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to={localizedPath('/policies')}
+                  onClick={() => setTimeout(() => document.getElementById('policy-delivery')?.scrollIntoView({ behavior: 'smooth' }), 300)}
+                  className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start"
+                >
+                  {t.policies.delivery.title}
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Legal & Tax Registration Row */}
+        <div className="border-t border-slate-200/80 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4" dir={dir}>
+          <div className="flex flex-col md:flex-row items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <p className="font-medium text-slate-600">{t.footer.rights}</p>
+              <span className="text-slate-300">•</span>
+              <a
+                href="/COPYRIGHT.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-500 hover:text-[#00AEEF] underline-offset-2 hover:underline font-medium transition-colors"
+              >
+                {language === 'ar'
+                  ? 'حقوق الملكية الفكرية وحماية الكود'
+                  : language === 'es'
+                    ? 'Propiedad Intelectual y DMCA'
+                    : language === 'it'
+                      ? 'Copyright & Proprietà Intellettuale'
+                      : 'IP & Copyright Notice'}
+              </a>
+            </div>
+            <div className="h-3.5 w-px bg-slate-200 hidden md:block" />
+            <div className="flex items-center gap-2.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
+              <img src="/photos/الضرائب.webp" alt="Tax Logo" className="h-7 w-auto object-contain" />
+              <div className="flex flex-col text-start">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  {language === 'ar' ? 'رقم التسجيل الضريبي' : 'Tax Registration Number'}
+                </span>
+                <span className="font-mono font-bold text-slate-800 tracking-wider text-xs">773-830-537</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 text-slate-500">
+            <Link to="/ar/" lang="ar" className="text-[#0284c7] hover:underline font-bold">
+              ميديسترا (العربية)
+            </Link>
+            <span className="text-slate-300">|</span>
+            <p>{t.footer.madeIn}</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

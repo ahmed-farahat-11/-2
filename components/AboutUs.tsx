@@ -190,7 +190,7 @@ const AboutUs: React.FC = () => {
           <div className="flex-1 min-w-0 w-full bg-white rounded-[28px] p-4 sm:p-5 border border-slate-200/70 shadow-[0_20px_50px_-16px_rgba(15,23,42,0.08),0_4px_14px_-2px_rgba(15,23,42,0.03)]">
             {/* Board Header */}
             <div className="mb-3.5">
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
                 {language === 'ar'
                   ? 'ميديسترا · المؤسسون وفريق العمل'
                   : language === 'es'
@@ -198,8 +198,8 @@ const AboutUs: React.FC = () => {
                     : language === 'it'
                       ? 'Medestra · Fondatori e Team'
                       : 'Medestra · Founders & Team'}
-              </h3>
-              <p className="text-xs text-slate-400 font-medium mt-0.5">
+              </h2>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
                 {language === 'ar'
                   ? 'قيادة طبية وفريق متخصص يجمع بين الرعاية الصحية والتسويق الرقمي والذكاء الاصطناعي'
                   : language === 'es'
@@ -253,12 +253,12 @@ const AboutUs: React.FC = () => {
 
                   {/* Clean Editorial Name & Role Below */}
                   <div className="mt-2 px-0.5 text-start">
-                    <h4
+                    <h3
                       className="text-[11px] xl:text-[11.5px] font-bold text-slate-900 leading-tight group-hover:text-[#1C71BF] transition-colors"
                       title={member.name}
                     >
                       {member.name}
-                    </h4>
+                    </h3>
                     <p
                       className="text-[9.5px] xl:text-[10px] text-slate-500 font-medium leading-[1.35] mt-0.5 line-clamp-2"
                       title={member.title}
