@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, PhoneCall } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-import { getAllServices } from '../constants/services';
+import { HERO_SERVICES } from '../constants/heroSlides';
 import { useLanguage } from '../LanguageContext';
 
 interface ServiceHeroMeta {
@@ -189,7 +189,7 @@ const Hero: React.FC = () => {
   const { dir, language, localizedPath } = useLanguage();
   const isRtl = dir === 'rtl';
   const services = useMemo<HeroSlideItem[]>(() => {
-    const allServiceItems: HeroSlideItem[] = getAllServices().map((s) => ({
+    const allServiceItems: HeroSlideItem[] = HERO_SERVICES.map((s) => ({
       id: s.id,
       to: `/service/${s.slug}`,
       isProduct: false,
@@ -227,16 +227,13 @@ const Hero: React.FC = () => {
 
   activeIdxRef.current = activeIdx;
 
-  // Cache hero bounding rect so 120Hz/1000Hz pointer moves cause zero layout reflows
+  // Invalidate cached hero bounding rect on resize (computed lazily on pointer move so initial mount triggers zero layout reflows)
   useEffect(() => {
-    const updateRect = () => {
-      if (heroRef.current) {
-        heroRectRef.current = heroRef.current.getBoundingClientRect();
-      }
+    const clearRect = () => {
+      heroRectRef.current = null;
     };
-    updateRect();
-    window.addEventListener('resize', updateRect, { passive: true });
-    return () => window.removeEventListener('resize', updateRect);
+    window.addEventListener('resize', clearRect, { passive: true });
+    return () => window.removeEventListener('resize', clearRect);
   }, []);
 
   // GPU-friendly subtle mouse parallax (zero React re-renders, 60/120Hz native spring)
@@ -284,17 +281,21 @@ const Hero: React.FC = () => {
     [language]
   );
 
-  // Preload first two images & upcoming slide asynchronously for locked 60/120Hz expansion
+  // Preload upcoming slides asynchronously after initial paint so LCP & Mobile bandwidth stay uncontested
   useEffect(() => {
-    const preloadIndices = [0, 1, (activeIdx + 1) % total, (activeIdx + 2) % total];
-    preloadIndices.forEach((idx) => {
-      const s = services[idx];
-      if (!s) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = getMedia(s.id).image;
-    });
-  }, [activeIdx, services, total, getMedia]);
+    const delay = slideTick === 0 ? 3200 : 120;
+    const timer = setTimeout(() => {
+      const preloadIndices = [(activeIdx + 1) % total, (activeIdx + 2) % total];
+      preloadIndices.forEach((idx) => {
+        const s = services[idx];
+        if (!s) return;
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = getMedia(s.id).image;
+      });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [activeIdx, slideTick, services, total, getMedia]);
 
   const scheduleAutoplayResume = useCallback(() => {
     setIsAutoPausedByUser(true);
