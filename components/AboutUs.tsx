@@ -32,7 +32,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Cofondatrice'
               : 'Co-Founder',
-      topBg: '#E06D63',
+      topBg: '#B93D34',
       bottomBg: '#FDF2F1',
       imgClass: 'object-cover object-top group-hover:scale-105',
     },
@@ -49,7 +49,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Affari Intl.'
               : 'Intl. Business',
-      topBg: '#3B97DD',
+      topBg: '#1C6CA6',
       bottomBg: '#EFF7FD',
       imgClass: 'object-cover object-top group-hover:scale-105',
     },
@@ -66,7 +66,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Sviluppo'
               : 'Business Dev',
-      topBg: '#6DB35B',
+      topBg: '#38782A',
       bottomBg: '#F2F9F0',
       imgClass: 'object-cover object-top group-hover:scale-105',
     },
@@ -83,7 +83,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Ingegneria'
               : 'Engineering',
-      topBg: '#4F72A8',
+      topBg: '#3E5F94',
       bottomBg: '#F1F5FB',
       imgClass: 'object-cover object-top group-hover:scale-105',
     },
@@ -100,7 +100,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Contenuti'
               : 'Content Lead',
-      topBg: '#469E9B',
+      topBg: '#266D6A',
       bottomBg: '#EFF8F7',
       imgClass: 'object-cover object-top group-hover:scale-105',
     },
@@ -117,7 +117,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'Vendite e Mktg'
               : 'Sales & Mktg',
-      topBg: '#DFA93D',
+      topBg: '#8C6112',
       bottomBg: '#FDF8EC',
       imgClass: 'object-cover object-top scale-[1.10] group-hover:scale-[1.15]',
     },
@@ -134,7 +134,7 @@ const AboutUs: React.FC = () => {
             : language === 'it'
               ? 'SEO e Cont.'
               : 'SEO & Content',
-      topBg: '#8B6BB1',
+      topBg: '#644788',
       bottomBg: '#F5F2FA',
       imgClass: 'object-cover object-[50%_20%] scale-[1.15] group-hover:scale-[1.20]',
     },
@@ -158,12 +158,12 @@ const AboutUs: React.FC = () => {
           >
             {/* Top Crisp White Circle with Medestra Blue Typography */}
             <div className="w-[152px] h-[152px] lg:w-[138px] lg:h-[138px] xl:w-[148px] xl:h-[148px] rounded-full bg-white flex flex-col items-center justify-center text-center px-3 shadow-xs relative z-10">
-              <span className="text-[7.5px] xl:text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#2A85D2]/80 mb-0.5">
+              <span className="text-[7.5px] xl:text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#185fa3] mb-0.5">
                 {ceoMember.shortBadge}
               </span>
-              <h3 className="text-[13.5px] lg:text-[13px] xl:text-[14.5px] font-black leading-[1.14] text-[#1C71BF] tracking-tight">
+              <h2 className="text-[13.5px] lg:text-[13px] xl:text-[14.5px] font-black leading-[1.14] text-[#1C71BF] tracking-tight">
                 {ceoMember.name}
-              </h3>
+              </h2>
               <p className="text-[8.5px] xl:text-[9px] font-medium text-slate-500 mt-1 leading-snug max-w-[120px]">
                 {ceoMember.title}
               </p>
@@ -221,7 +221,7 @@ const AboutUs: React.FC = () => {
                       className="gpu-media h-[78px] xl:h-[84px] rounded-[13px] p-2 relative overflow-hidden shadow-2xs transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
                       style={{ backgroundColor: member.topBg }}
                     >
-                      <span className="relative z-10 block text-[8.5px] xl:text-[9px] font-bold text-white/95 leading-[1.18] max-w-[70%]">
+                      <span className="relative z-10 block text-[8.5px] xl:text-[9px] font-bold text-white leading-[1.18] max-w-[70%]">
                         {member.shortRole}
                       </span>
                       <span
