@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Navbar from './Navbar';
 import Hero from './Hero';
@@ -13,6 +13,51 @@ const Partners = lazy(() => import('./Partners'));
 const Markets = lazy(() => import('./Markets'));
 const Footer = lazy(() => import('./Footer'));
 const WhatsAppButton = lazy(() => import('./WhatsAppButton'));
+
+interface DeferredSectionProps {
+  children: React.ReactNode;
+  minHeight: number;
+  forceMount?: boolean;
+}
+
+const DeferredSection: React.FC<DeferredSectionProps> = ({ children, minHeight, forceMount = false }) => {
+  const [shouldMount, setShouldMount] = useState(forceMount);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (forceMount) {
+      setShouldMount(true);
+      return;
+    }
+    if (shouldMount) return;
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldMount(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMount(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [forceMount, shouldMount]);
+
+  return (
+    <div ref={hostRef} className="cv-section" style={shouldMount ? undefined : { minHeight }}>
+      {shouldMount ? (
+        <Suspense fallback={<div style={{ minHeight }} aria-hidden="true" />}>
+          {children}
+        </Suspense>
+      ) : null}
+    </div>
+  );
+};
 
 const HOME_SEO: Record<Language, { title: string; description: string }> = {
   en: {
@@ -59,8 +104,23 @@ const LandingPage: React.FC = () => {
     }
   }, [location.pathname]);
 
+  const [mountWhatsApp, setMountWhatsApp] = useState(false);
+
   const normalized = location.pathname.replace(/\/+$/, '') || '/';
   const basePath = stripLanguagePrefix(location.pathname);
+  const forceAllSections = basePath === '/services' || basePath === '/markets';
+
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      if (active) setMountWhatsApp(true);
+    }, 3200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
   const isLangHome = basePath === '/';
   const canonicalUrl =
     normalized === '/' || normalized === '/en'
@@ -91,42 +151,44 @@ const LandingPage: React.FC = () => {
       <main className="relative z-10">
         <Hero />
 
-        <Suspense fallback={<div className="min-h-[320px]" aria-hidden="true" />}>
-          <div className="cv-section">
-            <FadeInSection>
-              <AboutUs />
-            </FadeInSection>
-          </div>
+        <DeferredSection minHeight={340} forceMount={forceAllSections}>
+          <FadeInSection>
+            <AboutUs />
+          </FadeInSection>
+        </DeferredSection>
 
-          <div className="cv-section">
-            <FadeInSection>
-              <Services />
-            </FadeInSection>
-          </div>
+        <DeferredSection minHeight={620} forceMount={forceAllSections}>
+          <FadeInSection>
+            <Services />
+          </FadeInSection>
+        </DeferredSection>
 
-          <div className="cv-section">
-            <FadeInSection>
-              <Beneficiaries />
-            </FadeInSection>
-          </div>
+        <DeferredSection minHeight={520} forceMount={forceAllSections}>
+          <FadeInSection>
+            <Beneficiaries />
+          </FadeInSection>
+        </DeferredSection>
 
-          <div className="cv-section">
-            <FadeInSection>
-              <Partners />
-            </FadeInSection>
-          </div>
+        <DeferredSection minHeight={180} forceMount={forceAllSections}>
+          <FadeInSection>
+            <Partners />
+          </FadeInSection>
+        </DeferredSection>
 
-          <div className="cv-section">
-            <FadeInSection>
-              <Markets />
-            </FadeInSection>
-          </div>
-        </Suspense>
+        <DeferredSection minHeight={480} forceMount={forceAllSections}>
+          <FadeInSection>
+            <Markets />
+          </FadeInSection>
+        </DeferredSection>
       </main>
-      <Suspense fallback={null}>
+      <DeferredSection minHeight={360} forceMount={forceAllSections}>
         <Footer />
-        <WhatsAppButton />
-      </Suspense>
+      </DeferredSection>
+      {mountWhatsApp && (
+        <Suspense fallback={null}>
+          <WhatsAppButton />
+        </Suspense>
+      )}
     </div>
   );
 };

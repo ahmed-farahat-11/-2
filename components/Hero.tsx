@@ -520,6 +520,8 @@ const Hero: React.FC = () => {
             alt={`${activeTitle} — Medestra Medical Digital Marketing & Healthcare AI`}
             loading="eager"
             decoding="sync"
+            width={1672}
+            height={941}
             fetchPriority="high"
             initial={
               slideTick === 0
@@ -746,7 +748,9 @@ const Hero: React.FC = () => {
                     <img
                       src={media.image}
                       alt={cardTitle}
-                      loading={queuePos < 2 ? 'eager' : 'lazy'}
+                      width={168}
+                      height={234}
+                      loading={queuePos < 1 ? 'eager' : 'lazy'}
                       decoding="async"
                       fetchPriority="low"
                       draggable={false}
@@ -787,12 +791,12 @@ const Hero: React.FC = () => {
                     {/* Card Text Sits Cleanly Over Image Bottom */}
                     <div className="absolute inset-x-0 bottom-0 p-3.5 transition-transform duration-300 group-hover:-translate-y-1">
                       <span className="block w-4 h-[1.5px] bg-white/75 mb-1.5" />
-                      <p className="text-[9px] font-semibold tracking-wider uppercase text-white/70 truncate">
+                      <p className="text-[9px] font-semibold tracking-wider uppercase text-white/85 truncate">
                         {cardEyebrow}
                       </p>
-                      <h2 className="mt-0.5 text-[12px] sm:text-[13px] font-black text-white leading-[1.18] uppercase line-clamp-2 drop-shadow-xs">
+                      <span className="mt-0.5 block text-[12px] sm:text-[13px] font-black text-white leading-[1.18] uppercase line-clamp-2 drop-shadow-xs">
                         {cardTitle}
-                      </h2>
+                      </span>
                     </div>
                   </motion.button>
                 );

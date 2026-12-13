@@ -88,7 +88,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Initialize a single persistent Audio element (strictly NO auto-play)
   useEffect(() => {
     const audio = new Audio(ALBUM_TRACKS[0].src);
-    audio.preload = 'metadata';
+    audio.preload = 'none';
     audio.loop = false;
     audio.volume = DEFAULT_VOLUME;
     audioRef.current = audio;

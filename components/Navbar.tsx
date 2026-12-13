@@ -138,15 +138,15 @@ const Navbar: React.FC = () => {
       <header className="fixed top-0 left-0 right-0 w-full z-50">
         {/* Subtle Solidarity Ribbon on Home (Completely Seamless, Zero Border Line) */}
         {isHomeRoute && !scrolled && !isOpen && (
-          <div className="w-full bg-transparent text-white/85 flex justify-center items-center py-1 px-4 gap-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3 object-contain" />
+          <div className="w-full bg-transparent text-white/90 flex justify-center items-center py-1 px-4 gap-2.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
+            <img src="/photos/palestaine.webp" alt="Palestine Flag" width={18} height={12} className="h-3 w-auto object-contain" />
             <span
               className="font-bold text-[9.5px] tracking-[0.22em] uppercase"
               style={{ fontFamily: 'Thmanyah Sans, sans-serif' }}
             >
               WE STAND WITH PALESTINE
             </span>
-            <img src="/photos/palestaine.webp" alt="Palestine Flag" className="h-3 object-contain" />
+            <img src="/photos/palestaine.webp" alt="Palestine Flag" width={18} height={12} className="h-3 w-auto object-contain" />
           </div>
         )}
 
@@ -185,20 +185,23 @@ const Navbar: React.FC = () => {
                     <span>{t.nav.back}</span>
                   </button>
                 )}
-                <div
-                  className="cursor-pointer flex items-center py-1"
-                  onClick={() => navigate(localizedPath('/'))}
+                <Link
+                  to={localizedPath('/')}
+                  aria-label="Medestra Home"
+                  className="flex items-center py-1"
                 >
                   <img
                     src="/mesestra.webp"
                     alt="Medestra Logo"
+                    width={140}
+                    height={56}
                     className={`w-auto object-contain transition-all duration-300 hover:opacity-90 ${
                       isHeroTransparent
                         ? 'h-11 sm:h-12 md:h-14 drop-shadow-[0_3px_14px_rgba(0,0,0,0.48)]'
                         : 'h-9 md:h-10'
                     }`}
                   />
-                </div>
+                </Link>
               </div>
 
               {/* Desktop Navigation Menu */}
@@ -385,6 +388,7 @@ const Navbar: React.FC = () => {
                 {/* Audio Mute Button */}
                 <button
                   onClick={toggleMute}
+                  aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                   className={`flex items-center justify-center w-8 h-8 rounded-xl border transition-all cursor-pointer ${
                     isHeroTransparent
                       ? 'bg-white/[0.08] border-white/20 text-white hover:bg-white/20 backdrop-blur-md'
@@ -438,6 +442,7 @@ const Navbar: React.FC = () => {
               <div className="xl:hidden flex items-center gap-1.5">
                 <button
                   onClick={toggleMute}
+                  aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
                   className={`flex items-center justify-center w-8 h-8 rounded-xl border transition-all ${
                     isHeroTransparent
                       ? 'bg-white/[0.1] border-white/25 text-white backdrop-blur-md'
