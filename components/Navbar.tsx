@@ -80,8 +80,12 @@ const Navbar: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40 || document.documentElement.scrollTop > 40);
+    let rafId = 0;
+
+    const measureAndUpdate = () => {
+      rafId = 0;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      setScrolled(y > 40);
 
       const heroEl = document.getElementById('hero');
       if (heroEl) {
@@ -105,10 +109,20 @@ const Navbar: React.FC = () => {
       }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(measureAndUpdate);
+    };
+
+    // At y = 0 on hero routes, initial state (scrolled=false, isBottomOverHero=true, activeSection='hero') is already accurate without forcing layout
+    if ((window.scrollY || 0) > 0 || !document.getElementById('hero')) {
+      handleScroll();
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };

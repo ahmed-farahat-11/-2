@@ -7,7 +7,8 @@ import CustomCursor from './components/CustomCursor';
 import GlobalBackground from './components/GlobalBackground';
 import SplashScreen from './components/SplashScreen';
 import LandingPage from './components/LandingPage';
-import ContentProtection from './components/ContentProtection';
+
+const ContentProtection = lazyWithRetry(() => import('./components/ContentProtection'));
 
 const CHUNK_RELOAD_KEY = 'medestra_chunk_reload_ts';
 
@@ -233,6 +234,43 @@ const App: React.FC = () => {
     window.matchMedia('(pointer: fine)').matches;
 
   const [gsapReady, setGsapReady] = React.useState(false);
+  const [cursorActive, setCursorActive] = React.useState(false);
+  const [protectionReady, setProtectionReady] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!isDesktopPointer) return;
+    let mounted = true;
+    const onPointerMove = () => {
+      if (mounted) setCursorActive(true);
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true, once: true });
+    return () => {
+      mounted = false;
+      window.removeEventListener('pointermove', onPointerMove);
+    };
+  }, [isDesktopPointer]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    const enable = () => {
+      if (!mounted) return;
+      setProtectionReady(true);
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
+        window.removeEventListener(ev, enable, true)
+      );
+    };
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
+      window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
+    );
+    const t = setTimeout(enable, 4500);
+    return () => {
+      mounted = false;
+      clearTimeout(t);
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
+        window.removeEventListener(ev, enable, true)
+      );
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isDesktopPointer) return;
@@ -273,7 +311,7 @@ const App: React.FC = () => {
     <HelmetProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <CustomCursor />
+        {cursorActive && <CustomCursor />}
         <GlobalBackground />
         {isDesktopPointer && gsapReady && (
           <RouteErrorBoundary>
@@ -284,7 +322,11 @@ const App: React.FC = () => {
         )}
 
         <LanguageProvider>
-          <ContentProtection />
+          {protectionReady && (
+            <Suspense fallback={null}>
+              <ContentProtection />
+            </Suspense>
+          )}
           <AudioProvider>
             <RouteErrorBoundary>
               <Suspense fallback={<SplashScreen />}>
