@@ -299,7 +299,7 @@ const Navbar: React.FC = () => {
                         }`}
                       >
                         <span>MePOS</span>
-                        <span className="text-[10px] font-semibold text-slate-400">
+                        <span className="text-[10px] font-semibold text-slate-600">
                           {language === 'ar' ? 'للصيدليات' : 'Pharmacy POS'}
                         </span>
                       </Link>
@@ -312,7 +312,7 @@ const Navbar: React.FC = () => {
                         }`}
                       >
                         <span>Meni Clinic</span>
-                        <span className="text-[10px] font-semibold text-slate-400">
+                        <span className="text-[10px] font-semibold text-slate-600">
                           {language === 'ar' ? 'للعيادات CRM' : 'Clinic CRM'}
                         </span>
                       </Link>
@@ -363,7 +363,7 @@ const Navbar: React.FC = () => {
                           ? 'bg-white text-slate-900'
                           : 'text-white/80 hover:text-white'
                         : language === 'es'
-                          ? 'bg-[#00AEEF] text-white'
+                          ? 'bg-[#0369a1] text-white'
                           : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
@@ -377,7 +377,7 @@ const Navbar: React.FC = () => {
                           ? 'bg-white text-slate-900'
                           : 'text-white/80 hover:text-white'
                         : language === 'it'
-                          ? 'bg-[#00AEEF] text-white'
+                          ? 'bg-[#0369a1] text-white'
                           : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >

@@ -746,7 +746,7 @@ const Hero: React.FC = () => {
                   >
                     {/* Full-bleed Service Image (Pure GPU Transform, No CPU Filter Repaint) */}
                     <img
-                      src={media.image}
+                      src={SERVICE_HERO_MEDIA[service.id] ? `/photos/hero-thumbs/${service.id}.webp` : media.image}
                       alt={cardTitle}
                       width={168}
                       height={234}
@@ -784,7 +784,7 @@ const Hero: React.FC = () => {
                     )}
 
                     {/* Service Number Badge Top-End */}
-                    <span className="absolute top-3 end-3 font-mono text-[10px] font-bold tracking-widest text-white/80 bg-black/30 backdrop-blur-sm px-1.5 py-0.5 rounded">
+                    <span className="absolute top-3 end-3 font-mono text-[10px] font-bold tracking-widest text-white bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded">
                       {formatNum(originalIdx + 1)}
                     </span>
 

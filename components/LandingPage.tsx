@@ -112,12 +112,19 @@ const LandingPage: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    const timer = setTimeout(() => {
+    const enable = () => {
       if (active) setMountWhatsApp(true);
-    }, 3200);
+    };
+    ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
+      window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
+    );
+    const timer = setTimeout(enable, 5500);
     return () => {
       active = false;
       clearTimeout(timer);
+      ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
+        window.removeEventListener(ev, enable, true)
+      );
     };
   }, []);
 

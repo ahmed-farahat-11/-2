@@ -238,19 +238,22 @@ const App: React.FC = () => {
     if (!isDesktopPointer) return;
     let mounted = true;
     const enable = () => {
-      if (mounted) setGsapReady(true);
+      if (!mounted) return;
+      setGsapReady(true);
+      ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
+        window.removeEventListener(ev, enable, true)
+      );
     };
-    if ('requestIdleCallback' in window) {
-      const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(enable, { timeout: 2200 });
-      return () => {
-        mounted = false;
-        (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleId);
-      };
-    }
-    const t = setTimeout(enable, 1800);
+    ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
+      window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
+    );
+    const t = setTimeout(enable, 5500);
     return () => {
       mounted = false;
       clearTimeout(t);
+      ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
+        window.removeEventListener(ev, enable, true)
+      );
     };
   }, [isDesktopPointer]);
 
