@@ -1,0 +1,51 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "Medestra Medical Digital Marketing",
+    "identifier": "medestra.me"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:medestra.me:docs:llms-overview",
+      "displayName": "Medestra Agency Overview & Target Markets (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://medestra.me/llms.txt",
+      "representativeQueries": [
+        "Best medical digital marketing agency in Egypt, Saudi Arabia, and Italy",
+        "Medestra healthcare marketing services and BoBo Super Intelligence",
+        "Medical SEO and patient acquisition for clinics and hospitals"
+      ]
+    },
+    {
+      "identifier": "urn:air:medestra.me:docs:llms-knowledge-base",
+      "displayName": "Medestra Full Knowledge Base & Services Catalog",
+      "type": "text/markdown",
+      "url": "https://medestra.me/llms-full.txt",
+      "representativeQueries": [
+        "Medestra MePOS pharmacy ERP and Meni Clinic CRM features",
+        "Healthcare marketing services in Riyadh, Cairo, and Milan",
+        "Medestra medical blog articles and clinical case studies"
+      ]
+    },
+    {
+      "identifier": "urn:air:medestra.me:data:ai-facts-feed",
+      "displayName": "Medestra Structured AI Facts & Leadership Feed",
+      "type": "application/json",
+      "url": "https://medestra.me/ai-feed.json",
+      "representativeQueries": [
+        "Who founded Medestra Medical Digital Marketing",
+        "Medestra contact details, WhatsApp, and regional coverage"
+      ]
+    },
+    {
+      "identifier": "urn:air:medestra.me:data:ai-faq",
+      "displayName": "Medestra Healthcare Marketing FAQs",
+      "type": "application/json",
+      "url": "https://medestra.me/ai-faq.json",
+      "representativeQueries": [
+        "How does Medestra market clinics in Egypt, Saudi Arabia, and Italy",
+        "Compliant dietary supplement and medical advertising policies"
+      ]
+    }
+  ]
+}

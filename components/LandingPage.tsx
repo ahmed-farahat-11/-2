@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Navbar from './Navbar';
 import Hero from './Hero';
+import Footer from './Footer';
 import { FadeInSection } from './FadeInSection';
 import { useLocation } from 'react-router-dom';
 import { useLanguage, stripLanguagePrefix, type Language } from '../LanguageContext';
@@ -12,7 +13,6 @@ const Services = lazyWithRetry(() => import('./Services'));
 const Beneficiaries = lazyWithRetry(() => import('./Beneficiaries'));
 const Partners = lazyWithRetry(() => import('./Partners'));
 const Markets = lazyWithRetry(() => import('./Markets'));
-const Footer = lazyWithRetry(() => import('./Footer'));
 const WhatsAppButton = lazyWithRetry(() => import('./WhatsAppButton'));
 
 interface DeferredSectionProps {
@@ -189,9 +189,7 @@ const LandingPage: React.FC = () => {
           </FadeInSection>
         </DeferredSection>
       </main>
-      <DeferredSection minHeight={360} forceMount={forceAllSections}>
-        <Footer />
-      </DeferredSection>
+      <Footer />
       {mountWhatsApp && (
         <Suspense fallback={null}>
           <WhatsAppButton />

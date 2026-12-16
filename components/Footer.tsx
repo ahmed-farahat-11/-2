@@ -1,5 +1,5 @@
-import React from 'react';
-import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLanguage, stripLanguagePrefix } from '../LanguageContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 
@@ -7,6 +7,15 @@ const Footer: React.FC = () => {
   const { t, dir, language, localizedPath } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
+  const [quickContact, setQuickContact] = useState('');
+
+  const handleQuickInquiry = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const target = quickContact.trim()
+      ? `${localizedPath('/contact')}?inquiry=${encodeURIComponent(quickContact.trim())}`
+      : localizedPath('/contact');
+    navigate(target);
+  };
 
   const handleNavigation = (e: React.MouseEvent<HTMLAnchorElement>, id: string, href: string) => {
     e.preventDefault();
@@ -273,6 +282,34 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
             </ul>
+
+            <form
+              onSubmit={handleQuickInquiry}
+              toolname="medestra_quick_consultation"
+              tooldescription="Start a medical digital marketing consultation or demo request for clinics, hospitals, or pharmacies in Egypt, Saudi Arabia (KSA), and Italy."
+              className="mt-4 flex items-center gap-1.5"
+            >
+              <label htmlFor="footer-quick-contact" className="sr-only">
+                {language === 'ar' ? 'رقم الهاتف أو البريد الإلكتروني' : 'Phone or email'}
+              </label>
+              <input
+                id="footer-quick-contact"
+                name="contact"
+                type="text"
+                value={quickContact}
+                onChange={(e) => setQuickContact(e.target.value)}
+                toolparamdescription="Clinic, hospital, or pharmacy contact email or WhatsApp phone number"
+                placeholder={language === 'ar' ? 'اطلب استشارة سريعة...' : 'Quick consult (email/phone)'}
+                className="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-500 focus:outline-none focus:border-[#0369a1]"
+              />
+              <button
+                type="submit"
+                aria-label={language === 'ar' ? 'طلب استشارة' : 'Request consultation'}
+                className="shrink-0 p-1.5 rounded-lg bg-[#0369a1] hover:bg-[#075985] text-white transition-colors cursor-pointer"
+              >
+                {dir === 'rtl' ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+              </button>
+            </form>
           </div>
         </div>
 
@@ -299,7 +336,7 @@ const Footer: React.FC = () => {
             </div>
             <div className="h-3.5 w-px bg-slate-200 hidden md:block" />
             <div className="flex items-center gap-2.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
-              <img src="/photos/الضرائب.webp" alt="Tax Logo" className="h-7 w-auto object-contain" />
+              <img src="/photos/الضرائب.webp" alt="Tax Logo" width={40} height={28} loading="lazy" className="h-7 w-auto object-contain" />
               <div className="flex flex-col text-start">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   {language === 'ar' ? 'رقم التسجيل الضريبي' : 'Tax Registration Number'}

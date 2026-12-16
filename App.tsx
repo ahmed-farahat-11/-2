@@ -8,6 +8,7 @@ import GlobalBackground from './components/GlobalBackground';
 import SplashScreen from './components/SplashScreen';
 import LandingPage from './components/LandingPage';
 import { lazyWithRetry, isChunkLoadError, tryOneTimeReload } from './utils/lazyWithRetry';
+import { registerMedestraWebMcpTools } from './utils/webMcp';
 
 const ContentProtection = lazyWithRetry(() => import('./components/ContentProtection'));
 
@@ -187,6 +188,10 @@ const App: React.FC = () => {
   const [gsapReady, setGsapReady] = React.useState(false);
   const [cursorActive, setCursorActive] = React.useState(false);
   const [protectionReady, setProtectionReady] = React.useState(false);
+
+  React.useEffect(() => {
+    registerMedestraWebMcpTools();
+  }, []);
 
   React.useEffect(() => {
     if (!isDesktopPointer) return;
