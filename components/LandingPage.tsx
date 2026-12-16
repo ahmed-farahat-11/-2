@@ -1,18 +1,19 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Navbar from './Navbar';
 import Hero from './Hero';
 import { FadeInSection } from './FadeInSection';
 import { useLocation } from 'react-router-dom';
 import { useLanguage, stripLanguagePrefix, type Language } from '../LanguageContext';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
-const AboutUs = lazy(() => import('./AboutUs'));
-const Services = lazy(() => import('./Services'));
-const Beneficiaries = lazy(() => import('./Beneficiaries'));
-const Partners = lazy(() => import('./Partners'));
-const Markets = lazy(() => import('./Markets'));
-const Footer = lazy(() => import('./Footer'));
-const WhatsAppButton = lazy(() => import('./WhatsAppButton'));
+const AboutUs = lazyWithRetry(() => import('./AboutUs'));
+const Services = lazyWithRetry(() => import('./Services'));
+const Beneficiaries = lazyWithRetry(() => import('./Beneficiaries'));
+const Partners = lazyWithRetry(() => import('./Partners'));
+const Markets = lazyWithRetry(() => import('./Markets'));
+const Footer = lazyWithRetry(() => import('./Footer'));
+const WhatsAppButton = lazyWithRetry(() => import('./WhatsAppButton'));
 
 interface DeferredSectionProps {
   children: React.ReactNode;

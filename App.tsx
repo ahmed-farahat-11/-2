@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, type ComponentType } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Link, Navigate } from 'react-router-dom';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
 import { LanguageProvider, stripLanguagePrefix, useLanguage } from './LanguageContext';
@@ -7,58 +7,9 @@ import CustomCursor from './components/CustomCursor';
 import GlobalBackground from './components/GlobalBackground';
 import SplashScreen from './components/SplashScreen';
 import LandingPage from './components/LandingPage';
+import { lazyWithRetry, isChunkLoadError, tryOneTimeReload } from './utils/lazyWithRetry';
 
 const ContentProtection = lazyWithRetry(() => import('./components/ContentProtection'));
-
-const CHUNK_RELOAD_KEY = 'medestra_chunk_reload_ts';
-
-const isChunkLoadError = (err: unknown): boolean => {
-  const msg = err instanceof Error ? err.message : String(err || '');
-  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|error loading dynamically imported module/i.test(
-    msg
-  );
-};
-
-const tryOneTimeReload = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  try {
-    const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0');
-    if (Date.now() - lastReload > 15000) {
-      sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
-      window.location.reload();
-      return true;
-    }
-  } catch {
-    window.location.reload();
-    return true;
-  }
-  return false;
-};
-
-/**
- * Resilient React.lazy wrapper that retries once on transient network errors and
- * performs a single seamless reload if a new deployment invalidated old chunk hashes,
- * preventing blank white screens during client-side navigation.
- */
-function lazyWithRetry<T extends ComponentType<any>>(
-  factory: () => Promise<{ default: T }>
-) {
-  return lazy(async () => {
-    try {
-      return await factory();
-    } catch (firstErr) {
-      try {
-        await new Promise((r) => setTimeout(r, 350));
-        return await factory();
-      } catch (secondErr) {
-        if (isChunkLoadError(secondErr) && tryOneTimeReload()) {
-          return new Promise<{ default: T }>(() => {});
-        }
-        throw secondErr;
-      }
-    }
-  });
-}
 
 class RouteErrorBoundary extends React.Component<
   { children: React.ReactNode },
