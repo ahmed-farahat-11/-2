@@ -118,7 +118,7 @@ const LandingPage: React.FC = () => {
     ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
       window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
     );
-    const timer = setTimeout(enable, 5500);
+    const timer = setTimeout(enable, 8500);
     return () => {
       active = false;
       clearTimeout(timer);

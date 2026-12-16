@@ -7,7 +7,6 @@ import {
 import { useLanguage, stripLanguagePrefix } from '../LanguageContext';
 import { useAudio } from '../AudioContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +17,7 @@ const Navbar: React.FC = () => {
   const { isMuted, toggleMute } = useAudio();
   const location = useLocation();
   const navigate = useNavigate();
-
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001
-  });
+  const scrollProgressRef = React.useRef<HTMLDivElement>(null);
 
   const normalizedPath = stripLanguagePrefix(location.pathname);
   const isHomeRoute = normalizedPath === '/';
@@ -86,6 +79,12 @@ const Navbar: React.FC = () => {
       rafId = 0;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       setScrolled(y > 40);
+
+      if (scrollProgressRef.current) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+        scrollProgressRef.current.style.transform = `scaleX(${pct})`;
+      }
 
       const heroEl = document.getElementById('hero');
       if (heroEl) {
@@ -176,9 +175,10 @@ const Navbar: React.FC = () => {
         >
           {/* Live Scroll Progress Indicator (Hidden at Hero Top for Seamless Integrated Look) */}
           {!isHeroTransparent && (
-            <motion.div
-              style={{ scaleX }}
-              className="h-[2px] bg-[#00AEEF] origin-left w-full"
+            <div
+              ref={scrollProgressRef}
+              style={{ transform: 'scaleX(0)' }}
+              className="h-[2px] bg-[#00AEEF] origin-left w-full transition-transform duration-150 ease-out"
             />
           )}
 
@@ -244,11 +244,7 @@ const Navbar: React.FC = () => {
                       }`}
                     >
                       {!isHeroTransparent && isActive && (
-                        <motion.span
-                          layoutId="desktop-nav-pill"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-slate-200/80 -z-10"
-                        />
+                        <span className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-slate-200/80 -z-10 transition-all duration-200" />
                       )}
                       {item.label}
                     </a>
@@ -500,15 +496,8 @@ const Navbar: React.FC = () => {
           </nav>
 
           {/* Calm Light Informational Mobile Menu Drawer */}
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="xl:hidden bg-white border-b border-slate-200 overflow-hidden"
-              >
+          {isOpen && (
+            <div className="xl:hidden bg-white border-b border-slate-200 overflow-hidden">
                 <div className="max-w-6xl mx-auto px-4 py-4 space-y-3 max-h-[78vh] overflow-y-auto">
                   {/* Language Switcher Grid (Full Native Names) */}
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
@@ -630,9 +619,8 @@ const Navbar: React.FC = () => {
                     <span>{t.nav.book}</span>
                   </a>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+          )}
         </div>
       </header>
 

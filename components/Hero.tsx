@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, PhoneCall } from 'lucide-react';
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { HERO_SERVICES } from '../constants/heroSlides';
 import { useLanguage } from '../LanguageContext';
 
@@ -218,6 +217,9 @@ const Hero: React.FC = () => {
   const [portal, setPortal] = useState<ExpandingPortal | null>(null);
 
   const heroRef = useRef<HTMLElement>(null);
+  const bgParallaxRef = useRef<HTMLDivElement>(null);
+  const cardsParallaxRef = useRef<HTMLDivElement>(null);
+  const textParallaxRef = useRef<HTMLDivElement>(null);
   const heroRectRef = useRef<DOMRect | null>(null);
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -236,40 +238,29 @@ const Hero: React.FC = () => {
     return () => window.removeEventListener('resize', clearRect);
   }, []);
 
-  // GPU-friendly subtle mouse parallax (zero React re-renders, 60/120Hz native spring)
-  const rawMouseX = useMotionValue(0);
-  const rawMouseY = useMotionValue(0);
-  const bgX = useSpring(rawMouseX, { stiffness: 75, damping: 24, mass: 0.8 });
-  const bgY = useSpring(rawMouseY, { stiffness: 75, damping: 24, mass: 0.8 });
-
-  const rawCardsX = useMotionValue(0);
-  const rawCardsY = useMotionValue(0);
-  const cardsX = useSpring(rawCardsX, { stiffness: 85, damping: 24, mass: 0.8 });
-  const cardsY = useSpring(rawCardsY, { stiffness: 85, damping: 24, mass: 0.8 });
-
-  const rawTextX = useMotionValue(0);
-  const textX = useSpring(rawTextX, { stiffness: 85, damping: 26, mass: 0.8 });
-
+  // GPU-friendly subtle mouse parallax (zero React re-renders, compositor transform)
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = heroRectRef.current || heroRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return;
     heroRectRef.current = rect;
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    rawMouseX.set(nx * -16);
-    rawMouseY.set(ny * -12);
-    rawCardsX.set(nx * 6);
-    rawCardsY.set(ny * 4);
-    rawTextX.set(nx * 4);
+    if (bgParallaxRef.current) {
+      bgParallaxRef.current.style.transform = `translate3d(${(nx * -16).toFixed(2)}px, ${(ny * -12).toFixed(2)}px, 0)`;
+    }
+    if (cardsParallaxRef.current) {
+      cardsParallaxRef.current.style.transform = `translate3d(${(nx * 6).toFixed(2)}px, ${(ny * 4).toFixed(2)}px, 0)`;
+    }
+    if (textParallaxRef.current) {
+      textParallaxRef.current.style.transform = `translate3d(${(nx * 4).toFixed(2)}px, 0, 0)`;
+    }
   };
 
   const handleMouseLeaveHero = () => {
     heroRectRef.current = null;
-    rawMouseX.set(0);
-    rawMouseY.set(0);
-    rawCardsX.set(0);
-    rawCardsY.set(0);
-    rawTextX.set(0);
+    if (bgParallaxRef.current) bgParallaxRef.current.style.transform = 'translate3d(0, 0, 0)';
+    if (cardsParallaxRef.current) cardsParallaxRef.current.style.transform = 'translate3d(0, 0, 0)';
+    if (textParallaxRef.current) textParallaxRef.current.style.transform = 'translate3d(0, 0, 0)';
   };
 
   const getMedia = useCallback((serviceId: string): ServiceHeroMeta => {
@@ -483,102 +474,72 @@ const Hero: React.FC = () => {
     >
       {/* Top Edge Hairline Live Autoplay Progress Bar */}
       <div className="fixed lg:absolute top-0 inset-x-0 h-[2.5px] bg-white/10 z-40 pointer-events-none">
-        <motion.div
+        <div
           key={`top-bar-${slideTick}-${isPaused ? 'paused' : 'play'}`}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: isPaused ? 0 : 1 }}
-          transition={{
-            duration: isPaused ? 0.2 : AUTOPLAY_MS / 1000,
-            ease: 'linear',
-          }}
+          style={
+            isPaused
+              ? { transform: 'scaleX(0)', transition: 'transform 0.2s ease' }
+              : { animation: `heroProgress ${AUTOPLAY_MS}ms linear forwards` }
+          }
           className={`h-full bg-[#00AEEF] ${isRtl ? 'origin-right' : 'origin-left'}`}
         />
       </div>
 
       {/* LAYER 1: Outgoing Hero Background (Rendered only during slide transitions) */}
-      <motion.div
-        style={{ x: bgX, y: bgY }}
+      <div
+        ref={bgParallaxRef}
+        style={{ transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)' }}
         className="absolute -inset-4 z-0 pointer-events-none will-change-transform"
       >
         {slideTick > 0 && (
-          <motion.img
+          <img
             key={`prev-${prevService.id}-${slideTick}`}
             src={prevMedia.image}
             alt=""
             aria-hidden="true"
-            initial={{ scale: 1.0, opacity: 1 }}
-            animate={{ scale: 1.06, opacity: 0.9 }}
-            transition={{ duration: 1.15, ease: CINEMATIC_EASE }}
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center animate-hero-prev"
           />
         )}
 
         {/* LAYER 2: Incoming Active Hero Background (Immediate paint on first load, cinematic crossfade on transitions) */}
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.img
-            key={`active-${activeService.id}`}
-            src={activeMedia.image}
-            alt={`${activeTitle} — Medestra Medical Digital Marketing & Healthcare AI`}
-            loading="eager"
-            decoding="sync"
-            width={1672}
-            height={941}
-            fetchPriority="high"
-            initial={
-              slideTick === 0
-                ? false
-                : portal
-                  ? { opacity: 0, scale: 1.03 }
-                  : { opacity: 0, scale: 1.08, x: direction * 22 }
-            }
-            animate={{ opacity: 1, scale: 1.0, x: 0 }}
-            exit={{ opacity: 0, scale: 1.05 }}
-            transition={{
-              duration: slideTick === 0 ? 0 : portal ? 0.75 : 1.05,
-              delay: slideTick === 0 ? 0 : portal ? 0.25 : 0,
-              ease: CINEMATIC_EASE,
-            }}
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
-        </AnimatePresence>
-      </motion.div>
+        <img
+          key={`active-${activeService.id}`}
+          src={activeMedia.image}
+          alt={`${activeTitle} — Medestra Medical Digital Marketing & Healthcare AI`}
+          loading="eager"
+          decoding="sync"
+          width={1672}
+          height={941}
+          fetchPriority="high"
+          className={`absolute inset-0 w-full h-full object-cover object-center ${
+            slideTick > 0 ? 'animate-hero-crossfade' : ''
+          }`}
+        />
+      </div>
 
       {/* LAYER 3: Pure GPU clipPath Card-to-Fullscreen Portal (Zero Layout Reflow -> 60/120Hz) */}
-      <AnimatePresence>
-        {portal && (
-          <motion.div
-            key={portal.id}
-            initial={{
-              clipPath: `inset(${portal.topInset}px ${portal.rightInset}px ${portal.bottomInset}px ${portal.leftInset}px round 18px)`,
-              opacity: 1,
-            }}
-            animate={{
-              clipPath: 'inset(0px 0px 0px 0px round 0px)',
-              opacity: 1,
-            }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: 0.85,
-              ease: CINEMATIC_EASE,
-              opacity: { duration: 0.32 },
-            }}
-            style={{
+      {portal && (
+        <div
+          key={portal.id}
+          style={
+            {
+              '--portal-from': `inset(${portal.topInset}px ${portal.rightInset}px ${portal.bottomInset}px ${portal.leftInset}px round 18px)`,
               willChange: 'clip-path, opacity',
               transform: 'translate3d(0, 0, 0)',
               backfaceVisibility: 'hidden',
-            }}
-            className="absolute inset-0 z-[5] overflow-hidden pointer-events-none"
-          >
-            <img
-              src={portal.image}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-              className="gpu-media w-full h-full object-cover object-center"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+            } as React.CSSProperties
+          }
+          className="absolute inset-0 z-[5] overflow-hidden pointer-events-none animate-hero-portal"
+        >
+          <img
+            src={portal.image}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            className="gpu-media w-full h-full object-cover object-center"
+          />
+        </div>
+      )}
 
       {/* LAYER 4: Subtle Cinematic Gradient Scrims (Rich & Vibrant Imagery, Crisp Editorial Contrast) */}
       <div className="absolute inset-0 z-10 pointer-events-none">
@@ -617,85 +578,58 @@ const Hero: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-end">
 
           {/* LEFT (START): Staggered Editorial Service Content */}
-          <motion.div
-            style={{ x: textX }}
+          <div
+            ref={textParallaxRef}
+            style={{ transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)' }}
             className="lg:col-span-5 xl:col-span-5 text-start pb-2 lg:pb-10"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeService.id}
-                initial={slideTick === 0 ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, y: -18, transition: { duration: 0.28, ease: CINEMATIC_EASE } }}
+            <div key={activeService.id} className={slideTick > 0 ? 'animate-hero-text' : ''}>
+              {/* Short Crisp White Editorial Bar */}
+              <div
+                className={`w-8 h-[2.5px] bg-white rounded-full mb-3.5 ${isRtl ? 'origin-right' : 'origin-left'}`}
+              />
+
+              {/* Eyebrow */}
+              <p className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85 drop-shadow-xs">
+                {activeEyebrow}
+              </p>
+
+              {/* Massive Bold Editorial Title */}
+              <h1
+                className={`mt-2.5 text-3xl sm:text-5xl lg:text-[3.35rem] xl:text-[4rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
+                  language === 'ar'
+                    ? 'leading-[1.2] tracking-normal'
+                    : 'leading-[0.98] tracking-[-0.03em]'
+                }`}
               >
-                {/* Short Crisp White Editorial Bar */}
-                <motion.div
-                  initial={slideTick === 0 ? false : { scaleX: 0, opacity: 0 }}
-                  animate={{ scaleX: 1, opacity: 1 }}
-                  transition={{ duration: slideTick === 0 ? 0 : 0.45, ease: CINEMATIC_EASE }}
-                  className={`w-8 h-[2.5px] bg-white rounded-full mb-3.5 ${isRtl ? 'origin-right' : 'origin-left'}`}
-                />
+                {activeTitle}
+              </h1>
 
-                {/* Eyebrow */}
-                <motion.p
-                  initial={slideTick === 0 ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: slideTick === 0 ? 0 : 0.5, delay: slideTick === 0 ? 0 : 0.05, ease: CINEMATIC_EASE }}
-                  className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85 drop-shadow-xs"
+              {/* Short Service Description */}
+              <p className="mt-4 text-xs sm:text-sm md:text-[15px] text-white/85 leading-relaxed max-w-md font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
+                {activeDesc}
+              </p>
+
+              {/* Minimal Glass CTA Row (Accent Contact Circle + Thin-Border Explore Service Pill) */}
+              <div className="mt-6 sm:mt-7 flex items-center gap-3">
+                <Link
+                  to={localizedPath('/contact')}
+                  aria-label={contactAriaLabel}
+                  title={contactAriaLabel}
+                  className="w-10 h-10 rounded-full bg-[#00AEEF] hover:bg-[#0284c7] text-white flex items-center justify-center shadow-[0_8px_24px_-4px_rgba(0,174,239,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 shrink-0 cursor-pointer"
                 >
-                  {activeEyebrow}
-                </motion.p>
+                  <PhoneCall size={15} />
+                </Link>
 
-                {/* Massive Bold Editorial Title */}
-                <motion.h1
-                  initial={slideTick === 0 ? false : { opacity: 0, y: 22 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: slideTick === 0 ? 0 : 0.62, delay: slideTick === 0 ? 0 : 0.12, ease: CINEMATIC_EASE }}
-                  className={`mt-2.5 text-3xl sm:text-5xl lg:text-[3.35rem] xl:text-[4rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
-                    language === 'ar'
-                      ? 'leading-[1.2] tracking-normal'
-                      : 'leading-[0.98] tracking-[-0.03em]'
-                  }`}
+                <Link
+                  to={localizedPath(activeService.to)}
+                  className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white/[0.08] hover:bg-white text-white hover:text-slate-950 border border-white/45 hover:border-white backdrop-blur-md text-[11px] font-bold tracking-[0.16em] uppercase transition-all duration-300 active:scale-[0.98]"
                 >
-                  {activeTitle}
-                </motion.h1>
-
-                {/* Short Service Description */}
-                <motion.p
-                  initial={slideTick === 0 ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: slideTick === 0 ? 0 : 0.6, delay: slideTick === 0 ? 0 : 0.22, ease: CINEMATIC_EASE }}
-                  className="mt-4 text-xs sm:text-sm md:text-[15px] text-white/85 leading-relaxed max-w-md font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
-                >
-                  {activeDesc}
-                </motion.p>
-
-                {/* Minimal Glass CTA Row (Accent Contact Circle + Thin-Border Explore Service Pill) */}
-                <motion.div
-                  initial={slideTick === 0 ? false : { opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: slideTick === 0 ? 0 : 0.55, delay: slideTick === 0 ? 0 : 0.32, ease: CINEMATIC_EASE }}
-                  className="mt-6 sm:mt-7 flex items-center gap-3"
-                >
-                  <Link
-                    to={localizedPath('/contact')}
-                    aria-label={contactAriaLabel}
-                    title={contactAriaLabel}
-                    className="w-10 h-10 rounded-full bg-[#00AEEF] hover:bg-[#0284c7] text-white flex items-center justify-center shadow-[0_8px_24px_-4px_rgba(0,174,239,0.6)] hover:scale-105 active:scale-95 transition-all duration-300 shrink-0 cursor-pointer"
-                  >
-                    <PhoneCall size={15} />
-                  </Link>
-
-                  <Link
-                    to={localizedPath(activeService.to)}
-                    className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white/[0.08] hover:bg-white text-white hover:text-slate-950 border border-white/45 hover:border-white backdrop-blur-md text-[11px] font-bold tracking-[0.16em] uppercase transition-all duration-300 active:scale-[0.98]"
-                  >
-                    <span>{exploreLabel}</span>
-                  </Link>
-                </motion.div>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
+                  <span>{exploreLabel}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
 
           {/* RIGHT (END): Interactive Horizontal Service Cards Carousel + Controls + Animated Counter */}
           <div
@@ -704,8 +638,9 @@ const Hero: React.FC = () => {
             onMouseLeave={() => setIsHoveringControls(false)}
           >
             {/* Horizontal Swipeable / Draggable Cards Track */}
-            <motion.div
-              style={{ x: cardsX, y: cardsY }}
+            <div
+              ref={cardsParallaxRef}
+              style={{ transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)' }}
               onPointerDown={handleCarouselPointerDown}
               onPointerUp={handleCarouselPointerUp}
               className="gpu-track flex items-end gap-3.5 sm:gap-4 overflow-x-auto lg:overflow-visible no-scrollbar pb-3 pt-4 cursor-grab active:cursor-grabbing touch-pan-y"
@@ -727,16 +662,12 @@ const Hero: React.FC = () => {
                         : media.eyebrow_en;
 
                 return (
-                  <motion.button
+                  <button
                     key={service.id}
                     ref={(el) => {
                       cardRefs.current[service.id] = el;
                     }}
                     type="button"
-                    layout="position"
-                    transition={{
-                      layout: { duration: 0.68, ease: CINEMATIC_EASE },
-                    }}
                     onClick={() => transitionToIndex(originalIdx, 1, true)}
                     aria-label={`${formatNum(originalIdx + 1)} ${cardTitle}`}
                     className={`gpu-card group relative shrink-0 w-[142px] h-[196px] sm:w-[162px] sm:h-[224px] lg:w-[168px] lg:h-[234px] rounded-[18px] overflow-hidden text-start focus:outline-none cursor-pointer transition-[transform,opacity,border-color] duration-400 ease-out ${
@@ -799,10 +730,10 @@ const Hero: React.FC = () => {
                         {cardTitle}
                       </span>
                     </div>
-                  </motion.button>
+                  </button>
                 );
               })}
-            </motion.div>
+            </div>
 
             {/* Bottom Controls Bar: Circular Arrows + Live Progress Track + Vertical Animated Counter */}
             <div className="mt-4 sm:mt-5 flex items-center gap-4 sm:gap-5">
@@ -828,28 +759,23 @@ const Hero: React.FC = () => {
 
               {/* Subtle Horizontal Slide Progress Track (Pure GPU scaleX -> 60/120Hz) */}
               <div className="flex-1 h-[2px] bg-white/25 rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full w-full bg-[#00AEEF] rounded-full origin-left will-change-transform"
-                  animate={{ scaleX: (activeIdx + 1) / total }}
-                  transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
+                <div
+                  className="h-full w-full bg-[#00AEEF] rounded-full origin-left will-change-transform transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  style={{ transform: `scaleX(${(activeIdx + 1) / total})` }}
                 />
               </div>
 
               {/* Vertical Animated Mono Counter (01 / 07) */}
               <div className="flex items-baseline gap-1 shrink-0 font-mono" dir="ltr">
                 <div className="relative h-9 sm:h-10 w-10 sm:w-12 overflow-hidden flex items-center justify-end">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={activeIdx}
-                      initial={{ y: direction * 26, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: direction * -26, opacity: 0 }}
-                      transition={{ duration: 0.42, ease: CINEMATIC_EASE }}
-                      className="text-2xl sm:text-4xl font-black text-white tracking-tight tabular-nums leading-none"
-                    >
-                      {formatNum(activeIdx + 1)}
-                    </motion.span>
-                  </AnimatePresence>
+                  <span
+                    key={activeIdx}
+                    className={`text-2xl sm:text-4xl font-black text-white tracking-tight tabular-nums leading-none ${
+                      slideTick > 0 ? 'animate-hero-counter' : ''
+                    }`}
+                  >
+                    {formatNum(activeIdx + 1)}
+                  </span>
                 </div>
                 <span className="text-xs sm:text-sm font-semibold text-white/75 tabular-nums">
                   / {formatNum(total)}

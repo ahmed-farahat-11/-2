@@ -53,7 +53,7 @@
       }
       ['pointerdown','keydown','scroll','touchstart','mousemove'].forEach(function(ev){window.addEventListener(ev, loadThirdParty, { passive: true, once: true, capture: true });});
       window.addEventListener('load', function(){
-        setTimeout(loadThirdParty, 5500);
+        setTimeout(loadThirdParty, 8500);
       }, { once: true });
     })();
   </script>
@@ -275,7 +275,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" href="/medestra-circle.webp" type="image/webp">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Great+Vibes&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Great+Vibes&display=swap"></noscript>
   <script type="application/ld+json">
   {

@@ -262,7 +262,7 @@ const App: React.FC = () => {
     ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) =>
       window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
     );
-    const t = setTimeout(enable, 4500);
+    const t = setTimeout(enable, 8500);
     return () => {
       mounted = false;
       clearTimeout(t);
@@ -285,7 +285,7 @@ const App: React.FC = () => {
     ['scroll', 'pointerdown', 'touchstart'].forEach((ev) =>
       window.addEventListener(ev, enable, { passive: true, once: true, capture: true })
     );
-    const t = setTimeout(enable, 5500);
+    const t = setTimeout(enable, 8500);
     return () => {
       mounted = false;
       clearTimeout(t);
