@@ -139,4 +139,5 @@ Disallow: /
 User-agent: BLEXBot
 Disallow: /
 
+Agentmap: https://medestra.me/.well-known/ard.json
 Sitemap: https://medestra.me/sitemap.xml
