@@ -43,7 +43,7 @@ const DeferredSection: React.FC<DeferredSectionProps> = ({ children, minHeight, 
           observer.disconnect();
         }
       },
-      { rootMargin: '250px 0px' }
+      { rootMargin: '0px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();

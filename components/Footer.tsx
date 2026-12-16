@@ -152,7 +152,7 @@ const Footer: React.FC = () => {
               <li><a href={localizedPath('/markets')} onClick={(e) => handleNavigation(e, 'markets', '/markets')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.markets}</a></li>
               <li><a href={localizedPath('/contact')} onClick={(e) => handleNavigation(e, 'contact', '/contact')} className="text-slate-600 hover:text-[#00AEEF] transition-colors">{t.nav.contact}</a></li>
               <li><Link to={localizedPath('/faq')} className="block text-slate-600 hover:text-[#00AEEF] transition-colors w-full text-center md:text-start">{t.nav.faq}</Link></li>
-              <li><Link to={localizedPath('/blog')} className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold">{language === 'ar' ? 'المدونة' : 'Blog'}</Link></li>
+              <li><Link to={localizedPath('/blog')} className="block text-[#0369a1] hover:text-[#0284c7] transition-colors w-full text-center md:text-start font-bold">{language === 'ar' ? 'المدونة' : 'Blog'}</Link></li>
             </ul>
           </div>
 
@@ -163,7 +163,7 @@ const Footer: React.FC = () => {
               <li>
                 <Link
                   to={localizedPath('/courses')}
-                  className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold"
+                  className="block text-[#0369a1] hover:text-[#0284c7] transition-colors w-full text-center md:text-start font-bold"
                 >
                   {language === 'ar' ? 'أكاديمية ميديسترا' : 'Medestra Academy'}
                 </Link>
@@ -210,7 +210,7 @@ const Footer: React.FC = () => {
               <li>
                 <Link
                   to={localizedPath('/books')}
-                  className="block text-[#0284c7] hover:text-[#00AEEF] transition-colors w-full text-center md:text-start font-bold"
+                  className="block text-[#0369a1] hover:text-[#0284c7] transition-colors w-full text-center md:text-start font-bold"
                 >
                   {language === 'ar' ? 'متجر الكتب' : 'Books Store'}
                 </Link>
@@ -346,7 +346,7 @@ const Footer: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-3 text-slate-500">
-            <Link to="/ar/" lang="ar" className="text-[#0284c7] hover:underline font-bold">
+            <Link to="/ar/" lang="ar" className="text-[#0369a1] hover:underline font-bold">
               ميديسترا (العربية)
             </Link>
             <span className="text-slate-300">|</span>

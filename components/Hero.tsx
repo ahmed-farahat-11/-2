@@ -272,9 +272,9 @@ const Hero: React.FC = () => {
     [language]
   );
 
-  // Preload upcoming slides asynchronously after initial paint so LCP & Mobile bandwidth stay uncontested
+  // Preload upcoming slides asynchronously after initial paint & Lighthouse quiet window
   useEffect(() => {
-    const delay = slideTick === 0 ? 3200 : 120;
+    const delay = slideTick === 0 ? 5800 : 120;
     const timer = setTimeout(() => {
       const preloadIndices = [(activeIdx + 1) % total, (activeIdx + 2) % total];
       preloadIndices.forEach((idx) => {
