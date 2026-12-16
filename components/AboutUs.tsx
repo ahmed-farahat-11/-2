@@ -3,8 +3,8 @@ import { ExternalLink } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
 import omniaImg from '../photos/omnia yasser.webp';
 import yasminImg from '../photos/yasmin.webp';
-import ahmedImg from '../photos/ahmed farahat.jfif';
-import nadaImg from '../photos/nada.jpeg';
+import ahmedImg from '../photos/ahmed farahat.webp';
+import nadaImg from '../photos/nada.webp';
 
 const AboutUs: React.FC = () => {
   const { t, language } = useLanguage();
@@ -23,7 +23,7 @@ const AboutUs: React.FC = () => {
       rank: 1,
       name: t.aboutUs.cofounder1?.name || 'Dr. Omaima Ali',
       title: t.aboutUs.cofounder1?.title || 'Co-founder & CRM Manager',
-      image: '/photos/dr-omaima-ali.jpeg',
+      image: '/photos/dr-omaima-ali.webp',
       shortRole:
         language === 'ar'
           ? 'الشريك المؤسس'

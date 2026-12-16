@@ -530,7 +530,7 @@ const foundersHtml = `
       <figcaption><strong>Dr. Mahmoud Hussein (د. محمود حسين)</strong> — Founder &amp; CEO of Medestra (مؤسس والمدير التنفيذي لشركة ميديسترا)</figcaption>
     </figure>
     <figure>
-      <img src="https://medestra.me/photos/dr-omaima-ali.jpeg" alt="Dr. Omaima Ali - د. أميمة علي شريك مؤسس ومدير علاقات العملاء ميديسترا" width="300" height="300" />
+      <img src="https://medestra.me/photos/dr-omaima-ali.webp" alt="Dr. Omaima Ali - د. أميمة علي شريك مؤسس ومدير علاقات العملاء ميديسترا" width="300" height="300" />
       <figcaption><strong>Dr. Omaima Ali (د. أميمة علي)</strong> — Co-Founder &amp; CRM Manager of Medestra (شريك مؤسس ومدير قسم علاقات العملاء في ميديسترا)</figcaption>
     </figure>
   </section>`;

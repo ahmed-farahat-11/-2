@@ -30,7 +30,7 @@ import { useLanguage } from '../LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
-import comparisonImg from '../photos/bobo-vs-chatbot.png';
+import comparisonImg from '../photos/bobo-vs-chatbot.webp';
 
 const CALM_ACCENTS = ['#3B97DD', '#6DB35B', '#DFA93D', '#E06D63', '#4F72A8', '#469E9B'];
 const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -922,8 +922,8 @@ export default function BoboLanding() {
                     <span>{isArabic ? 'تكبير الشاشة' : 'Fullscreen'}</span>
                   </button>
                   <a
-                    href="/photos/bobo-vs-chatbot.png"
-                    download="BOBO-vs-Chatbot-Medestra.png"
+                    href="/photos/bobo-vs-chatbot.webp"
+                    download="BOBO-vs-Chatbot-Medestra.webp"
                     className="inline-flex items-center gap-1.5 text-[#0284c7] hover:underline font-bold"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -1501,8 +1501,8 @@ export default function BoboLanding() {
               <div className="mt-3 w-full flex flex-col sm:flex-row items-center justify-between gap-2 px-2 text-xs sm:text-sm text-slate-300 font-medium">
                 <span>Medestra® Super Intelligence (SI) • BOBO vs Chat bot</span>
                 <a
-                  href="/photos/bobo-vs-chatbot.png"
-                  download="BOBO-vs-Chatbot-Medestra.png"
+                  href="/photos/bobo-vs-chatbot.webp"
+                  download="BOBO-vs-Chatbot-Medestra.webp"
                   className="inline-flex items-center gap-1.5 text-[#00AEEF] hover:underline font-bold transition-colors"
                 >
                   <Download className="w-4 h-4" />

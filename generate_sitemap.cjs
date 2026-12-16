@@ -92,7 +92,7 @@ const pageImages = {
   '/about': [
     { loc: `${BASE_URL}/photos/founders.webp`, title: 'Medestra Founders & Leadership Team — Ethical 360 Medical Digital Marketing' },
     { loc: `${BASE_URL}/photos/dr-mahmoud-hussein.webp`, title: 'Dr. Mahmoud Hussein (د. محمود حسين) — Founder & CEO of Medestra' },
-    { loc: `${BASE_URL}/photos/dr-omaima-ali.jpeg`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' }
+    { loc: `${BASE_URL}/photos/dr-omaima-ali.webp`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' }
   ],
   '/bobo': [
     { loc: `${BASE_URL}/photos/service-bobo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' }
@@ -266,7 +266,7 @@ llmsFull += `- **Dr. Mahmoud Hussein (د. محمود حسين)** — Founder & C
 llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-mahmoud-hussein.webp\n`;
 llmsFull += `  - LinkedIn: https://www.linkedin.com/in/pharmacist-mahmoud\n`;
 llmsFull += `- **Dr. Omaima Ali (د. أميمة علي)** — Co-Founder & CRM Manager of Medestra\n`;
-llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-omaima-ali.jpeg\n`;
+llmsFull += `  - Verified Photo: ${BASE_URL}/photos/dr-omaima-ali.webp\n`;
 llmsFull += `- **Zonia Hernandez** — International Business Manager\n\n`;
 
 llmsFull += `## 4. Products, AI Systems & Core Services\n`;

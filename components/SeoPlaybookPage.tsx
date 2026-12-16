@@ -1231,7 +1231,7 @@ export default function SeoPlaybookPage() {
               </div>
               <div className="overflow-auto p-3 sm:p-5 bg-[#f8fafc] flex items-center justify-center">
                 <img
-                  src="/photos/Medestra%20SEO%20Article%20Structure%20Infographic.png"
+                  src="/photos/Medestra%20SEO%20Article%20Structure%20Infographic.webp"
                   alt="Medestra SEO Article Structure Infographic"
                   className="max-w-full max-h-[78vh] w-auto h-auto rounded-2xl shadow-sm object-contain"
                 />
