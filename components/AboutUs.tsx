@@ -1,10 +1,6 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
-import omniaImg from '../photos/omnia yasser.webp';
-import yasminImg from '../photos/yasmin.webp';
-import ahmedImg from '../photos/ahmed farahat.webp';
-import nadaImg from '../photos/nada.webp';
 
 const AboutUs: React.FC = () => {
   const { t, language } = useLanguage();
@@ -12,7 +8,7 @@ const AboutUs: React.FC = () => {
   const ceoMember = {
     name: t.aboutUs.founder.name,
     title: t.aboutUs.founder.title,
-    image: '/photos/dr-mahmoud-hussein.webp',
+    image: '/photos/team/mahmoud.webp',
     linkedin: 'https://www.linkedin.com/in/pharmacist-mahmoud',
     shortBadge: language === 'ar' ? 'المؤسس · CEO' : 'FOUNDER · CEO',
   };
@@ -23,7 +19,7 @@ const AboutUs: React.FC = () => {
       rank: 1,
       name: t.aboutUs.cofounder1?.name || 'Dr. Omaima Ali',
       title: t.aboutUs.cofounder1?.title || 'Co-founder & CRM Manager',
-      image: '/photos/dr-omaima-ali.webp',
+      image: '/photos/team/omaima.webp',
       shortRole:
         language === 'ar'
           ? 'الشريك المؤسس'
@@ -34,13 +30,12 @@ const AboutUs: React.FC = () => {
               : 'Co-Founder',
       topBg: '#B93D34',
       bottomBg: '#FDF2F1',
-      imgClass: 'object-cover object-[50%_14%] scale-[1.28] group-hover:scale-[1.34]',
     },
     {
       rank: 2,
       name: t.aboutUs.zonia?.name || 'Zonia Hernandez',
       title: t.aboutUs.zonia?.title || 'International Business Manager',
-      image: '/photos/zoni utu.webp',
+      image: '/photos/team/zonia.webp',
       shortRole:
         language === 'ar'
           ? 'الأعمال الدولية'
@@ -51,13 +46,12 @@ const AboutUs: React.FC = () => {
               : 'Intl. Business',
       topBg: '#1C6CA6',
       bottomBg: '#EFF7FD',
-      imgClass: 'object-cover object-[50%_14%] scale-[1.08] group-hover:scale-[1.14]',
     },
     {
       rank: 3,
       name: t.aboutUs.omnia?.name || 'Omnia Younis',
       title: t.aboutUs.omnia?.title || 'Business Development Manager',
-      image: omniaImg,
+      image: '/photos/team/omnia.webp',
       shortRole:
         language === 'ar'
           ? 'تطوير الأعمال'
@@ -68,13 +62,12 @@ const AboutUs: React.FC = () => {
               : 'Business Dev',
       topBg: '#38782A',
       bottomBg: '#F2F9F0',
-      imgClass: 'object-cover object-[50%_12%] scale-[1.26] group-hover:scale-[1.32]',
     },
     {
       rank: 4,
       name: t.aboutUs.ahmed?.name || 'Eng. Ahmed Farahat',
       title: t.aboutUs.ahmed?.title || 'Software Engineer',
-      image: ahmedImg,
+      image: '/photos/team/ahmed.webp',
       shortRole:
         language === 'ar'
           ? 'هندسة البرمجيات'
@@ -85,13 +78,12 @@ const AboutUs: React.FC = () => {
               : 'Engineering',
       topBg: '#3E5F94',
       bottomBg: '#F1F5FB',
-      imgClass: 'object-cover object-[50%_16%] scale-[1.26] group-hover:scale-[1.32]',
     },
     {
       rank: 5,
       name: language === 'ar' ? 'م. ندى حمدي' : 'Eng. Nada Hamdy',
       title: t.aboutUs.nada?.title || (language === 'ar' ? 'قائدة فريق المحتوى' : 'Content Team Lead'),
-      image: nadaImg,
+      image: '/photos/team/nada.webp',
       shortRole:
         language === 'ar'
           ? 'قيادة المحتوى'
@@ -102,13 +94,12 @@ const AboutUs: React.FC = () => {
               : 'Content Lead',
       topBg: '#266D6A',
       bottomBg: '#EFF8F7',
-      imgClass: 'object-cover object-[50%_16%] scale-[1.25] group-hover:scale-[1.31]',
     },
     {
       rank: 6,
       name: t.aboutUs.yasmin?.name || 'Yasmin Alaa',
       title: t.aboutUs.yasmin?.title || 'Sales And Marketing Specialist',
-      image: yasminImg,
+      image: '/photos/team/yasmin.webp',
       shortRole:
         language === 'ar'
           ? 'المبيعات والتسويق'
@@ -119,13 +110,12 @@ const AboutUs: React.FC = () => {
               : 'Sales & Mktg',
       topBg: '#8C6112',
       bottomBg: '#FDF8EC',
-      imgClass: 'object-cover object-[50%_12%] scale-[1.16] group-hover:scale-[1.22]',
     },
     {
       rank: 7,
       name: t.aboutUs.rewan?.name || 'Dr. Rewan Hendawy',
       title: t.aboutUs.rewan?.title || 'Content Creator & SEO Specialist',
-      image: '/photos/dr rewan hendawy - content creator and SEO specialist - Medestra.webp',
+      image: '/photos/team/rewan.webp',
       shortRole:
         language === 'ar'
           ? 'السيو والمحتوى'
@@ -136,7 +126,6 @@ const AboutUs: React.FC = () => {
               : 'SEO & Content',
       topBg: '#644788',
       bottomBg: '#F5F2FA',
-      imgClass: 'object-cover object-[50%_22%] scale-[1.42] group-hover:scale-[1.48]',
     },
   ];
 
@@ -181,7 +170,8 @@ const AboutUs: React.FC = () => {
                 width={160}
                 height={160}
                 loading="lazy"
-                className="w-full h-full object-cover object-[50%_15%] scale-[1.08] group-hover:scale-[1.14] transition-transform duration-500"
+                decoding="async"
+                className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
               />
             </div>
           </a>
@@ -246,7 +236,8 @@ const AboutUs: React.FC = () => {
                         width={102}
                         height={102}
                         loading="lazy"
-                        className={`w-full h-full transition-transform duration-500 ${member.imgClass}`}
+                        decoding="async"
+                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     </div>
                   </div>
