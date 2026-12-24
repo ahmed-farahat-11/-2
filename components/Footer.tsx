@@ -341,10 +341,51 @@ const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Legal & Tax Registration Row */}
-        <div className="border-t border-slate-200/80 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 gap-4" dir={dir}>
-          <div className="flex flex-col md:flex-row items-center gap-3">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <p className="font-medium text-slate-600">{t.footer.rights}</p>
+        <div className="border-t border-slate-200/80 pt-6 flex flex-col lg:flex-row justify-between items-center text-xs text-slate-500 gap-4" dir={dir}>
+          <div className="flex flex-col md:flex-row flex-wrap items-center justify-center lg:justify-start gap-3">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1.5 font-medium text-slate-600">
+              <p className="inline-flex flex-wrap items-center justify-center md:justify-start gap-1">
+                <Link to={localizedPath('/')} className="hover:text-[#00AEEF] transition-colors font-semibold text-slate-700">
+                  {language === 'ar' ? 'ميديسترا (Medestra)' : 'Medestra'}
+                </Link>
+                <span className="font-sans tabular-nums">© 2027</span>
+                <span>
+                  {language === 'ar'
+                    ? 'بواسطة'
+                    : language === 'es'
+                      ? 'por'
+                      : language === 'it'
+                        ? 'di'
+                        : 'by'}
+                </span>
+                <Link to={localizedPath('/about')} className="hover:text-[#00AEEF] transition-colors font-semibold text-slate-700">
+                  {language === 'ar' ? 'ميديسترا' : 'Medestra'}
+                </Link>
+                <span>
+                  {language === 'ar'
+                    ? 'مرخص بموجب'
+                    : language === 'es'
+                      ? 'está bajo licencia'
+                      : language === 'it'
+                        ? 'è distribuito con licenza'
+                        : 'is licensed under'}
+                </span>
+                <a
+                  href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
+                  target="_blank"
+                  rel="license noopener noreferrer"
+                  dir="ltr"
+                  className="inline-flex items-center gap-1 hover:text-[#00AEEF] underline-offset-2 hover:underline font-semibold text-slate-700 transition-colors"
+                >
+                  <span>CC BY-NC-ND 4.0</span>
+                  <span className="inline-flex items-center gap-0.5 align-middle" aria-hidden="true">
+                    <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" width={14} height={14} loading="lazy" decoding="async" className="w-3.5 h-3.5 inline-block" />
+                    <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" width={14} height={14} loading="lazy" decoding="async" className="w-3.5 h-3.5 inline-block" />
+                    <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" width={14} height={14} loading="lazy" decoding="async" className="w-3.5 h-3.5 inline-block" />
+                    <img src="https://mirrors.creativecommons.org/presskit/icons/nd.svg" alt="" width={14} height={14} loading="lazy" decoding="async" className="w-3.5 h-3.5 inline-block" />
+                  </span>
+                </a>
+              </p>
               <span className="text-slate-300">•</span>
               <a
                 href="/COPYRIGHT.txt"
@@ -386,6 +427,23 @@ const Footer: React.FC = () => {
                 loading="lazy"
                 decoding="async"
                 className="h-[21px] w-[123px] object-contain"
+              />
+            </a>
+            <a
+              href="https://www.thegreenwebfoundation.org/green-web-check/?url=medestra.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Verified Green Hosting — The Green Web Foundation"
+              className="inline-flex items-center shrink-0 hover:opacity-95 transition-opacity"
+            >
+              <img
+                src="https://app.greenweb.org/api/v3/greencheckimage/medestra.me?nocache=true"
+                alt="This website runs on green hosting - verified by thegreenwebfoundation.org"
+                width={200}
+                height={95}
+                loading="lazy"
+                decoding="async"
+                className="h-11 w-auto object-contain"
               />
             </a>
           </div>
