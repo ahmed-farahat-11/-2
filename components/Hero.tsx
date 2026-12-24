@@ -717,7 +717,6 @@ const Hero: React.FC = () => {
 
                     {/* Card Text Sits Cleanly Over Image Bottom */}
                     <div className="absolute inset-x-0 bottom-0 p-3.5 transition-transform duration-300 group-hover:-translate-y-1">
-                      <span className="block w-4 h-[1.5px] bg-white/75 mb-1.5" />
                       <p className="text-[9px] font-semibold tracking-wider uppercase text-white/85 truncate">
                         {cardEyebrow}
                       </p>

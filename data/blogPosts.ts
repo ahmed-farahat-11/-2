@@ -34,9 +34,9 @@ export const blogPosts: BlogPost[] = [
   {
     id: "how-to-become-a-medical-content-writer",
     slug: "how-to-become-a-medical-content-writer",
-    title_ar: "كيف تبدأ لتصبح كاتب محتوى طبي محترف؟ الدليل العملي الشامل (2026)",
-    title_en: "How to Become a Medical Content Writer: Complete Career & SEO Guide (2026)",
-    title_es: "Cómo convertirte en redactor de contenido médico: guía práctica y SEO (2026)",
+    title_ar: "كيف تبدأ لتصبح كاتب محتوى طبي محترف؟ الدليل العملي الشامل (2027)",
+    title_en: "How to Become a Medical Content Writer: Complete Career & SEO Guide (2027)",
+    title_es: "Cómo convertirte en redactor de contenido médico: guía práctica y SEO (2027)",
     excerpt_ar: "دليلك العملي لتصبح كاتب محتوى طبي محترف في مصر والسعودية وإيطاليا: المهارات المطلوبة، قواعد السيو الطبي YMYL و E-E-A-T، وأسرار بيئة التعلم داخل ميديسترا.",
     excerpt_en: "Step-by-step guide to becoming a medical content writer in Egypt, Saudi Arabia & Italy: clinical research, YMYL & E-E-A-T SEO, portfolio building, and Medestra’s mentorship culture.",
     excerpt_es: "Guía paso a paso para convertirte en redactor de contenido médico en Egipto, Arabia Saudita e Italia: investigación clínica, SEO YMYL E-E-A-T, portafolio y formación en Medestra.",
