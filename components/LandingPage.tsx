@@ -21,12 +21,19 @@ interface DeferredSectionProps {
   forceMount?: boolean;
 }
 
+const isSearchCrawler = (): boolean => {
+  if (typeof navigator === 'undefined') return false;
+  return /googlebot|google-inspectiontool|googleother|storebot-google|adsbot-google|mediapartners-google|apis-google|feedfetcher-google|google-read-aloud|bingbot|duckduckbot|yandex|baiduspider|slurp|applebot|oai-searchbot|perplexitybot|chatgpt-user/i.test(
+    navigator.userAgent
+  );
+};
+
 const DeferredSection: React.FC<DeferredSectionProps> = ({ children, minHeight, forceMount = false }) => {
-  const [shouldMount, setShouldMount] = useState(forceMount);
+  const [shouldMount, setShouldMount] = useState(() => forceMount || isSearchCrawler());
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (forceMount) {
+    if (forceMount || isSearchCrawler()) {
       setShouldMount(true);
       return;
     }

@@ -55,7 +55,7 @@ function RobotHeadIcon({ className = "w-10 h-10" }: { className?: string }) {
 }
 
 export default function BoboLanding() {
-  const { language, dir } = useLanguage();
+  const { language, dir, localizedPath } = useLanguage();
   const isArabic = language === 'ar';
   const isItalian = language === 'it';
   const isSpanish = language === 'es';
@@ -323,7 +323,7 @@ export default function BoboLanding() {
           }
         />
         <meta name="keywords" content="BoBo SI, Super Intelligence, Medical Marketing, Sales Automation Egypt, Sales Saudi Arabia, Business Italy, Latin America Healthcare AI, Medestra BoBo" />
-        <link rel="canonical" href="https://medestra.me/service/bobo-super-intelligence/" />
+        <link rel="canonical" href={`https://medestra.me${localizedPath('/bobo').replace(/\/+$/, '')}/`} />
         <meta property="og:title" content="BoBo Super Intelligence | Your Next SI Team Member - Medestra" />
         <meta property="og:description" content="What if your company had an intelligent team member who could identify new business opportunities, support your sales process, and help you close more deals?" />
         <meta property="og:image" content="https://medestra.me/photos/service-bobo.webp" />

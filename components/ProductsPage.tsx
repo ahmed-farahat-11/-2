@@ -382,6 +382,7 @@ const content = {
 const ProductsPage: React.FC = () => {
   const langCtx = useLanguage() as any;
   const language = langCtx?.language || 'en';
+  const canonicalUrl = `https://medestra.me${(langCtx?.localizedPath ? langCtx.localizedPath('/products') : '/products').replace(/\/+$/, '')}/`;
   const isArabic = language === 'ar';
   const isRtl = isArabic;
   const t = isArabic ? content.ar : content.en;
@@ -437,10 +438,10 @@ const ProductsPage: React.FC = () => {
               : 'MePOS by Medestra: Integrated ERP and POS system for individual pharmacies and pharmacy chains across Egypt, Saudi Arabia (KSA), Italy, and Latin America.'
           }
         />
-        <link rel="canonical" href="https://medestra.me/products/" />
+        <link rel="canonical" href={canonicalUrl} />
         <meta property="og:title" content="MePOS System | Integrated Pharmacy ERP & POS by Medestra" />
         <meta property="og:image" content="https://medestra.me/photos/mepos-hero.webp" />
-        <meta property="og:url" content="https://medestra.me/products/" />
+        <meta property="og:url" content={canonicalUrl} />
         <script type="application/ld+json">{JSON.stringify(jsonLdSchema)}</script>
       </Helmet>
 
