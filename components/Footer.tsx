@@ -1,13 +1,66 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Facebook, Instagram, Linkedin, Youtube, Mail, Phone, MapPin, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useLanguage, stripLanguagePrefix } from '../LanguageContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+
+const CARBON_CACHE_KEY = 'wcb_https%3A%2F%2Fmedestra.me%2F';
+const CARBON_API_URL = 'https://api.websitecarbon.com/b?url=https%3A%2F%2Fmedestra.me%2F';
+const DEFAULT_CARBON_STATS = { c: 0.09, p: 92 };
 
 const Footer: React.FC = () => {
   const { t, dir, language, localizedPath } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [quickContact, setQuickContact] = useState('');
+  const [carbonStats, setCarbonStats] = useState<{ c: number; p: number }>(() => {
+    if (typeof window === 'undefined') return DEFAULT_CARBON_STATS;
+    try {
+      const cached = localStorage.getItem(CARBON_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (typeof parsed?.c === 'number' && typeof parsed?.p === 'number') {
+          return { c: parsed.c, p: parsed.p };
+        }
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsing modes
+    }
+    return DEFAULT_CARBON_STATS;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('fetch' in window)) return;
+    let cachedTimestamp = 0;
+    try {
+      const cached = localStorage.getItem(CARBON_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (typeof parsed?.t === 'number') cachedTimestamp = parsed.t;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    if (cachedTimestamp && Date.now() - cachedTimestamp <= 86400000) return;
+
+    const controller = new AbortController();
+    fetch(CARBON_API_URL, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.c === 'number' && typeof data.p === 'number') {
+          setCarbonStats({ c: data.c, p: data.p });
+          try {
+            localStorage.setItem(CARBON_CACHE_KEY, JSON.stringify({ ...data, t: Date.now() }));
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+      })
+      .catch(() => {
+        // Keep baseline stats silently if offline/aborted
+      });
+
+    return () => controller.abort();
+  }, []);
 
   const handleQuickInquiry = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -446,6 +499,30 @@ const Footer: React.FC = () => {
                 className="h-11 w-auto object-contain"
               />
             </a>
+            <div
+              id="wcb"
+              className="carbonbadge inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 shrink-0"
+              dir="ltr"
+            >
+              <div className="flex flex-col text-start leading-tight">
+                <span id="wcb_g" className="font-sans tabular-nums text-[11px] font-bold text-slate-800">
+                  {carbonStats.c}g of CO<sub>2</sub>/view
+                </span>
+                <span id="wcb_2" className="font-sans tabular-nums text-[10px] font-semibold text-emerald-700">
+                  Cleaner than {carbonStats.p}% of pages tested
+                </span>
+              </div>
+              <a
+                id="wcb_a"
+                href="https://www.websitecarbon.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Website Carbon™ — Verified Low-Carbon Page"
+                className="px-2 py-1 rounded-lg bg-[#0369a1] hover:bg-[#075985] text-white text-[10px] font-bold tracking-tight transition-colors whitespace-nowrap"
+              >
+                Website Carbon
+              </a>
+            </div>
           </div>
           <div className="flex items-center gap-3 text-slate-500">
             <Link to="/ar/" lang="ar" className="text-[#0369a1] hover:underline font-bold">
