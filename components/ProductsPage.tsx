@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Stethoscope,
   Store,
-  Cross,
+  HeartPulse,
   Truck,
   Link2,
   Settings,
@@ -58,7 +58,7 @@ const content = {
         { name: 'شركات التوزيع', icon: Truck },
         { name: 'المخازن الطبية', icon: Warehouse },
         { name: 'العيادات الطبية', icon: Stethoscope },
-        { name: 'المراكز الطبية', icon: Cross },
+        { name: 'المراكز الطبية', icon: HeartPulse },
       ],
     },
     modules: {
@@ -227,7 +227,7 @@ const content = {
         { name: 'Distribution Companies', icon: Truck },
         { name: 'Medical Stores', icon: Warehouse },
         { name: 'Medical Clinics', icon: Stethoscope },
-        { name: 'Medical Centers', icon: Cross },
+        { name: 'Medical Centers', icon: HeartPulse },
       ],
     },
     modules: {
@@ -502,13 +502,6 @@ const ProductsPage: React.FC = () => {
         {/* Main Editorial Hero Content */}
         <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
           <div className="max-w-2xl text-start">
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
-              className={`w-9 h-[2.5px] bg-white rounded-full mb-4 ${isRtl ? 'origin-right' : 'origin-left'}`}
-            />
-
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}

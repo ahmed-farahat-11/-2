@@ -490,14 +490,6 @@ export default function PharmacySalesCourse() {
                         {/* Main Editorial Hero Content */}
                         <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
                             <div className="max-w-2xl text-start">
-                                {/* White Editorial Accent Line */}
-                                <motion.div
-                                    initial={{ scaleX: 0, opacity: 0 }}
-                                    animate={{ scaleX: 1, opacity: 1 }}
-                                    transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
-                                    className={`w-9 h-[2.5px] bg-white rounded-full mb-4 ${isRtl ? 'origin-right' : 'origin-left'}`}
-                                />
-
                                 {/* Eyebrow */}
                                 <motion.p
                                     initial={{ opacity: 0, y: 14 }}

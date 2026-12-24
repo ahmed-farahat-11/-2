@@ -584,11 +584,6 @@ const Hero: React.FC = () => {
             className="lg:col-span-5 xl:col-span-5 text-start pb-2 lg:pb-10"
           >
             <div key={activeService.id} className={slideTick > 0 ? 'animate-hero-text' : ''}>
-              {/* Short Crisp White Editorial Bar */}
-              <div
-                className={`w-8 h-[2.5px] bg-white rounded-full mb-3.5 ${isRtl ? 'origin-right' : 'origin-left'}`}
-              />
-
               {/* Eyebrow */}
               <p className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85 drop-shadow-xs">
                 {activeEyebrow}

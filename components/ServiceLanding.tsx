@@ -395,14 +395,6 @@ export default function ServiceLanding() {
               </span>
             </nav>
 
-            {/* White Editorial Accent Line */}
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
-              className={`w-9 h-[2.5px] bg-white rounded-full mb-4 ${isRtl ? 'origin-right' : 'origin-left'}`}
-            />
-
             {/* Eyebrow */}
             <motion.p
               initial={{ opacity: 0, y: 14 }}

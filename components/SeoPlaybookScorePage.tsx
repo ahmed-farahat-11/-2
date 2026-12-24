@@ -187,15 +187,6 @@ export default function SeoPlaybookScorePage() {
                 </span>
               </nav>
 
-              <motion.div
-                initial={{ scaleX: 0, opacity: 0 }}
-                animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 0.5, ease: CINEMATIC_EASE }}
-                className={`w-9 h-[2.5px] bg-white rounded-full mb-4 ${
-                  isRtl ? 'origin-right' : 'origin-left'
-                }`}
-              />
-
               <motion.p
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
