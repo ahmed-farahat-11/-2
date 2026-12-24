@@ -341,7 +341,7 @@ const Footer: React.FC = () => {
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   {language === 'ar' ? 'رقم التسجيل الضريبي' : 'Tax Registration Number'}
                 </span>
-                <span className="font-mono font-bold text-slate-800 tracking-wider text-xs">773-830-537</span>
+                <span className="font-sans tabular-nums font-bold text-slate-800 tracking-wider text-xs">773-830-537</span>
               </div>
             </div>
           </div>

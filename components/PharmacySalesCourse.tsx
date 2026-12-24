@@ -572,7 +572,7 @@ export default function PharmacySalesCourse() {
                                     ))}
                                 </div>
 
-                                <div className="flex items-baseline gap-1 font-mono self-end" dir="ltr">
+                                <div className="flex items-baseline gap-1 font-sans tabular-nums self-end" dir="ltr">
                                     <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">01</span>
                                     <span className="text-xs sm:text-sm font-semibold text-white/50 tabular-nums">
                                         / 03 · PHARMACY
@@ -601,7 +601,7 @@ export default function PharmacySalesCourse() {
                                             : 'A practical curriculum blending clinical ethics with sustainable pharmacy revenue growth.'}
                                     </p>
                                 </div>
-                                <span className="font-mono text-xs font-bold text-slate-400 shrink-0">
+                                <span className="font-sans tabular-nums text-xs font-bold text-slate-400 shrink-0">
                                     0{COURSE_CONTENT.length} · {isAr ? 'وحدات تدريبية' : 'MODULES'}
                                 </span>
                             </div>
@@ -627,7 +627,7 @@ export default function PharmacySalesCourse() {
                                                     >
                                                         <Icon className="w-6 h-6" />
                                                     </div>
-                                                    <span className="font-mono text-xs font-bold text-slate-300">
+                                                    <span className="font-sans tabular-nums text-xs font-bold text-slate-300">
                                                         {String(idx + 1).padStart(2, '0')}
                                                     </span>
                                                 </div>
@@ -703,7 +703,7 @@ export default function PharmacySalesCourse() {
                                                 className="bg-white rounded-[22px] p-5 sm:p-6 border border-slate-200/65 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.06)] flex items-start gap-4"
                                             >
                                                 <span
-                                                    className="w-10 h-10 rounded-[14px] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 shadow-xs"
+                                                    className="w-10 h-10 rounded-[14px] text-white font-sans tabular-nums font-bold text-sm flex items-center justify-center shrink-0 shadow-xs"
                                                     style={{ backgroundColor: badgeColor }}
                                                 >
                                                     {String(idx + 1).padStart(2, '0')}

@@ -727,7 +727,7 @@ const ProductsPage: React.FC = () => {
                       >
                         <IconComponent size={22} />
                       </div>
-                      <span className="font-mono text-xs font-bold text-slate-300">
+                      <span className="font-sans tabular-nums text-xs font-bold text-slate-300">
                         0{idx + 1}
                       </span>
                     </div>
@@ -832,7 +832,7 @@ const ProductsPage: React.FC = () => {
                   className="p-4 rounded-[18px] bg-[#F5F6F7] flex items-start gap-3.5"
                 >
                   <span
-                    className="w-7 h-7 rounded-[10px] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                    className="w-7 h-7 rounded-[10px] text-white font-sans tabular-nums text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
                     style={{ backgroundColor: CALM_ACCENTS[i % CALM_ACCENTS.length] }}
                   >
                     0{i + 1}

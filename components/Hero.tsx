@@ -711,7 +711,7 @@ const Hero: React.FC = () => {
                     )}
 
                     {/* Service Number Badge Top-End */}
-                    <span className="absolute top-3 end-3 font-mono text-[10px] font-bold tracking-widest text-white bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded">
+                    <span className="absolute top-3 end-3 font-sans tabular-nums text-[10px] font-bold tracking-widest text-white bg-black/55 backdrop-blur-sm px-1.5 py-0.5 rounded">
                       {formatNum(originalIdx + 1)}
                     </span>
 
@@ -759,8 +759,8 @@ const Hero: React.FC = () => {
                 />
               </div>
 
-              {/* Vertical Animated Mono Counter (01 / 07) */}
-              <div className="flex items-baseline gap-1 shrink-0 font-mono" dir="ltr">
+              {/* Vertical Animated Counter (01 / 07) */}
+              <div className="flex items-baseline gap-1 shrink-0 font-sans tabular-nums" dir="ltr">
                 <div className="relative h-9 sm:h-10 w-10 sm:w-12 overflow-hidden flex items-center justify-end">
                   <span
                     key={activeIdx}

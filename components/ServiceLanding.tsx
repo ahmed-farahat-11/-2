@@ -493,7 +493,7 @@ export default function ServiceLanding() {
               ))}
             </div>
 
-            <div className="flex items-baseline gap-1 font-mono self-end" dir="ltr">
+            <div className="flex items-baseline gap-1 font-sans tabular-nums self-end" dir="ltr">
               <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
                 {visual.indexLabel}
               </span>
@@ -517,7 +517,7 @@ export default function ServiceLanding() {
                   {serviceTitle}
                 </h2>
               </div>
-              <span className="font-mono text-xs font-bold text-slate-400">
+              <span className="font-sans tabular-nums text-xs font-bold text-slate-400">
                 MEDESTRA · {visual.indexLabel}
               </span>
             </div>
@@ -567,7 +567,7 @@ export default function ServiceLanding() {
                       >
                         <FeatureIcon emoji={feature.icon} className="w-6 h-6" color="currentColor" />
                       </div>
-                      <span className="font-mono text-xs font-bold text-slate-300">
+                      <span className="font-sans tabular-nums text-xs font-bold text-slate-300">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
@@ -653,7 +653,7 @@ export default function ServiceLanding() {
                     className="bg-white rounded-[22px] p-5 sm:p-6 border border-slate-200/65 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.06)] flex items-start gap-4"
                   >
                     <span
-                      className="w-10 h-10 rounded-[14px] text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 shadow-xs"
+                      className="w-10 h-10 rounded-[14px] text-white font-sans tabular-nums font-bold text-sm flex items-center justify-center shrink-0 shadow-xs"
                       style={{ backgroundColor: badgeColor }}
                     >
                       {step.number}
