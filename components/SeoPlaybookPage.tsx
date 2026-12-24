@@ -1116,7 +1116,6 @@ export default function SeoPlaybookPage() {
 
                 <div className="lg:col-span-7 space-y-5">
                   <div>
-                    <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3" />
                     <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#0284c7] mb-1.5">
                       {isArabic ? 'مؤشر جاهزية النشر · MEDESTRA QA' : 'MEDESTRA® PRE-PUBLISH QA TRACKER'}
                     </p>

@@ -130,21 +130,17 @@ body.medestra-protected .allow-select {
 }
 
 body.medestra-shield-active #root {
-  filter: blur(26px) brightness(0.45);
+  filter: blur(32px) saturate(0.9) brightness(0.96);
   pointer-events: none;
-  transition: filter 0.15s ease-out;
+  user-select: none;
+  transition: filter 0.12s ease-out;
 }
 
-/* Instant 0ms Solid Blackout Shield (Triggers when Snipping Tool / Capture Overlay / Blur occurs) */
-html.medestra-blackout,
-html.medestra-blackout body {
-  background-color: #000000 !important;
-}
-
+/* Instant 0ms Heavy Blur Shield (Preserves Medestra site layout & colors as blurred silhouette without black screen) */
 html.medestra-blackout #root {
-  opacity: 0 !important;
-  visibility: hidden !important;
+  filter: blur(32px) saturate(0.9) brightness(0.96) !important;
   pointer-events: none !important;
+  user-select: none !important;
   transition: none !important;
 }
 

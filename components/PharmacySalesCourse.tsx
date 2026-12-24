@@ -834,7 +834,6 @@ export default function PharmacySalesCourse() {
 
                                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
                                     <div className="max-w-xl text-start">
-                                        <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
                                         <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/75 mb-2">
                                             <ShieldCheck className="w-4 h-4 text-[#6DB35B]" />
                                             <span>MEDESTRA VERIFIED CREDENTIALS</span>

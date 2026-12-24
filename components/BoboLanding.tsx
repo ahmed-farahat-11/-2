@@ -1267,7 +1267,6 @@ export default function BoboLanding() {
 
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="max-w-xl text-start">
-                <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-3.5" />
                 <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight tracking-tight">
                   {isArabic
                     ? 'جاهز لتوظيف BoBo في شركتك؟'

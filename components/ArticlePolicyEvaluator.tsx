@@ -781,7 +781,6 @@ export default function ArticlePolicyEvaluator({ isArabic }: ArticlePolicyEvalua
 
               <div className="lg:col-span-8 space-y-4">
                 <div>
-                  <span className="inline-block w-8 h-[2px] bg-[#00AEEF] mb-2.5" />
                   <h3 className="text-lg sm:text-xl font-black text-slate-900">
                     {isArabic
                       ? 'تفصيل التقييم على معايير جوجل الخمسة'
