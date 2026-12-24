@@ -183,7 +183,7 @@ const Navbar: React.FC = () => {
           )}
 
           <nav className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
-            <div className={`flex justify-between items-center transition-all duration-300 ${isHeroTransparent ? 'h-16 md:h-20' : 'h-14 md:h-16'}`}>
+            <div className={`flex justify-between items-center transition-all duration-300 ${isHeroTransparent ? 'h-[68px] md:h-[84px]' : 'h-14 md:h-16'}`}>
               {/* Logo & Back Button */}
               <div className="flex-shrink-0 flex items-center gap-2.5">
                 {!isHomeRoute && (
@@ -207,11 +207,11 @@ const Navbar: React.FC = () => {
                   <img
                     src="/mesestra.webp"
                     alt="Medestra Logo"
-                    width={140}
-                    height={56}
+                    width={72}
+                    height={72}
                     className={`w-auto object-contain transition-all duration-300 hover:opacity-90 ${
                       isHeroTransparent
-                        ? 'h-11 sm:h-12 md:h-14 drop-shadow-[0_3px_14px_rgba(0,0,0,0.48)]'
+                        ? 'h-14 sm:h-16 md:h-[72px] brightness-0 invert drop-shadow-[0_3px_14px_rgba(0,0,0,0.48)]'
                         : 'h-9 md:h-10'
                     }`}
                   />
