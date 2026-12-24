@@ -69,24 +69,24 @@ const DeferredSection: React.FC<DeferredSectionProps> = ({ children, minHeight, 
 
 const HOME_SEO: Record<Language, { title: string; description: string }> = {
   en: {
-    title: 'Medestra | #1 Medical Digital Marketing & Healthcare AI Agency in Egypt, Saudi Arabia & Italy',
+    title: 'Medestra | Medical Marketing & AI — Egypt, Saudi Arabia & Italy',
     description:
-      'Medestra — Leading physician-led medical digital marketing & healthcare AI agency in Egypt, Saudi Arabia (KSA), and Italy. Medical SEO, Google Ads, Meta Ads, content marketing, and BoBo Super Intelligence for hospitals, clinics, pharmacies, and medical brands.',
+      'Medestra: Physician-led medical digital marketing & healthcare AI agency serving clinics, hospitals & pharmacies in Egypt, Saudi Arabia & Italy.',
   },
   ar: {
-    title: 'ميديسترا (Medestra) | أفضل شركة تسويق طبي إلكتروني وحلول الذكاء الاصطناعي في مصر والسعودية وإيطاليا',
+    title: 'ميديسترا | تسويق طبي رقمي وذكاء اصطناعي — مصر والسعودية وإيطاليا',
     description:
-      'ميديسترا (Medestra) وكالة نمو قطاع الرعاية الصحية والتسويق الطبي الرقمي وحلول الذكاء الاصطناعي في مصر، المملكة العربية السعودية، وإيطاليا للمستشفيات والعيادات والصيدليات والمعامل وشركات المكملات.',
+      'ميديسترا: وكالة تسويق طبي رقمي وحلول ذكاء اصطناعي بإدارة أطباء لخدمة العيادات والمستشفيات والصيدليات في مصر والسعودية وإيطاليا.',
   },
   it: {
-    title: 'Medestra | Agenzia #1 di Marketing Medico Digitale e AI Sanitaria in Italia, Egitto e Arabia Saudita',
+    title: 'Medestra | Marketing Medico & AI — Italia, Egitto e Arabia Saudita',
     description:
-      'Medestra è l’agenzia leader di marketing medico digitale e intelligenza artificiale sanitaria (BoBo AI) guidata da medici per cliniche, ospedali, farmacie e brand medicali in Italia, Egitto e Arabia Saudita (KSA).',
+      'Medestra: agenzia di marketing medico digitale e AI sanitaria guidata da medici per cliniche, ospedali e farmacie in Italia, Egitto e Arabia Saudita.',
   },
   es: {
-    title: 'Medestra | Agencia #1 de Marketing Médico Digital e IA en Salud en Egipto, Arabia Saudita, Italia y Latinoamérica',
+    title: 'Medestra | Marketing Médico & IA — Egipto, Arabia Saudita e Italia',
     description:
-      'Medestra es la agencia líder de marketing digital médico y soluciones de inteligencia artificial sanitaria (BoBo AI) dirigida por médicos para clínicas, hospitales, farmacias y marcas de salud en Egipto, Arabia Saudita (KSA), Italia y América Latina.',
+      'Medestra: agencia médica de marketing digital e IA en salud para clínicas, hospitales y farmacias en Egipto, Arabia Saudita, Italia y Latinoamérica.',
   },
 };
 

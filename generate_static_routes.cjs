@@ -46,8 +46,8 @@ const BASE_URL = 'https://medestra.me';
 // Page-specific SEO metadata (prevents duplicate titles/descriptions & wrong canonicals in GSC)
 const pageMeta = {
   'en': {
-    title: 'Medestra | #1 Medical Digital Marketing & Healthcare AI Agency in Egypt, Saudi Arabia & Italy',
-    description: 'Medestra — Leading physician-led medical digital marketing & healthcare AI agency in Egypt, Saudi Arabia (KSA), and Italy. Medical SEO, Google Ads, Meta Ads, content marketing, and BoBo Super Intelligence for hospitals, clinics, pharmacies, and medical brands.',
+    title: 'Medestra | Medical Marketing & AI — Egypt, Saudi Arabia & Italy',
+    description: 'Medestra: Physician-led medical digital marketing & healthcare AI agency serving clinics, hospitals & pharmacies in Egypt, Saudi Arabia & Italy.',
     image: '/mesestra.webp',
     canonicalOverride: 'https://medestra.me/',
     lang: 'en',
@@ -55,24 +55,24 @@ const pageMeta = {
     isLanguageHome: true
   },
   'ar': {
-    title: 'ميديسترا (Medestra) | أفضل شركة تسويق طبي إلكتروني وحلول الذكاء الاصطناعي في مصر والسعودية وإيطاليا',
-    description: 'ميديسترا (Medestra) وكالة نمو قطاع الرعاية الصحية والتسويق الطبي الرقمي وحلول الذكاء الاصطناعي للمستشفيات، شركات المكملات الغذائية، مستحضرات التجميل، مراكز النساء والتوليد، العيادات، الصيدليات، والمعامل الطبية في مصر، السعودية، إيطاليا، وأمريكا اللاتينية.',
+    title: 'ميديسترا | تسويق طبي رقمي وذكاء اصطناعي — مصر والسعودية وإيطاليا',
+    description: 'ميديسترا: وكالة تسويق طبي رقمي وحلول ذكاء اصطناعي بإدارة أطباء لخدمة العيادات والمستشفيات والصيدليات في مصر والسعودية وإيطاليا.',
     image: '/mesestra.webp',
     lang: 'ar',
     dir: 'rtl',
     isLanguageHome: true
   },
   'it': {
-    title: 'Medestra | Agenzia #1 di Marketing Medico Digitale e AI Sanitaria in Italia, Egitto e Arabia Saudita',
-    description: 'Medestra è l’agenzia leader di marketing medico digitale e intelligenza artificiale sanitaria (BoBo AI) guidata da medici per cliniche, ospedali, farmacie e brand medicali in Italia, Egitto e Arabia Saudita (KSA). SEO medico, Google Ads, Meta Ads e contenuti clinici conformi al GDPR.',
+    title: 'Medestra | Marketing Medico & AI — Italia, Egitto e Arabia Saudita',
+    description: 'Medestra: agenzia di marketing medico digitale e AI sanitaria guidata da medici per cliniche, ospedali e farmacie in Italia, Egitto e Arabia Saudita.',
     image: '/mesestra.webp',
     lang: 'it',
     dir: 'ltr',
     isLanguageHome: true
   },
   'es': {
-    title: 'Medestra | Agencia #1 de Marketing Médico Digital e IA en Salud en Egipto, Arabia Saudita, Italia y Latinoamérica',
-    description: 'Medestra es la agencia líder de marketing digital médico y soluciones de inteligencia artificial sanitaria (BoBo AI) dirigida por médicos para clínicas, hospitales, farmacias y marcas de salud en Egipto, Arabia Saudita (KSA), Italia y América Latina.',
+    title: 'Medestra | Marketing Médico & IA — Egipto, Arabia Saudita e Italia',
+    description: 'Medestra: agencia médica de marketing digital e IA en salud para clínicas, hospitales y farmacias en Egipto, Arabia Saudita, Italia y Latinoamérica.',
     image: '/mesestra.webp',
     lang: 'es',
     dir: 'ltr',
@@ -534,11 +534,11 @@ function buildPageHtml(html, { title, description, image, url, author, date, typ
     headTags += `\n    <meta property="article:published_time" content="${date}" />`;
   }
 
-  // Replace <noscript id="seo-fallback">...</noscript> with route-specific heading, body & nav (zero visual flash when JS is enabled!)
-  const navHtml = `<header><nav aria-label="Site Navigation"><a href="/">ميديسترا (Medestra)</a> | <a href="/about/">من نحن</a> | <a href="/services/">خدماتنا</a> | <a href="/bobo/">BoBo Super Intelligence</a> | <a href="/products/">MePOS</a> | <a href="/blog/">المدونة</a> | <a href="/academy/">الأكاديمية</a> | <a href="/faq/">الأسئلة الشائعة</a> | <a href="/contact/">تواصل معنا</a></nav></header>`;
+  // Replace pre-mount #root shell with route-specific heading, body & nav (replaced cleanly on React mount; visible to Bing/AI static HTML parsers!)
+  const navHtml = `<header style="max-width:72rem;margin:0 auto 2rem"><nav aria-label="Site Navigation" style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.875rem;color:#cbd5e1"><a href="/" style="color:#ffffff;font-weight:700">Medestra</a><a href="/about/" style="color:#cbd5e1">About Us</a><a href="/services/" style="color:#cbd5e1">Services</a><a href="/bobo/" style="color:#cbd5e1">BoBo Super Intelligence</a><a href="/products/" style="color:#cbd5e1">MePOS</a><a href="/meni-clinic/" style="color:#cbd5e1">Meni Clinic</a><a href="/blog/" style="color:#cbd5e1">Blog</a><a href="/academy/" style="color:#cbd5e1">Academy</a><a href="/faq/" style="color:#cbd5e1">FAQ</a><a href="/contact/" style="color:#cbd5e1">Contact</a></nav></header>`;
   cleanHtml = cleanHtml.replace(
-    /<noscript id="seo-fallback">[\s\S]*?<\/noscript>/i,
-    `<noscript id="seo-fallback">\n    ${navHtml}\n    <main>\n      <article>\n        <h1>${safeTitle}</h1>\n        <p>${safeDesc}</p>\n        ${bodyHtml}\n      </article>\n    </main>\n  </noscript>`
+    /<!-- PRE_MOUNT_SHELL_START -->[\s\S]*?<!-- PRE_MOUNT_SHELL_END -->/i,
+    `<div style="min-height:100svh;background:#0a0f18;color:#ffffff;padding:6rem 1.5rem 3rem;font-family:sans-serif">\n      ${navHtml}\n      <main style="max-width:72rem;margin:0 auto">\n        <article>\n          <h1 style="font-size:2.5rem;font-weight:900;line-height:1.15;margin:0 0 1rem;color:#ffffff">${safeTitle.split('|')[0].trim()}</h1>\n          <p style="max-width:46rem;line-height:1.7;color:#cbd5e1">${safeDesc}</p>\n          ${bodyHtml}\n        </article>\n      </main>\n    </div>`
   );
 
   // Inject route SEO tags AFTER <meta name="viewport"> so <meta charset="utf-8" /> stays in the first 1024 bytes!
