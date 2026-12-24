@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "node generate_sitemap.cjs && vite build && node generate_static_routes.cjs && node stamp_image_copyright.cjs --dist",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist -t"
+    "deploy": "gh-pages -d dist -t",
+    "indexnow": "node submit_indexnow.cjs"
   },
   "dependencies": {
     "@google/genai": "^1.34.0",
