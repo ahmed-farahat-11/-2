@@ -2,6 +2,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sharp = require('sharp');
+const {
+  XMP_PACKET,
+  COPYRIGHT_TEXT,
+  CREATOR_NAME,
+  LICENSE_URL,
+  ACQUIRE_LICENSE_URL
+} = require('./stamp_image_copyright.cjs');
 
 const distDir = path.join(__dirname, 'dist');
 const indexHtmlPath = path.join(distDir, 'index.html');
@@ -278,6 +285,8 @@ async function ensureOgJpeg(relImagePath) {
   try {
     await sharp(srcPath)
       .resize(1200, 630, { fit: 'cover', position: 'attention' })
+      .withXmp(XMP_PACKET)
+      .withExif({ IFD0: { Copyright: COPYRIGHT_TEXT, Artist: CREATOR_NAME } })
       .jpeg({ quality: 84, mozjpeg: true })
       .toFile(outPath);
     const outUrl = `${BASE_URL}/og/${outName}`;
@@ -287,6 +296,53 @@ async function ensureOgJpeg(relImagePath) {
     console.warn(`[og-gen] Failed for ${decoded}:`, err.message);
     return null;
   }
+}
+
+function normalizeImageUrl(imgPathOrUrl) {
+  if (!imgPathOrUrl) return `${BASE_URL}/mesestra.webp`;
+  if (/^https?:\/\//i.test(imgPathOrUrl)) return imgPathOrUrl;
+  let decoded = imgPathOrUrl;
+  try { decoded = decodeURIComponent(imgPathOrUrl); } catch {}
+  return `${BASE_URL}${encodeImagePath(decoded.startsWith('/') ? decoded : '/' + decoded)}`;
+}
+
+function buildLicensableImageNode(imgPathOrUrl, caption) {
+  const absUrl = normalizeImageUrl(imgPathOrUrl);
+  return {
+    '@type': 'ImageObject',
+    contentUrl: absUrl,
+    url: absUrl,
+    ...(caption ? { name: caption, caption } : {}),
+    license: LICENSE_URL,
+    acquireLicensePage: ACQUIRE_LICENSE_URL,
+    creditText: CREATOR_NAME,
+    copyrightNotice: COPYRIGHT_TEXT,
+    creator: {
+      '@type': 'Organization',
+      '@id': `${BASE_URL}/#organization`,
+      name: CREATOR_NAME,
+      url: `${BASE_URL}/`
+    }
+  };
+}
+
+function buildLicensableImagesSchema(imagesList) {
+  const seen = new Set();
+  const graph = [];
+  for (const item of imagesList) {
+    const imgPath = typeof item === 'string' ? item : item?.url || item?.image;
+    if (!imgPath) continue;
+    const absUrl = normalizeImageUrl(imgPath);
+    if (seen.has(absUrl)) continue;
+    seen.add(absUrl);
+    const caption = typeof item === 'string' ? undefined : item?.caption || item?.title;
+    graph.push(buildLicensableImageNode(absUrl, caption));
+  }
+  if (graph.length === 0) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph
+  };
 }
 
 function resolveOgImage(image) {
@@ -305,7 +361,7 @@ function resolveOgImage(image) {
 /**
  * Updates canonical, hreflang, og:url, twitter:url, title, description (and optional OG/robots tags).
  */
-function buildPageHtml(html, { title, description, image, url, author, date, type = 'website', noindex = false, breadcrumbs = [], bodyHtml = '', extraSchemas = [], keywords = [], category = '', lang = 'en', dir = 'ltr', isLanguageHome = false }) {
+function buildPageHtml(html, { title, description, image, url, author, date, type = 'website', noindex = false, breadcrumbs = [], bodyHtml = '', extraSchemas = [], keywords = [], category = '', lang = 'en', dir = 'ltr', isLanguageHome = false, pageImages = [] }) {
   const safeTitle = title.replace(/"/g, '&quot;');
   const safeDesc = description.replace(/"/g, '&quot;');
 
@@ -441,6 +497,22 @@ function buildPageHtml(html, { title, description, image, url, author, date, typ
     });
   }
 
+  if (!noindex) {
+    const routeImgs = [];
+    if (image) routeImgs.push({ url: image, caption: title });
+    if (imageUrl && (!image || imageUrl !== normalizeImageUrl(image))) {
+      routeImgs.push({ url: imageUrl, caption: title });
+    }
+    (pageImages || []).forEach(pi => routeImgs.push(pi));
+    if (routeImgs.length === 0) {
+      routeImgs.push({ url: '/mesestra.webp', caption: title });
+    }
+    const licensableGraph = buildLicensableImagesSchema(routeImgs);
+    if (licensableGraph) {
+      headTags += `\n    <script type="application/ld+json">${JSON.stringify(licensableGraph)}</script>`;
+    }
+  }
+
   if (breadcrumbs.length > 0 && !noindex) {
     const breadcrumbSchema = {
       '@context': 'https://schema.org',
@@ -562,6 +634,118 @@ const foundersHtml = `
       <figcaption><strong>Dr. Omaima Ali (د. أميمة علي)</strong> — Co-Founder &amp; CRM Manager of Medestra (شريك مؤسس ومدير قسم علاقات العملاء في ميديسترا)</figcaption>
     </figure>
   </section>`;
+
+const policiesLicenseHtml = `
+  <section id="image-licensing">
+    <h2>Image Copyright &amp; Commercial Media Licensing Terms — Medestra®</h2>
+    <p>© 2025–2027 Medestra Medical Digital Marketing (https://medestra.me | Tax Reg. No.: 773-830-537). All Rights Reserved across Egypt, Saudi Arabia (KSA), Italy, and Latin America.</p>
+    <p>Every image, medical infographic, team portrait, and product screenshot published on https://medestra.me carries embedded IPTC/XMP rights metadata and Google ImageObject licensing declarations. Commercial reuse, redistribution, or AI training requires prior written permission obtained via our <a href="https://medestra.me/contact/">Contact &amp; Media Licensing page</a> or <a href="mailto:marketing@medestra.me">marketing@medestra.me</a>. Full terms: <a href="https://medestra.me/COPYRIGHT.txt">https://medestra.me/COPYRIGHT.txt</a>.</p>
+  </section>`;
+
+const homePageImages = [
+  { url: '/mesestra.webp', caption: 'Medestra Medical Digital Marketing Official Logo' },
+  { url: '/medestra-circle.webp', caption: 'Medestra® Circular Brand Emblem' },
+  { url: '/photos/BoBo.webp', caption: 'BoBo Super Intelligence — Medestra Medical AI Mascot' },
+  { url: '/photos/BoBo-winking.webp', caption: 'BoBo Super Intelligence Healthcare Assistant — Medestra' },
+  { url: '/photos/service-bobo.webp', caption: 'BoBo Super Intelligence Healthcare AI — Medestra' },
+  { url: '/photos/mepos-hero.webp', caption: 'MePOS Pharmacy ERP & POS System — Medestra' },
+  { url: '/photos/meniclinic background.webp', caption: 'Meni Clinic CRM — Medical Clinics & Poly Clinics' },
+  { url: '/photos/service-social-media.webp', caption: 'Medical Social Media & Paid Ads — Medestra' },
+  { url: '/photos/service-medical-content.webp', caption: 'Medical Content Marketing & SEO — Medestra' },
+  { url: '/photos/service-customer-service.webp', caption: 'Medical Customer Service & Patient CRM — Medestra' },
+  { url: '/photos/service-ecommerce.webp', caption: 'Healthcare E-Commerce Management — Medestra' },
+  { url: '/photos/service-web-mobile.webp', caption: 'Medical Website & Mobile App Development — Medestra' },
+  { url: '/photos/videograph.webp', caption: 'Medical Video Editing & AI Video Production — Medestra' },
+  { url: '/photos/Healthcare Market Intelligence.webp', caption: 'Healthcare Market Intelligence — Medestra' },
+  { url: '/photos/service-team-training.webp', caption: 'Healthcare Marketing Team Training — Medestra' },
+  { url: '/photos/hero-thumbs/bobo-si.webp', caption: 'BoBo Super Intelligence Thumbnail' },
+  { url: '/photos/hero-thumbs/mepos.webp', caption: 'MePOS Pharmacy System Thumbnail' },
+  { url: '/photos/hero-thumbs/meniclinic.webp', caption: 'Meni Clinic CRM Thumbnail' },
+  { url: '/photos/hero-thumbs/social-media.webp', caption: 'Medical Social Media Thumbnail' },
+  { url: '/photos/hero-thumbs/medical-content.webp', caption: 'Medical SEO & Content Thumbnail' },
+  { url: '/photos/hero-thumbs/customer-service.webp', caption: 'Patient CRM Thumbnail' },
+  { url: '/photos/hero-thumbs/ecommerce.webp', caption: 'Healthcare E-Commerce Thumbnail' },
+  { url: '/photos/hero-thumbs/web-mobile.webp', caption: 'Medical Web & Mobile Thumbnail' },
+  { url: '/photos/hero-thumbs/video-ai-production.webp', caption: 'Video & AI Production Thumbnail' },
+  { url: '/photos/hero-thumbs/healthcare-market-intelligence.webp', caption: 'Healthcare Market Intelligence Thumbnail' },
+  { url: '/photos/hero-thumbs/team-training.webp', caption: 'Healthcare Team Training Thumbnail' },
+  { url: '/photos of services/hospitals.webp', caption: 'Hospitals Digital Marketing — Medestra' },
+  { url: '/photos of services/Supplement Companies.webp', caption: 'Supplement Companies Marketing — Medestra' },
+  { url: '/photos of services/Cosmetics.webp', caption: 'Cosmetics & Skincare Marketing — Medestra' },
+  { url: '/photos of services/OBGYN Centers.webp', caption: 'OB/GYN & Fertility Centers Marketing — Medestra' },
+  { url: '/photos of services/Clinics.webp', caption: 'Clinics & Polyclinics Marketing — Medestra' },
+  { url: '/photos of services/Pharmacies.webp', caption: 'Pharmacies & Pharmacy Chains Marketing — Medestra' },
+  { url: '/photos of services/Medical Labs.webp', caption: 'Medical Labs & Diagnostic Centers Marketing — Medestra' }
+];
+
+const routePageImages = {
+  en: homePageImages,
+  ar: homePageImages,
+  it: homePageImages,
+  es: homePageImages,
+  about: [
+    { url: '/photos/founders.webp', caption: 'Medestra Founders & Leadership Team' },
+    { url: '/photos/dr-mahmoud-hussein.webp', caption: 'Dr. Mahmoud Hussein — Founder & CEO of Medestra' },
+    { url: '/photos/dr-omaima-ali.webp', caption: 'Dr. Omaima Ali — Co-Founder & CRM Manager of Medestra' },
+    { url: '/photos/team/mahmoud.webp', caption: 'Dr. Mahmoud Hussein — Founder & CEO' },
+    { url: '/photos/team/omaima.webp', caption: 'Dr. Omaima Ali — Co-Founder & CRM Manager' },
+    { url: '/photos/team/zonia.webp', caption: 'Zonia Hernandez — International Business Manager' },
+    { url: '/photos/team/omnia.webp', caption: 'Omnia Younis — Business Development Manager' },
+    { url: '/photos/team/ahmed.webp', caption: 'Eng. Ahmed Farahat — Software Engineer' },
+    { url: '/photos/team/nada.webp', caption: 'Eng. Nada Hamdy — Content Team Lead' },
+    { url: '/photos/team/yasmin.webp', caption: 'Yasmin Alaa — Sales and Marketing Specialist' },
+    { url: '/photos/team/rewan.webp', caption: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist' }
+  ],
+  markets: [
+    { url: '/photos/Egypt.webp', caption: 'Medestra Medical Marketing — Egypt' },
+    { url: '/photos/Saudi.webp', caption: 'Medestra Medical Marketing — Saudi Arabia (KSA)' },
+    { url: '/photos/Italy.webp', caption: 'Medestra Medical Marketing — Italy' },
+    { url: '/photos/market-mexico.webp', caption: 'Medestra Medical Marketing — Mexico & LATAM' },
+    { url: '/photos/market-colombia.webp', caption: 'Medestra Medical Marketing — Colombia & LATAM' }
+  ],
+  bobo: [
+    { url: '/photos/service-bobo.webp', caption: 'BoBo Super Intelligence Hero' },
+    { url: '/photos/bobo system.png', caption: 'BoBo Super Intelligence Autonomous Operations Console' },
+    { url: '/photos/bobo-vs-chatbot.webp', caption: 'BoBo Super Intelligence vs Traditional Chatbots' },
+    { url: '/photos/bobo-2027-pricing.png', caption: 'BoBo Super Intelligence 2027 Pricing & Plans' },
+    { url: '/photos/super.webp', caption: 'Healthcare Artificial Superintelligence by Medestra' }
+  ],
+  products: [
+    { url: '/photos/mepos-hero.webp', caption: 'MePOS Integrated Pharmacy ERP & POS System' },
+    { url: '/photos/Mepos.png', caption: 'MePOS Pharmacy ERP & POS Interface Preview' },
+    { url: '/photos/MEPOS BACK.webp', caption: 'MePOS Pharmacy Multi-Branch Platform' },
+    { url: '/mepos-logo.webp', caption: 'MePOS System Logo — Medestra' }
+  ],
+  'products/mepos': [
+    { url: '/photos/mepos-hero.webp', caption: 'MePOS Integrated Pharmacy ERP & POS System' },
+    { url: '/photos/Mepos.png', caption: 'MePOS Pharmacy ERP & POS Interface Preview' },
+    { url: '/photos/MEPOS BACK.webp', caption: 'MePOS Pharmacy Multi-Branch Platform' }
+  ],
+  'meni-clinic': [
+    { url: '/photos/meniclinic background.webp', caption: 'Meni Clinic CRM Hero — Clinics & Poly Clinics' },
+    { url: '/photos/menimeni.png', caption: 'Meni Clinic CRM Live Executive Clinic Dashboard' },
+    { url: '/photos/Meni Clinic.webp', caption: 'Meni Clinic CRM Official Brand Logo' }
+  ],
+  'products/meni-clinic': [
+    { url: '/photos/meniclinic background.webp', caption: 'Meni Clinic CRM Hero — Clinics & Poly Clinics' },
+    { url: '/photos/menimeni.png', caption: 'Meni Clinic CRM Live Executive Clinic Dashboard' }
+  ],
+  'seo-playbook': [
+    { url: '/photos/SEO PLAY MEDESTRA.webp', caption: 'Medestra® SEO Content & Publishing Playbook Cover' },
+    { url: '/photos/SEO MEDESTRA.webp', caption: 'Medestra Healthcare YMYL SEO Guide' },
+    { url: '/photos/Medestra SEO Article Structure Infographic.webp', caption: 'Medestra Medical SEO Article Structure Infographic' },
+    { url: '/photos/Medestra SEO Article Structure Infographic.png', caption: 'Medestra Medical SEO Article Structure Infographic HD' }
+  ],
+  'seo-playbook/score': [
+    { url: '/photos/SEO PLAY MEDESTRA.webp', caption: 'Medestra® Article Policy & Quality Evaluator' },
+    { url: '/photos/SEO MEDESTRA.webp', caption: 'Medestra YMYL SEO Standards' }
+  ],
+  blog: blogPosts.map(p => ({ url: p.image, caption: p.titleEn })),
+  contact: [
+    { url: '/photos/contact-hero.webp', caption: 'Contact Medestra — Egypt, Saudi Arabia & Italy' },
+    { url: '/photos/contact us medestra.webp', caption: 'Book a Medestra Healthcare Growth Consultation' }
+  ]
+};
 
 // Create folders and index.html for dedicated healthcare sector landing pages (declared early for OG generation)
 const sectorMeta = [
@@ -685,7 +869,8 @@ pages.forEach(page => {
     lang: meta.lang || 'en',
     dir: meta.dir || 'ltr',
     isLanguageHome: !!meta.isLanguageHome,
-    bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : '',
+    bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : page === 'policies' ? policiesLicenseHtml : '',
+    pageImages: routePageImages[page] || [],
     extraSchemas,
     breadcrumbs: [
       { name: 'Home', item: `${BASE_URL}/` },
@@ -694,6 +879,16 @@ pages.forEach(page => {
   });
   fs.writeFileSync(path.join(dirPath, 'index.html'), pageHtml);
 });
+
+// Inject Licensable ImageObject JSON-LD into root dist/index.html as well
+const rootLicensableGraph = buildLicensableImagesSchema(homePageImages);
+if (rootLicensableGraph) {
+  const rootWithImages = indexHtmlContent.replace(
+    '</head>',
+    `  <script type="application/ld+json">${JSON.stringify(rootLicensableGraph)}</script>\n</head>`
+  );
+  fs.writeFileSync(indexHtmlPath, rootWithImages);
+}
 
 // Create folders and index.html for services
 services.forEach(service => {
@@ -824,7 +1019,8 @@ LOCALE_PREFIXES.forEach(lang => {
       noindex: !!meta.noindex,
       lang,
       dir,
-      bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : '',
+      bodyHtml: page === 'blog' ? blogListHtml : page === 'about' ? foundersHtml : page === 'policies' ? policiesLicenseHtml : '',
+      pageImages: routePageImages[page] || [],
       breadcrumbs: [
         { name: 'Home', item: `${BASE_URL}/${lang}/` },
         { name: meta.title.split('|')[0].trim(), item: locUrl }

@@ -1,11 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ChevronLeft,
-  ChevronRight,
-  LayoutGrid,
-  GalleryHorizontal,
-} from 'lucide-react';
 import { getAllServices, Service } from '../constants/services';
 import { useLanguage, localizePath, type Language } from '../LanguageContext';
 import VinylAlbumPlayer from './VinylAlbumPlayer';
@@ -358,14 +352,12 @@ interface ServiceCardProps {
   service: Service;
   language: string;
   getLocalized: (obj: any, key: string) => string;
-  isSwipeMode: boolean;
 }
 
 const ServiceCard: React.FC<ServiceCardProps> = ({
   service,
   language,
   getLocalized,
-  isSwipeMode,
 }) => {
   const isGold = Boolean(service.isGold || service.id === 'bobo-si');
   const meta = SERVICE_CARD_META[service.id] || SERVICE_CARD_META['web-mobile'];
@@ -402,11 +394,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
           : 'Discover';
 
   return (
-    <div
-      className={`${
-        isSwipeMode ? 'w-[325px] sm:w-[355px] shrink-0 snap-start' : 'w-full'
-      } h-full`}
-    >
+    <div className="w-full h-full">
       <Link
         to={localizePath(`/service/${service.slug}`, (language as Language) || 'en')}
         className="gpu-card group flex flex-col justify-between h-full bg-white rounded-[30px] p-2.5 border border-slate-200/60 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.08),0_4px_14px_-2px_rgba(15,23,42,0.04)] hover:-translate-y-1 hover:shadow-[0_28px_60px_-14px_rgba(15,23,42,0.13)] transition-[transform,box-shadow,border-color] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
@@ -495,23 +483,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
 const Services: React.FC = () => {
   const langCtx = useLanguage() as any;
   const language = langCtx?.language || 'ar';
-  const dir = langCtx?.dir || 'rtl';
   const t = langCtx?.t || { services: { heading: 'الخدمات', subheading: 'اكتشف خدماتنا المتخصصة' } };
   const services = getAllServices();
 
-  const [viewMode, setViewMode] = useState<'grid' | 'swipe'>('grid');
-  const swipeTrackRef = useRef<HTMLDivElement>(null);
-
   const getLocalized = (obj: any, key: string) => {
     return obj[`${key}_${language}`] || obj[`${key}_en`];
-  };
-
-  const scrollTrack = (direction: 'prev' | 'next') => {
-    if (!swipeTrackRef.current) return;
-    const step = 365;
-    const delta = direction === 'next' ? step : -step;
-    const rtlDelta = dir === 'rtl' ? -delta : delta;
-    swipeTrackRef.current.scrollBy({ left: rtlDelta, behavior: 'smooth' });
   };
 
   return (
@@ -519,73 +495,20 @@ const Services: React.FC = () => {
       {/* Keep exact original centered max-w-6xl layout so Service cards NEVER shift */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
 
-        {/* Calm Informational Section Header + Interactive View Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 tracking-tight">
-              {t.services?.heading || (language === 'ar' ? 'خدماتنا' : 'Our Services')}
-            </h2>
+        {/* Calm Informational Section Header */}
+        <div className="mb-9">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 tracking-tight">
+            {t.services?.heading || (language === 'ar' ? 'خدماتنا' : 'Our Services')}
+          </h2>
 
-            <p
-              className="text-xs sm:text-sm md:text-base text-slate-600 max-w-2xl leading-relaxed"
-              dangerouslySetInnerHTML={{
-                __html: t.services?.subheading || (language === 'ar'
-                  ? 'حلول تسويق طبي شاملة مصممة خصيصاً لتنمية ممارستك الطبية'
-                  : 'Comprehensive healthcare marketing solutions designed to grow your medical practice')
-              }}
-            />
-          </div>
-
-          {/* Interactive View Switcher (Grid vs Swipe) */}
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <LayoutGrid size={13} />
-                <span>{language === 'ar' ? 'شبكة' : 'Grid'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('swipe')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'swipe'
-                    ? 'bg-white text-[#0284c7] shadow-2xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <GalleryHorizontal size={13} />
-                <span>{language === 'ar' ? 'سحب تفاعلي' : 'Swipe'}</span>
-              </button>
-            </div>
-
-            {viewMode === 'swipe' && (
-              <div className="flex items-center gap-1.5" dir="ltr">
-                <button
-                  type="button"
-                  onClick={() => scrollTrack('prev')}
-                  aria-label="Previous service"
-                  className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTrack('next')}
-                  aria-label="Next service"
-                  className="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-[#00AEEF] flex items-center justify-center shadow-2xs cursor-pointer"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            )}
-          </div>
+          <p
+            className="text-xs sm:text-sm md:text-base text-slate-600 max-w-2xl leading-relaxed"
+            dangerouslySetInnerHTML={{
+              __html: t.services?.subheading || (language === 'ar'
+                ? 'حلول تسويق طبي شاملة مصممة خصيصاً لتنمية ممارستك الطبية'
+                : 'Comprehensive healthcare marketing solutions designed to grow your medical practice')
+            }}
+          />
         </div>
 
         {/* Tablet & Mobile Inline Vinyl Player (shown when viewport has no side margin) */}
@@ -602,34 +525,16 @@ const Services: React.FC = () => {
             </aside>
           </div>
 
-          {viewMode === 'swipe' ? (
-            <div
-              ref={swipeTrackRef}
-              className="flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-6 pt-1 -mx-1 px-1"
-            >
-              {services.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  language={language}
-                  getLocalized={getLocalized}
-                  isSwipeMode={true}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {services.map((service) => (
-                <ServiceCard
-                  key={service.id}
-                  service={service}
-                  language={language}
-                  getLocalized={getLocalized}
-                  isSwipeMode={false}
-                />
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {services.map((service) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                language={language}
+                getLocalized={getLocalized}
+              />
+            ))}
+          </div>
         </div>
 
       </div>

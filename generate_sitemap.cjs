@@ -84,21 +84,85 @@ const serviceImages = {
   'healthcare-market-intelligence': { loc: `${BASE_URL}/photos/Healthcare%20Market%20Intelligence.webp`, title: 'Healthcare Market Intelligence & Opportunity Analysis — Medestra (Egypt, Saudi Arabia, Italy, Latin America)' }
 };
 
-// Key page images for Google Image Sitemap
+// Key page images for Google Image Sitemap (covers all public visual assets so Google Images discovers & licenses every image)
 const pageImages = {
   '/': [
-    { loc: `${BASE_URL}/mesestra.webp`, title: 'ميديسترا (Medestra) — Medical Digital Marketing Agency in Egypt, Saudi Arabia & Italy' }
+    { loc: `${BASE_URL}/mesestra.webp`, title: 'ميديسترا (Medestra) — Medical Digital Marketing Agency in Egypt, Saudi Arabia & Italy' },
+    { loc: `${BASE_URL}/medestra-circle.webp`, title: 'Medestra® Brand Emblem' },
+    { loc: `${BASE_URL}/photos/BoBo.webp`, title: 'BoBo Super Intelligence Mascot — Medestra Medical AI' },
+    { loc: `${BASE_URL}/photos/BoBo-winking.webp`, title: 'BoBo Super Intelligence Assistant — Medestra' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/bobo-si.webp`, title: 'BoBo Super Intelligence Hero Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/mepos.webp`, title: 'MePOS Pharmacy ERP & POS Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/meniclinic.webp`, title: 'Meni Clinic CRM Hero Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/social-media.webp`, title: 'Medical Social Media & Ads Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/medical-content.webp`, title: 'Medical Content & SEO Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/customer-service.webp`, title: 'Patient CRM & Customer Service Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/ecommerce.webp`, title: 'Medical E-Commerce Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/web-mobile.webp`, title: 'Medical Web & App Development Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/video-ai-production.webp`, title: 'Medical Video & AI Production Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/healthcare-market-intelligence.webp`, title: 'Healthcare Market Intelligence Preview' },
+    { loc: `${BASE_URL}/photos/hero-thumbs/team-training.webp`, title: 'Healthcare Marketing Team Training Preview' }
   ],
   '/about': [
     { loc: `${BASE_URL}/photos/founders.webp`, title: 'Medestra Founders & Leadership Team — Ethical 360 Medical Digital Marketing' },
     { loc: `${BASE_URL}/photos/dr-mahmoud-hussein.webp`, title: 'Dr. Mahmoud Hussein (د. محمود حسين) — Founder & CEO of Medestra' },
-    { loc: `${BASE_URL}/photos/dr-omaima-ali.webp`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' }
+    { loc: `${BASE_URL}/photos/dr-omaima-ali.webp`, title: 'Dr. Omaima Ali (د. أميمة علي) — Co-Founder & CRM Manager of Medestra' },
+    { loc: `${BASE_URL}/photos/team/mahmoud.webp`, title: 'Dr. Mahmoud Hussein — Founder & CEO at Medestra' },
+    { loc: `${BASE_URL}/photos/team/omaima.webp`, title: 'Dr. Omaima Ali — Co-Founder & CRM Manager at Medestra' },
+    { loc: `${BASE_URL}/photos/team/zonia.webp`, title: 'Zonia Hernandez — International Business Manager at Medestra' },
+    { loc: `${BASE_URL}/photos/team/omnia.webp`, title: 'Omnia Younis — Business Development Manager at Medestra' },
+    { loc: `${BASE_URL}/photos/team/ahmed.webp`, title: 'Eng. Ahmed Farahat — Software Engineer at Medestra' },
+    { loc: `${BASE_URL}/photos/team/nada.webp`, title: 'Eng. Nada Hamdy — Content Team Lead at Medestra' },
+    { loc: `${BASE_URL}/photos/team/yasmin.webp`, title: 'Yasmin Alaa — Sales and Marketing Specialist at Medestra' },
+    { loc: `${BASE_URL}/photos/team/rewan.webp`, title: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist at Medestra' }
+  ],
+  '/markets': [
+    { loc: `${BASE_URL}/photos/Egypt.webp`, title: 'Medestra Healthcare Marketing in Egypt' },
+    { loc: `${BASE_URL}/photos/Saudi.webp`, title: 'Medestra Healthcare Marketing in Saudi Arabia (KSA)' },
+    { loc: `${BASE_URL}/photos/Italy.webp`, title: 'Medestra Healthcare Marketing in Italy' },
+    { loc: `${BASE_URL}/photos/market-mexico.webp`, title: 'Medestra Healthcare Marketing in Mexico & LATAM' },
+    { loc: `${BASE_URL}/photos/market-colombia.webp`, title: 'Medestra Healthcare Marketing in Colombia & LATAM' }
   ],
   '/bobo': [
-    { loc: `${BASE_URL}/photos/service-bobo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' }
+    { loc: `${BASE_URL}/photos/service-bobo.webp`, title: 'BoBo Super Intelligence — Autonomous Medical AI by Medestra' },
+    { loc: `${BASE_URL}/photos/bobo%20system.png`, title: 'BoBo Super Intelligence Console Interface — Medestra' },
+    { loc: `${BASE_URL}/photos/bobo-vs-chatbot.webp`, title: 'BoBo Super Intelligence vs Traditional Chatbots — Medestra' },
+    { loc: `${BASE_URL}/photos/bobo-2027-pricing.png`, title: 'BoBo Super Intelligence 2027 Pricing & Plans — Medestra' },
+    { loc: `${BASE_URL}/photos/super.webp`, title: 'Healthcare Artificial Superintelligence — Medestra' }
   ],
   '/products': [
-    { loc: `${BASE_URL}/photos/mepos-hero.webp`, title: 'MePOS — Integrated Pharmacy ERP & POS System by Medestra' }
+    { loc: `${BASE_URL}/photos/mepos-hero.webp`, title: 'MePOS — Integrated Pharmacy ERP & POS System by Medestra' },
+    { loc: `${BASE_URL}/photos/Mepos.png`, title: 'MePOS Pharmacy ERP & POS Dashboard Screenshot — Medestra' },
+    { loc: `${BASE_URL}/photos/MEPOS%20BACK.webp`, title: 'MePOS Pharmacy Operations & Inventory — Medestra' },
+    { loc: `${BASE_URL}/mepos-logo.webp`, title: 'MePOS Official Logo — Medestra' }
+  ],
+  '/meni-clinic': [
+    { loc: `${BASE_URL}/photos/meniclinic%20background.webp`, title: 'Meni Clinic CRM — Medical Clinics & Poly Clinics Management' },
+    { loc: `${BASE_URL}/photos/menimeni.png`, title: 'Meni Clinic CRM Executive Dashboard Screenshot — Medestra' },
+    { loc: `${BASE_URL}/photos/Meni%20Clinic.webp`, title: 'Meni Clinic CRM Logo — Medestra' }
+  ],
+  '/seo-playbook': [
+    { loc: `${BASE_URL}/photos/SEO%20PLAY%20MEDESTRA.webp`, title: 'Medestra® SEO Content & Publishing Playbook Cover' },
+    { loc: `${BASE_URL}/photos/SEO%20MEDESTRA.webp`, title: 'Medestra Healthcare YMYL SEO Guide' },
+    { loc: `${BASE_URL}/photos/Medestra%20SEO%20Article%20Structure%20Infographic.webp`, title: 'Medestra Medical SEO Article Structure Infographic' },
+    { loc: `${BASE_URL}/photos/Medestra%20SEO%20Article%20Structure%20Infographic.png`, title: 'Medestra Medical SEO Article Structure High-Resolution Infographic' }
+  ],
+  '/academy': [
+    { loc: `${BASE_URL}/photos/courses.webp`, title: 'Medestra Academy Healthcare Marketing Courses' },
+    { loc: `${BASE_URL}/photos/books.webp`, title: 'Medestra Medical Marketing Publications & Books' }
+  ],
+  '/courses': [
+    { loc: `${BASE_URL}/photos/courses.webp`, title: 'Medestra Medical Marketing Courses & Workshops' }
+  ],
+  '/books': [
+    { loc: `${BASE_URL}/photos/books.webp`, title: 'Medestra Healthcare Marketing Books' }
+  ],
+  '/contact': [
+    { loc: `${BASE_URL}/photos/contact-hero.webp`, title: 'Contact Medestra Medical Digital Marketing' },
+    { loc: `${BASE_URL}/photos/contact%20us%20medestra.webp`, title: 'Medestra Consultation — Egypt, Saudi Arabia & Italy' }
+  ],
+  '/blog': [
+    { loc: `${BASE_URL}/photos/blog.webp`, title: 'Medestra Medical Marketing & Healthcare AI Journal' }
   ]
 };
 
