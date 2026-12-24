@@ -30,6 +30,7 @@ import { useLanguage } from '../LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
+import HeroShowcaseCard from './HeroShowcaseCard';
 import comparisonImg from '../photos/bobo-vs-chatbot.webp';
 
 const CALM_ACCENTS = ['#3B97DD', '#6DB35B', '#DFA93D', '#E06D63', '#4F72A8', '#469E9B'];
@@ -382,94 +383,118 @@ export default function BoboLanding() {
         <div className="h-24 sm:h-28 shrink-0" />
 
         {/* Editorial Hero Content */}
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
-          <div className="max-w-2xl text-start">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06 }}
-              className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85"
-            >
-              {isArabic
-                ? 'MEDESTRA · الذكاء الفائق (SI) · عضو فريقك التنفيذي القادم'
-                : isItalian
-                  ? 'MEDESTRA · SUPER INTELLIGENCE (SI) · IL TUO TEAM MEMBER IA'
-                  : 'MEDESTRA · SUPER INTELLIGENCE (SI) · YOUR NEXT TEAM MEMBER'}
-            </motion.p>
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-6 text-start">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.06 }}
+                className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85"
+              >
+                {isArabic
+                  ? 'MEDESTRA · الذكاء الفائق (SI) · عضو فريقك التنفيذي القادم'
+                  : isItalian
+                    ? 'MEDESTRA · SUPER INTELLIGENCE (SI) · IL TUO TEAM MEMBER IA'
+                    : 'MEDESTRA · SUPER INTELLIGENCE (SI) · YOUR NEXT TEAM MEMBER'}
+              </motion.p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-              className={`mt-3 text-4xl sm:text-6xl lg:text-[4.25rem] xl:text-[4.8rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
+              <motion.h1
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className={`mt-3 text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.25rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
+                  isArabic
+                    ? 'leading-[1.18] tracking-normal'
+                    : 'leading-[0.98] tracking-[-0.03em]'
+                }`}
+              >
+                BoBo Super Intelligence
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.24 }}
+                className="mt-5 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
+              >
+                {isArabic
+                  ? 'عضو فريقك الذكي القادم: ينقب عن العملاء المحتملين، يبني قواعد بيانات ذكية، يتابع عبر واتساب والإيميل، ويساعدك في إغلاق المزيد من الصفقات على مدار الساعة.'
+                  : isItalian
+                    ? 'Il tuo prossimo membro del team intelligente: scopre nuove opportunità, organizza database, automatizza i follow-up e chiude più vendite 24/7.'
+                    : 'Your next Super Intelligence team member. Built to discover high-intent leads, structure smart databases, automate WhatsApp & Email follow-ups, and close deals 24/7.'}
+              </motion.p>
+
+              {/* Clean Editorial Glass CTA Row */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.34 }}
+                className="mt-8 flex flex-wrap items-center gap-3"
+              >
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+                >
+                  <span>
+                    {isArabic ? 'وظّف BoBo في شركتك الآن' : isItalian ? 'Assumi BoBo Ora' : 'Put BoBo to Work'}
+                  </span>
+                  {isArabic ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                </a>
+
+                <a
+                  href="/Hi I'm BOBO.pdf"
+                  download="Hi I'm BOBO.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white font-bold text-xs sm:text-sm border border-white/35 backdrop-blur-md transition-all duration-200"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>
+                    {isArabic ? 'تحميل البرتفليو (PDF)' : isItalian ? 'Portfolio (PDF)' : isSpanish ? 'Portafolio (PDF)' : 'Portfolio (PDF)'}
+                  </span>
+                </a>
+
+                <button
+                  onClick={() => setIsModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.18] text-white font-bold text-xs sm:text-sm border border-white/30 backdrop-blur-md transition-all duration-200 cursor-pointer"
+                >
+                  <PhoneCall className="w-4 h-4 text-[#00AEEF]" />
+                  <span>
+                    {isArabic ? 'احجز استشارة' : isItalian ? 'Prenota Demo' : 'Request Demo'}
+                  </span>
+                </button>
+              </motion.div>
+            </div>
+
+            {/* Right / End: Borderless Frosted-Glass Horizontal Showcase Card (bobo system.png) */}
+            <HeroShowcaseCard
+              imageSrc="/photos/bobo%20system.png"
+              imageAlt={
                 isArabic
-                  ? 'leading-[1.18] tracking-normal'
-                  : 'leading-[0.98] tracking-[-0.03em]'
-              }`}
-            >
-              BoBo Super Intelligence
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.24 }}
-              className="mt-5 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
-            >
-              {isArabic
-                ? 'عضو فريقك الذكي القادم: ينقب عن العملاء المحتملين، يبني قواعد بيانات ذكية، يتابع عبر واتساب والإيميل، ويساعدك في إغلاق المزيد من الصفقات على مدار الساعة.'
-                : isItalian
-                  ? 'Il tuo prossimo membro del team intelligente: scopre nuove opportunità, organizza database, automatizza i follow-up e chiude più vendite 24/7.'
-                  : 'Your next Super Intelligence team member. Built to discover high-intent leads, structure smart databases, automate WhatsApp & Email follow-ups, and close deals 24/7.'}
-            </motion.p>
-
-            {/* Clean Editorial Glass CTA Row */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.34 }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
-              >
-                <span>
-                  {isArabic ? 'وظّف BoBo في شركتك الآن' : isItalian ? 'Assumi BoBo Ora' : 'Put BoBo to Work'}
-                </span>
-                {isArabic ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-              </a>
-
-              <a
-                href="/Hi I'm BOBO.pdf"
-                download="Hi I'm BOBO.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white font-bold text-xs sm:text-sm border border-white/35 backdrop-blur-md transition-all duration-200"
-              >
-                <Download className="w-4 h-4" />
-                <span>
-                  {isArabic ? 'تحميل البرتفليو (PDF)' : isItalian ? 'Portfolio (PDF)' : isSpanish ? 'Portafolio (PDF)' : 'Portfolio (PDF)'}
-                </span>
-              </a>
-
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.18] text-white font-bold text-xs sm:text-sm border border-white/30 backdrop-blur-md transition-all duration-200 cursor-pointer"
-              >
-                <PhoneCall className="w-4 h-4 text-[#00AEEF]" />
-                <span>
-                  {isArabic ? 'احجز استشارة' : isItalian ? 'Prenota Demo' : 'Request Demo'}
-                </span>
-              </button>
-            </motion.div>
+                  ? 'واجهة منظومة BoBo Super Intelligence للبحث والمتابعة الذاتية'
+                  : 'BoBo Super Intelligence Autonomous Operations Console'
+              }
+              width={1920}
+              height={952}
+              title={isArabic ? 'BoBo® لوحة الذكاء الفائق المباشرة' : 'BoBo® Super Intelligence Console'}
+              subtitle={
+                isArabic
+                  ? 'تنقيب، قواعد بيانات، ومتابعة عبر واتساب 24/7'
+                  : isItalian
+                    ? 'Ricerca lead, database e follow-up 24/7'
+                    : 'Autonomous Lead Discovery, CRM & 24/7 Outreach'
+              }
+              buttonLabel={isArabic ? 'احصل على طلب' : isItalian ? 'Richiedi Ora' : 'Request Now'}
+              buttonHref={whatsappUrl}
+            />
           </div>
         </div>
 
         {/* Bottom Telemetry Bar */}
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 pb-24 md:pb-10 pt-4">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 pb-24 md:pb-10 pt-4">
           <div className="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
             <div className="grid grid-cols-3 gap-6 sm:gap-10 max-w-lg">
               <div>

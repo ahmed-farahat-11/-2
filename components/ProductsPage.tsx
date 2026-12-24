@@ -32,6 +32,7 @@ import {
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
+import HeroShowcaseCard from './HeroShowcaseCard';
 import { useLanguage } from '../LanguageContext';
 
 const CALM_ACCENTS = ['#3B97DD', '#E06D63', '#6DB35B', '#DFA93D', '#4F72A8', '#469E9B'];
@@ -500,89 +501,109 @@ const ProductsPage: React.FC = () => {
         <div className="h-24 sm:h-28 shrink-0" />
 
         {/* Main Editorial Hero Content */}
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
-          <div className="max-w-2xl text-start">
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06, ease: CINEMATIC_EASE }}
-              className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85"
-            >
-              {t.hero.eyebrow}
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.14, ease: CINEMATIC_EASE }}
-              className={`mt-3 text-4xl sm:text-6xl lg:text-[4.4rem] xl:text-[5rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
-                isArabic ? 'leading-[1.15] tracking-normal' : 'leading-[0.98] tracking-[-0.03em]'
-              }`}
-            >
-              {t.hero.title}
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.24, ease: CINEMATIC_EASE }}
-              className="mt-5 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
-            >
-              {t.hero.desc}
-            </motion.p>
-
-            {/* Editorial CTA Row */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.34, ease: CINEMATIC_EASE }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 my-auto py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-6 text-start">
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.06, ease: CINEMATIC_EASE }}
+                className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-white/85"
               >
-                <MessageCircle className="w-4 h-4 text-[#00AEEF]" />
-                <span>{isArabic ? 'احجز تجربة حية الآن' : 'Book a Live Demo'}</span>
-              </a>
+                {t.hero.eyebrow}
+              </motion.p>
 
-              <a
-                href="/MePOS - Egypt.pdf"
-                download="MePOS - Egypt.pdf"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+              <motion.h1
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.14, ease: CINEMATIC_EASE }}
+                className={`mt-3 text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4.25rem] font-black text-white uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.42)] ${
+                  isArabic ? 'leading-[1.15] tracking-normal' : 'leading-[0.98] tracking-[-0.03em]'
+                }`}
               >
-                <Download className="w-4 h-4" />
-                <span>{isArabic ? 'ملف مصر (PDF)' : 'Egypt PDF'}</span>
-              </a>
+                {t.hero.title}
+              </motion.h1>
 
-              <a
-                href="/MePOS - KSA.pdf"
-                download="MePOS - KSA.pdf"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.24, ease: CINEMATIC_EASE }}
+                className="mt-5 text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-normal drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
               >
-                <Download className="w-4 h-4" />
-                <span>{isArabic ? 'ملف السعودية (PDF)' : 'KSA PDF'}</span>
-              </a>
+                {t.hero.desc}
+              </motion.p>
 
-              <a
-                href="#mepos-modules"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('mepos-modules')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.18] text-white border border-white/30 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer"
+              {/* Editorial CTA Row */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.34, ease: CINEMATIC_EASE }}
+                className="mt-8 flex flex-wrap items-center gap-3"
               >
-                <span>{isArabic ? 'الوحدات' : 'Modules'}</span>
-                <ArrowDown size={14} />
-              </a>
-            </motion.div>
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 bg-white hover:bg-slate-100 text-slate-950 px-6 sm:px-7 py-3.5 rounded-full font-bold text-xs sm:text-sm tracking-wide shadow-[0_14px_34px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#00AEEF]" />
+                  <span>{isArabic ? 'احجز تجربة حية الآن' : 'Book a Live Demo'}</span>
+                </a>
+
+                <a
+                  href="/MePOS - Egypt.pdf"
+                  download="MePOS - Egypt.pdf"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{isArabic ? 'ملف مصر (PDF)' : 'Egypt PDF'}</span>
+                </a>
+
+                <a
+                  href="/MePOS - KSA.pdf"
+                  download="MePOS - KSA.pdf"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.10] hover:bg-white/[0.20] text-white border border-white/35 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{isArabic ? 'ملف السعودية (PDF)' : 'KSA PDF'}</span>
+                </a>
+
+                <a
+                  href="#mepos-modules"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('mepos-modules')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.18] text-white border border-white/30 backdrop-blur-md text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer"
+                >
+                  <span>{isArabic ? 'الوحدات' : 'Modules'}</span>
+                  <ArrowDown size={14} />
+                </a>
+              </motion.div>
+            </div>
+
+            {/* Right / End: Borderless Frosted-Glass Horizontal Showcase Card (Mepos.png) */}
+            <HeroShowcaseCard
+              imageSrc="/photos/Mepos.png"
+              imageAlt={
+                isArabic
+                  ? 'واجهة نظام MePOS لإدارة الصيدليات وسلاسل الصيدليات'
+                  : 'MePOS Pharmacy ERP & POS Live Interface Preview'
+              }
+              width={1920}
+              height={1040}
+              title={isArabic ? 'MePOS® لوحة إدارة الصيدلية المباشرة' : 'MePOS® Pharmacy ERP & POS'}
+              subtitle={
+                isArabic ? 'نقاط بيع سريعة، صلاحيات FEFO، وحسابات لحظية' : 'Live POS, FEFO Inventory & Multi-Branch Sync'
+              }
+              buttonLabel={isArabic ? 'احصل على طلب' : 'Request Now'}
+              buttonHref={waLink}
+            />
           </div>
         </div>
 
         {/* Bottom Telemetry Bar (3 Core KPIs + Frosted Product Switcher) */}
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-5 sm:px-8 lg:px-10 pb-24 md:pb-10 pt-4">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-10 pb-24 md:pb-10 pt-4">
           <div className="pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
             <div className="grid grid-cols-3 gap-6 sm:gap-10 max-w-lg">
               <div>
