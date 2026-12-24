@@ -523,6 +523,43 @@ const Footer: React.FC = () => {
                 Website Carbon
               </a>
             </div>
+            <a
+              id="wot-badge0"
+              href="https://www.mywot.com/scorecard/medestra.me?wot_badge=0_white"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="WOT Verified Website — See Scorecard Report"
+              dir="ltr"
+              className="wot-badge inline-flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-colors no-underline shrink-0"
+            >
+              <img
+                src="https://static.mywot.com/website_owners_badges/images/wot_logo.svg"
+                alt=""
+                width={20}
+                height={20}
+                loading="lazy"
+                decoding="async"
+                aria-hidden="true"
+                className="wot-logo w-5 h-5 shrink-0"
+              />
+              <img
+                src="https://static.mywot.com/website_owners_badges/images/check_arrow.svg"
+                alt=""
+                width={16}
+                height={16}
+                loading="lazy"
+                decoding="async"
+                aria-hidden="true"
+                className="wot-shield w-4 h-4 shrink-0"
+              />
+              <span className="wot-secured text-xs font-medium text-slate-700 whitespace-nowrap">
+                Verified Website
+              </span>
+              <span className="wot-vertical w-px h-4 bg-slate-200 shrink-0" aria-hidden="true" />
+              <span className="wot-report text-xs font-medium text-slate-600 underline whitespace-nowrap">
+                See Report
+              </span>
+            </a>
           </div>
           <div className="flex items-center gap-3 text-slate-500">
             <Link to="/ar/" lang="ar" className="text-[#0369a1] hover:underline font-bold">
