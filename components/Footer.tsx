@@ -371,6 +371,23 @@ const Footer: React.FC = () => {
                 <span className="font-sans tabular-nums font-bold text-slate-800 tracking-wider text-xs">773-830-537</span>
               </div>
             </div>
+            <a
+              href={`https://www.dmca.com/Protection/Status.aspx?ID=41a58277-0c18-4fd7-bd27-5d18a7dd2547&refurl=${encodeURIComponent(`https://medestra.me${location.pathname}${location.search}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="DMCA.com Protection Status"
+              className="dmca-badge inline-flex items-center shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 hover:bg-white transition-colors"
+            >
+              <img
+                src="https://images.dmca.com/Badges/dmca_protected_sml_120am.png?ID=41a58277-0c18-4fd7-bd27-5d18a7dd2547"
+                alt="DMCA.com Protection Status"
+                width={123}
+                height={21}
+                loading="lazy"
+                decoding="async"
+                className="h-[21px] w-[123px] object-contain"
+              />
+            </a>
           </div>
           <div className="flex items-center gap-3 text-slate-500">
             <Link to="/ar/" lang="ar" className="text-[#0369a1] hover:underline font-bold">
