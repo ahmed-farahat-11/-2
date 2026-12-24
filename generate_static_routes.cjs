@@ -487,33 +487,61 @@ slugs.forEach(slug => {
   const nextSlugIdx = tsContent.indexOf('slug:', blockStart + 10);
   const block = nextSlugIdx !== -1 ? tsContent.slice(blockStart, nextSlugIdx) : tsContent.slice(blockStart);
 
-  const titleMatch = /title_ar:\s*(["'])(.*?)\1/.exec(block) || /title_en:\s*(["'])(.*?)\1/.exec(block);
-  const descMatch = /excerpt_ar:\s*(["'])(.*?)\1/.exec(block) || /excerpt_en:\s*(["'])(.*?)\1/.exec(block);
+  const primaryLangMatch = /primaryLang:\s*(["'])(.*?)\1/.exec(block);
+  const primaryLang = primaryLangMatch ? primaryLangMatch[2] : undefined;
+  const titleArMatch = /title_ar:\s*(["'])(.*?)\1/.exec(block);
+  const titleEnMatch = /title_en:\s*(["'])(.*?)\1/.exec(block);
+  const titleEsMatch = /title_es:\s*(["'])(.*?)\1/.exec(block);
+  const descArMatch = /excerpt_ar:\s*(["'])(.*?)\1/.exec(block);
+  const descEnMatch = /excerpt_en:\s*(["'])(.*?)\1/.exec(block);
+  const descEsMatch = /excerpt_es:\s*(["'])(.*?)\1/.exec(block);
   const bodyArMatch = /content_ar:\s*`([\s\S]*?)`/.exec(block);
+  const bodyEnMatch = /content_en:\s*`([\s\S]*?)`/.exec(block);
   const bodyEsMatch = /content_es:\s*`([\s\S]*?)`/.exec(block);
   const imageMatch = /coverImage:\s*(["'])(.*?)\1/.exec(block);
-  const authorMatch = /author_en:\s*(["'])(.*?)\1/.exec(block) || /author_ar:\s*(["'])(.*?)\1/.exec(block);
+  const authorEnMatch = /author_en:\s*(["'])(.*?)\1/.exec(block);
+  const authorArMatch = /author_ar:\s*(["'])(.*?)\1/.exec(block);
   const dateMatch = /date:\s*(["'])(.*?)\1/.exec(block);
-  const catMatch = /category_en:\s*(["'])(.*?)\1/.exec(block) || /category_ar:\s*(["'])(.*?)\1/.exec(block);
+  const catEnMatch = /category_en:\s*(["'])(.*?)\1/.exec(block);
+  const catArMatch = /category_ar:\s*(["'])(.*?)\1/.exec(block);
+  const catEsMatch = /category_es:\s*(["'])(.*?)\1/.exec(block);
   const kwBlockMatch = /keywords:\s*\[([\s\S]*?)\]/.exec(block);
   const keywords = kwBlockMatch
     ? [...kwBlockMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1])
     : [];
 
-  let fullBodyHtml = bodyArMatch ? bodyArMatch[1].trim() : '';
-  if (bodyEsMatch) {
-    fullBodyHtml += `\n<section lang="es">${bodyEsMatch[1].trim()}</section>`;
-  }
+  const titleEn = (titleEnMatch && titleEnMatch[2]) || (titleArMatch && titleArMatch[2]) || slug;
+  const titleAr = (titleArMatch && titleArMatch[2]) || titleEn;
+  const titleEs = (titleEsMatch && titleEsMatch[2]) || titleEn;
+  const descEn = (descEnMatch && descEnMatch[2]) || (descArMatch && descArMatch[2]) || '';
+  const descAr = (descArMatch && descArMatch[2]) || descEn;
+  const descEs = (descEsMatch && descEsMatch[2]) || descEn;
+  const bodyEn = bodyEnMatch ? bodyEnMatch[1].trim() : (bodyArMatch ? bodyArMatch[1].trim() : '');
+  const bodyAr = bodyArMatch ? bodyArMatch[1].trim() : bodyEn;
+  const bodyEs = bodyEsMatch ? bodyEsMatch[1].trim() : bodyEn;
 
   blogPosts.push({
     slug,
-    title: titleMatch ? titleMatch[2] : slug,
-    description: descMatch ? descMatch[2] : '',
-    bodyHtml: fullBodyHtml,
+    primaryLang,
+    title: titleEn,
+    titleEn,
+    titleAr,
+    titleEs,
+    description: descEn,
+    descEn,
+    descAr,
+    descEs,
+    bodyHtml: bodyEn,
+    bodyEn,
+    bodyAr,
+    bodyEs,
     image: imageMatch ? imageMatch[2] : '/photos/default-og.webp',
-    author: authorMatch ? authorMatch[2] : 'Medestra',
+    author: (authorEnMatch && authorEnMatch[2]) || (authorArMatch && authorArMatch[2]) || 'Medestra',
+    authorAr: (authorArMatch && authorArMatch[2]) || (authorEnMatch && authorEnMatch[2]) || 'Medestra',
     date: dateMatch ? dateMatch[2] : new Date().toISOString().split('T')[0],
-    category: catMatch ? catMatch[2] : 'Medical Digital Marketing',
+    category: (catEnMatch && catEnMatch[2]) || 'Medical Digital Marketing',
+    categoryAr: (catArMatch && catArMatch[2]) || (catEnMatch && catEnMatch[2]) || 'التسويق الطبي',
+    categoryEs: (catEsMatch && catEsMatch[2]) || (catEnMatch && catEnMatch[2]) || 'Marketing Médico',
     keywords
   });
 });
@@ -854,24 +882,31 @@ LOCALE_PREFIXES.forEach(lang => {
     if (!fs.existsSync(dirPath)) {
       fs.mkdirSync(dirPath, { recursive: true });
     }
+    const useEs = lang === 'es';
+    const useAr = lang === 'ar' && post.primaryLang !== 'en';
+    const locTitle = useEs ? post.titleEs : useAr ? post.titleAr : post.titleEn;
+    const locDesc = useEs ? post.descEs : useAr ? post.descAr : post.descEn;
+    const locBody = useEs ? post.bodyEs : useAr ? post.bodyAr : post.bodyEn;
+    const locAuthor = useAr ? post.authorAr : post.author;
+    const locCategory = useEs ? post.categoryEs : useAr ? post.categoryAr : post.category;
     const locUrl = `${BASE_URL}/${lang}/blog/${post.slug}/`;
     const html = buildPageHtml(indexHtmlContent, {
-      title: `${post.title} | Medestra Blog`,
-      description: post.description,
+      title: `${locTitle} | Medestra Blog`,
+      description: locDesc,
       image: post.image,
       url: locUrl,
-      author: post.author,
+      author: locAuthor,
       date: post.date,
       type: 'article',
-      category: post.category,
+      category: locCategory,
       keywords: post.keywords,
-      lang,
-      dir,
-      bodyHtml: post.bodyHtml,
+      lang: useAr ? 'ar' : useEs ? 'es' : 'en',
+      dir: useAr ? 'rtl' : 'ltr',
+      bodyHtml: locBody,
       breadcrumbs: [
         { name: 'Home', item: `${BASE_URL}/${lang}/` },
         { name: 'Blog', item: `${BASE_URL}/${lang}/blog/` },
-        { name: post.title, item: locUrl }
+        { name: locTitle, item: locUrl }
       ]
     });
     fs.writeFileSync(path.join(dirPath, 'index.html'), html);
