@@ -298,7 +298,7 @@ const Navbar: React.FC = () => {
                     <ChevronDown size={12} className="transition-transform duration-200 group-hover:rotate-180" />
                   </Link>
 
-                  <div className="absolute right-0 top-full pt-1.5 w-52 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                  <div className="absolute right-0 top-full pt-1.5 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                     <div className="bg-white rounded-xl shadow-lg border border-slate-200/90 p-1.5 flex flex-col gap-1">
                       <Link
                         to={localizedPath('/products')}
@@ -326,6 +326,17 @@ const Navbar: React.FC = () => {
                           {language === 'ar' ? 'للعيادات CRM' : 'Clinic CRM'}
                         </span>
                       </Link>
+                      <a
+                        href="https://lab.medestra.me"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-between text-slate-700 hover:bg-slate-50 hover:text-[#00AEEF]"
+                      >
+                        <span>MedestraLab</span>
+                        <span className="text-[10px] font-semibold text-slate-600">
+                          {language === 'ar' ? 'تحليل المواقع' : 'Web Audit'}
+                        </span>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -595,6 +606,22 @@ const Navbar: React.FC = () => {
                         <span className="text-[10px] text-slate-500">{language === 'ar' ? 'نظام العيادات CRM' : 'Clinic CRM'}</span>
                       </div>
                     </Link>
+
+                    <a
+                      href="https://lab.medestra.me"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 transition-all"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-cyan-100/80 text-[#0369a1] flex items-center justify-center shrink-0">
+                        <Layers size={16} />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-slate-800">MedestraLab</span>
+                        <span className="text-[10px] text-slate-500">{language === 'ar' ? 'تحليل المواقع' : 'Web Audit'}</span>
+                      </div>
+                    </a>
 
                     <Link
                       to={localizedPath('/blog')}
