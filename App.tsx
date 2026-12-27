@@ -106,6 +106,98 @@ const NotFoundPage: React.FC = () => {
   );
 };
 
+const isReactManagedNode = (el: Element): boolean =>
+  Object.keys(el).some((k) => k.startsWith('__react'));
+
+const dedupeNodeList = (nodes: NodeListOf<Element> | Element[]) => {
+  const list = Array.from(nodes);
+  if (list.length <= 1) return;
+  const reactManaged = list.filter(isReactManagedNode);
+  if (reactManaged.length > 0) {
+    list.forEach((el) => {
+      if (!isReactManagedNode(el)) el.remove();
+    });
+    if (reactManaged.length > 1) {
+      reactManaged.slice(0, -1).forEach((el) => el.remove());
+    }
+    return;
+  }
+  list.slice(0, -1).forEach((el) => el.remove());
+};
+
+const dedupeHeadTags = () => {
+  const head = document.head;
+  if (!head) return;
+
+  dedupeNodeList(head.querySelectorAll('title'));
+  dedupeNodeList(head.querySelectorAll('link[rel="canonical"]'));
+
+  const metaNames = new Set<string>();
+  const metaProps = new Set<string>();
+  head.querySelectorAll('meta[name], meta[property]').forEach((el) => {
+    const n = el.getAttribute('name');
+    if (n) metaNames.add(n);
+    const p = el.getAttribute('property');
+    if (p) metaProps.add(p);
+  });
+
+  [
+    'description',
+    'robots',
+    'keywords',
+    'twitter:card',
+    'twitter:url',
+    'twitter:title',
+    'twitter:description',
+    'twitter:image',
+    'twitter:image:alt',
+  ].forEach((name) => {
+    if (metaNames.has(name)) {
+      dedupeNodeList(head.querySelectorAll(`meta[name="${CSS.escape(name)}"]`));
+    }
+  });
+
+  metaProps.forEach((prop) => {
+    if (prop.startsWith('og:') || prop.startsWith('twitter:') || prop.startsWith('article:')) {
+      dedupeNodeList(head.querySelectorAll(`meta[property="${CSS.escape(prop)}"]`));
+    }
+  });
+
+  const hreflangs = new Set<string>();
+  head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => {
+    const hl = el.getAttribute('hreflang');
+    if (hl) hreflangs.add(hl);
+  });
+  hreflangs.forEach((hl) => {
+    dedupeNodeList(head.querySelectorAll(`link[rel="alternate"][hreflang="${CSS.escape(hl)}"]`));
+  });
+};
+
+const HeadDeduplicator = () => {
+  const { pathname } = useLocation();
+
+  React.useLayoutEffect(() => {
+    let isDeduping = false;
+    const run = () => {
+      if (isDeduping) return;
+      isDeduping = true;
+      try {
+        dedupeHeadTags();
+      } finally {
+        isDeduping = false;
+      }
+    };
+    run();
+    const observer = new MutationObserver(run);
+    if (document.head) {
+      observer.observe(document.head, { childList: true });
+    }
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return null;
+};
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   const basePath = stripLanguagePrefix(pathname);
@@ -266,6 +358,7 @@ const App: React.FC = () => {
   return (
     <HelmetProvider>
       <BrowserRouter>
+        <HeadDeduplicator />
         <ScrollToTop />
         {cursorActive && <CustomCursor />}
         <GlobalBackground />
