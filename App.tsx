@@ -7,29 +7,79 @@ import CustomCursor from './components/CustomCursor';
 import GlobalBackground from './components/GlobalBackground';
 import SplashScreen from './components/SplashScreen';
 import LandingPage from './components/LandingPage';
-import { lazyWithRetry, isChunkLoadError, tryOneTimeReload } from './utils/lazyWithRetry';
+import {
+  lazyWithRetry,
+  isChunkLoadError,
+  tryOneTimeReload,
+  forceFreshReload,
+  stripCacheBusterParam,
+} from './utils/lazyWithRetry';
 import { registerMedestraWebMcpTools } from './utils/webMcp';
+
+// Prevent Chrome / Google Translate DOM text-node wrapping (<font>) from crashing React reconciliation
+if (typeof Node === 'function' && Node.prototype) {
+  const origRemoveChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(child: T): T {
+    if (child && child.parentNode !== this) {
+      return child;
+    }
+    return origRemoveChild.apply(this, [child]) as T;
+  };
+  const origInsertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(newNode: T, refNode: Node | null): T {
+    if (refNode && refNode.parentNode !== this) {
+      return newNode;
+    }
+    return origInsertBefore.apply(this, [newNode, refNode]) as T;
+  };
+}
+
+stripCacheBusterParam();
+
+const isDomTranslateError = (err: unknown): boolean => {
+  const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err || '');
+  return /removeChild|insertBefore|not a child of this node|NotFoundError/i.test(msg);
+};
 
 const ContentProtection = lazyWithRetry(() => import('./components/ContentProtection'));
 
 class RouteErrorBoundary extends React.Component<
   { children: React.ReactNode },
-  { hasError: boolean }
+  { hasError: boolean; isChunkError: boolean; retryKey: number }
 > {
   declare props: { children: React.ReactNode };
-  state: { hasError: boolean } = { hasError: false };
+  declare setState: (
+    updater:
+      | Partial<{ hasError: boolean; isChunkError: boolean; retryKey: number }>
+      | ((prev: { hasError: boolean; isChunkError: boolean; retryKey: number }) => Partial<{
+          hasError: boolean;
+          isChunkError: boolean;
+          retryKey: number;
+        }>)
+  ) => void;
+  state: { hasError: boolean; isChunkError: boolean; retryKey: number } = {
+    hasError: false,
+    isChunkError: false,
+    retryKey: 0,
+  };
+  private domRetries = 0;
 
   constructor(props: { children: React.ReactNode }) {
     super(props);
   }
 
-  static getDerivedStateFromError(): { hasError: boolean } {
-    return { hasError: true };
+  static getDerivedStateFromError(error: Error): Partial<{ hasError: boolean; isChunkError: boolean }> {
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
   }
 
   componentDidCatch(error: Error) {
     if (isChunkLoadError(error)) {
       tryOneTimeReload();
+      return;
+    }
+    if (isDomTranslateError(error) && this.domRetries < 2) {
+      this.domRetries += 1;
+      this.setState((prev) => ({ hasError: false, isChunkError: false, retryKey: prev.retryKey + 1 }));
     }
   }
 
@@ -39,14 +89,18 @@ class RouteErrorBoundary extends React.Component<
         <main className="min-h-screen flex items-center justify-center px-4 text-center bg-[#f8fafc]">
           <div className="max-w-md bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
             <h1 className="text-2xl font-black text-slate-900 mb-2">
-              تحديث جديد متاح | Page Update Available
+              {this.state.isChunkError
+                ? 'تحديث جديد متاح | Page Update Available'
+                : 'تعذر عرض الصفحة مؤقتاً | Display Issue'}
             </h1>
             <p className="text-sm text-slate-500 mb-6">
-              تم تحديث الموقع بنسخة أحدث. اضغط لإعادة تحميل الصفحة.
+              {this.state.isChunkError
+                ? 'تم تحديث الموقع بنسخة أحدث. اضغط لإعادة تحميل الصفحة.'
+                : 'حدث تعارض مؤقت أثناء عرض الصفحة. اضغط لإعادة التحميل بأمان.'}
             </p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => forceFreshReload()}
               className="px-6 py-3 rounded-full bg-[#00AEEF] text-white font-bold hover:bg-sky-600 transition cursor-pointer"
             >
               تحديث الصفحة | Reload Page
@@ -55,7 +109,7 @@ class RouteErrorBoundary extends React.Component<
         </main>
       );
     }
-    return this.props.children;
+    return <React.Fragment key={this.state.retryKey}>{this.props.children}</React.Fragment>;
   }
 }
 
