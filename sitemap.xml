@@ -7,7 +7,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://medestra.me/it/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://medestra.me/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://medestra.me/" />
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -78,7 +78,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://medestra.me/it/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://medestra.me/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://medestra.me/" />
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -89,7 +89,7 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://medestra.me/it/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://medestra.me/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://medestra.me/" />
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -100,13 +100,13 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://medestra.me/it/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://medestra.me/es/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://medestra.me/" />
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://medestra.me/about/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -153,16 +153,20 @@
       <image:loc>https://medestra.me/photos/team/rewan.webp</image:loc>
       <image:title>Dr. Rewan Hendawy — Content Creator &amp; SEO Specialist at Medestra</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://medestra.me/photos/team/saif.webp</image:loc>
+      <image:title>Saif El-Din El-Awady — Senior Creative Strategist at Medestra</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://medestra.me/services/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://medestra.me/markets/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -188,7 +192,7 @@
   </url>
   <url>
     <loc>https://medestra.me/contact/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -202,13 +206,13 @@
   </url>
   <url>
     <loc>https://medestra.me/faq/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://medestra.me/academy/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -222,7 +226,7 @@
   </url>
   <url>
     <loc>https://medestra.me/courses/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -232,7 +236,7 @@
   </url>
   <url>
     <loc>https://medestra.me/books/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -242,19 +246,19 @@
   </url>
   <url>
     <loc>https://medestra.me/verify-certificate/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://medestra.me/policies/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://medestra.me/products/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -276,7 +280,7 @@
   </url>
   <url>
     <loc>https://medestra.me/meni-clinic/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -294,7 +298,7 @@
   </url>
   <url>
     <loc>https://medestra.me/seo-playbook/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -316,13 +320,13 @@
   </url>
   <url>
     <loc>https://medestra.me/seo-playbook/score/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://medestra.me/blog/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -332,25 +336,25 @@
   </url>
   <url>
     <loc>https://medestra.me/meta-ads-master/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://medestra.me/meta-ads-manager/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://medestra.me/pharmacy-sales/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://medestra.me/bobo/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -376,7 +380,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/social-media/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -386,7 +390,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/ecommerce/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -396,7 +400,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/customer-service/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -406,7 +410,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/medical-content/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -416,7 +420,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/web-mobile/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -426,7 +430,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/team-training/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -436,7 +440,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/video-ai-production/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -446,7 +450,7 @@
   </url>
   <url>
     <loc>https://medestra.me/service/healthcare-market-intelligence/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -456,7 +460,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/hospitals/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -466,7 +470,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/supplements/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -476,7 +480,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/cosmetics/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -486,7 +490,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/obgyn-centers/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -496,7 +500,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/clinics/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -506,7 +510,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/pharmacies/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -516,7 +520,7 @@
   </url>
   <url>
     <loc>https://medestra.me/sector/medical-labs/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
