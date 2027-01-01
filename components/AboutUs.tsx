@@ -127,6 +127,22 @@ const AboutUs: React.FC = () => {
       topBg: '#644788',
       bottomBg: '#F5F2FA',
     },
+    {
+      rank: 8,
+      name: t.aboutUs.saif?.name || 'Saif El-Din El-Awady',
+      title: t.aboutUs.saif?.title || 'Senior Creative Strategist',
+      image: '/photos/team/saif.webp',
+      shortRole:
+        language === 'ar'
+          ? 'الإبداع والاستراتيجية'
+          : language === 'es'
+            ? 'Estrategia'
+            : language === 'it'
+              ? 'Strategia'
+              : 'Creative Strat.',
+      topBg: '#9B3D68',
+      bottomBg: '#FCF2F7',
+    },
   ];
 
   return (
@@ -176,7 +192,7 @@ const AboutUs: React.FC = () => {
             </div>
           </a>
 
-          {/* Right: White Rounded Showcase Board with All 7 Founders & Team Cards in One Row */}
+          {/* Right: White Rounded Showcase Board with All 8 Founders & Team Cards in One Row */}
           <div className="flex-1 min-w-0 w-full bg-white rounded-[28px] p-4 sm:p-5 border border-slate-200/70 shadow-[0_20px_50px_-16px_rgba(15,23,42,0.08),0_4px_14px_-2px_rgba(15,23,42,0.03)]">
             {/* Board Header */}
             <div className="mb-3.5">
@@ -200,8 +216,8 @@ const AboutUs: React.FC = () => {
               </p>
             </div>
 
-            {/* 7 Split-Color Numbered Member Cards — All Visible on One Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2 xl:gap-2.5">
+            {/* 8 Split-Color Numbered Member Cards — All Visible on One Row */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-8 gap-2 xl:gap-2.5">
               {showcaseMembers.map((member) => (
                 <div key={member.name} className="flex flex-col group">
                   {/* Split Visual Card: Colored Top + Soft Tinted Bottom + Overlapping Portrait */}
@@ -229,7 +245,7 @@ const AboutUs: React.FC = () => {
                     />
 
                     {/* Centered Portrait Bridging Both Blocks */}
-                    <div className="w-[86px] h-[86px] sm:w-[94px] sm:h-[94px] lg:w-[88px] lg:h-[88px] xl:w-[102px] xl:h-[102px] rounded-full overflow-hidden ring-[2.5px] ring-white shadow-[0_8px_18px_-6px_rgba(15,23,42,0.18)] absolute left-1/2 -translate-x-1/2 top-[42px] xl:top-[44px] z-10 bg-slate-100">
+                    <div className="w-[86px] h-[86px] sm:w-[94px] sm:h-[94px] lg:w-[80px] lg:h-[80px] xl:w-[100px] xl:h-[100px] rounded-full overflow-hidden ring-[2.5px] ring-white shadow-[0_8px_18px_-6px_rgba(15,23,42,0.18)] absolute left-1/2 -translate-x-1/2 top-[42px] xl:top-[44px] z-10 bg-slate-100">
                       <img
                         src={member.image}
                         alt={`${member.name} - ${member.title} | Medestra ميديسترا`}

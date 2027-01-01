@@ -694,7 +694,8 @@ const routePageImages = {
     { url: '/photos/team/ahmed.webp', caption: 'Eng. Ahmed Farahat — Software Engineer' },
     { url: '/photos/team/nada.webp', caption: 'Eng. Nada Hamdy — Content Team Lead' },
     { url: '/photos/team/yasmin.webp', caption: 'Yasmin Alaa — Sales and Marketing Specialist' },
-    { url: '/photos/team/rewan.webp', caption: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist' }
+    { url: '/photos/team/rewan.webp', caption: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist' },
+    { url: '/photos/team/saif.webp', caption: 'Saif El-Din El-Awady — Senior Creative Strategist' }
   ],
   markets: [
     { url: '/photos/Egypt.webp', caption: 'Medestra Medical Marketing — Egypt' },

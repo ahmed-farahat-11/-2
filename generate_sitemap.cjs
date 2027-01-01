@@ -114,7 +114,8 @@ const pageImages = {
     { loc: `${BASE_URL}/photos/team/ahmed.webp`, title: 'Eng. Ahmed Farahat — Software Engineer at Medestra' },
     { loc: `${BASE_URL}/photos/team/nada.webp`, title: 'Eng. Nada Hamdy — Content Team Lead at Medestra' },
     { loc: `${BASE_URL}/photos/team/yasmin.webp`, title: 'Yasmin Alaa — Sales and Marketing Specialist at Medestra' },
-    { loc: `${BASE_URL}/photos/team/rewan.webp`, title: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist at Medestra' }
+    { loc: `${BASE_URL}/photos/team/rewan.webp`, title: 'Dr. Rewan Hendawy — Content Creator & SEO Specialist at Medestra' },
+    { loc: `${BASE_URL}/photos/team/saif.webp`, title: 'Saif El-Din El-Awady — Senior Creative Strategist at Medestra' }
   ],
   '/markets': [
     { loc: `${BASE_URL}/photos/Egypt.webp`, title: 'Medestra Healthcare Marketing in Egypt' },

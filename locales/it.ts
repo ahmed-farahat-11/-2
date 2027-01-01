@@ -85,6 +85,10 @@ const it = {
         name: 'Dr.ssa Rewan Hendawy',
         title: 'Content Creator e Specialista SEO',
       },
+      saif: {
+        name: 'Saif El-Din El-Awady',
+        title: 'Senior Creative Strategist',
+      },
       mission: 'La Nostra Missione',
       missionDescription: 'Consentire a medici e istituzioni mediche di raggiungere una crescita sostenibile attraverso soluzioni di <span class="text-slate-950 font-bold">marketing etico</span> e innovativo che combinano precisione medica con creatività digitale, contribuendo a migliorare le esperienze dei clienti e ad aumentare la consapevolezza sulla salute.',
       vision: 'La Nostra Visione',
